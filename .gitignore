@@ -1,0 +1,19 @@
+# Secrets & Environment
+.env
+.env.*
+*.env
+tools/.env
+
+# Heavy / Generated Media & Cache
+node_modules/
+.hyperframes/
+research/
+output/
+*.mp4
+*.wav
+*.mp3
+*.pt
+
+# Cloned reference repos (already merged into root)
+ytb-research-skills/
+ytb-edit-kit/

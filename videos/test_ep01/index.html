@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #F8F7F2;
+        --ink: #1A1A1A;
+        --muted: #52525B;
+        --crimson: #C92A42;
+        --teal: #0D9488;
+        --gold: #F59E0B;
+        --card: #FFFFFF;
+        --font-display: 'Space Grotesk', sans-serif;
+        --font-body: 'Inter', sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        font-family: var(--font-body);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 72px 120px;
+        opacity: 0;
+        background-color: var(--bg);
+        background-image:
+          radial-gradient(circle at 50% 50%, transparent 55%, rgba(26,26,26,0.08) 100%),
+          radial-gradient(#B8B2A6 2px, transparent 2px);
+        background-size: 100% 100%, 36px 36px;
+        color: var(--ink);
+      }
+      .scene-gold {
+        background-color: #FEF3C7;
+        background-image:
+          radial-gradient(circle at 50% 50%, transparent 50%, rgba(180,83,9,0.12) 100%),
+          radial-gradient(#D97706 1.5px, transparent 1.5px);
+        background-size: 100% 100%, 36px 36px;
+      }
+      .scene-dark {
+        background-color: #18181B;
+        background-image:
+          radial-gradient(circle at 50% 50%, transparent 50%, rgba(0,0,0,0.45) 100%),
+          radial-gradient(#3F3F46 1.8px, transparent 1.8px);
+        background-size: 100% 100%, 36px 36px;
+        color: #F8F7F2;
+      }
+      .scene-crimson {
+        background-color: #C92A42;
+        background-image:
+          radial-gradient(circle at 50% 50%, transparent 45%, rgba(0,0,0,0.28) 100%),
+          radial-gradient(rgba(255,255,255,0.22) 1.8px, transparent 1.8px);
+        background-size: 100% 100%, 36px 36px;
+        color: #FFFFFF;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 64px;
+        align-items: center;
+        width: 100%;
+        max-width: 1560px;
+      }
+      .neo-card {
+        background: var(--card);
+        color: var(--ink);
+        border: 4px solid var(--ink);
+        border-radius: 24px;
+        padding: 44px 52px;
+        box-shadow: 10px 10px 0 var(--ink);
+      }
+      .sticker {
+        display: inline-block;
+        padding: 10px 26px;
+        border: 3px solid var(--ink);
+        border-radius: 999px;
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 700;
+        box-shadow: 5px 5px 0 var(--ink);
+        background: var(--gold);
+        color: var(--ink);
+      }
+      .sticker.crimson { background: var(--crimson); color: #fff; }
+      .sticker.teal { background: var(--teal); color: #fff; }
+      .hero-num {
+        font-family: var(--font-display);
+        font-size: 112px;
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+      }
+      .hero-sub {
+        font-size: 36px;
+        font-weight: 600;
+        margin-top: 14px;
+        color: var(--muted);
+      }
+      .title-top {
+        font-family: var(--font-display);
+        font-size: 56px;
+        font-weight: 700;
+        margin-bottom: 36px;
+        text-align: center;
+      }
+      .bar-wrap { width: 100%; display: flex; flex-direction: column; gap: 32px; }
+      .bar-label { display: flex; justify-content: space-between; font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+      .bar-track { width: 100%; height: 48px; background: #E4E4E7; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; }
+      .bar-fill { height: 100%; transform-origin: left center; }
+      .affiliate-banner {
+        position: absolute;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: var(--bg);
+        padding: 14px 36px;
+        border-radius: 12px;
+        font-size: 28px;
+        font-weight: 600;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="37.5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <audio id="voiceover" src="audio.wav" data-start="0" data-duration="37.33"></audio>
+
+      <!-- Scene 1: 0-4s (Gauge / Speedometer + AI Bot) -->
+      <div id="s1" class="scene" style="opacity: 1;">
+        <div class="split">
+          <svg class="mascot" viewBox="0 0 260 320" width="340" height="420">
+            <ellipse class="bot-shadow" cx="130" cy="285" rx="68" ry="14" fill="#1A1A1A" opacity="0.16"/>
+            <g class="bot-float">
+              <line x1="130" y1="52" x2="130" y2="26" stroke="#1A1A1A" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="130" cy="20" r="10" fill="#C92A42" stroke="#1A1A1A" stroke-width="4"/>
+              <rect x="34" y="52" width="192" height="172" rx="44" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="7"/>
+              <rect x="52" y="72" width="156" height="114" rx="28" fill="#1A1A1A"/>
+              <circle class="bot-eye" cx="98" cy="116" r="15" fill="none" stroke="#C92A42" stroke-width="6"/>
+              <circle class="bot-eye" cx="162" cy="116" r="15" fill="none" stroke="#C92A42" stroke-width="6"/>
+              <g class="bot-wave" transform="translate(94, 152)">
+                <rect class="w1" x="0" y="6" width="8" height="14" rx="4" fill="#F8F7F2"/>
+                <rect class="w2" x="16" y="2" width="8" height="22" rx="4" fill="#F8F7F2"/>
+                <rect class="w3" x="32" y="0" width="8" height="26" rx="4" fill="#C92A42"/>
+                <rect class="w4" x="48" y="2" width="8" height="22" rx="4" fill="#F8F7F2"/>
+                <rect class="w5" x="64" y="6" width="8" height="14" rx="4" fill="#F8F7F2"/>
+              </g>
+            </g>
+          </svg>
+          <div class="neo-card" style="display: flex; align-items: center; gap: 48px;">
+            <svg viewBox="0 0 260 160" width="320" height="200">
+              <path d="M 30 140 A 100 100 0 0 1 95 46" fill="none" stroke="#0D9488" stroke-width="24" stroke-linecap="round"/>
+              <path d="M 95 46 A 100 100 0 0 1 165 46" fill="none" stroke="#F59E0B" stroke-width="24"/>
+              <path d="M 165 46 A 100 100 0 0 1 230 140" fill="none" stroke="#C92A42" stroke-width="24" stroke-linecap="round"/>
+              <line id="gauge-needle" x1="130" y1="140" x2="130" y2="52" stroke="#1A1A1A" stroke-width="8" stroke-linecap="round"/>
+              <circle cx="130" cy="140" r="14" fill="#1A1A1A"/>
+            </svg>
+            <div>
+              <div id="st1" class="sticker crimson" style="margin-bottom: 16px;">COST METER</div>
+              <div class="hero-num" style="color: var(--crimson);">$20 / mo</div>
+              <div class="hero-sub">What most creators pay</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 2: 4-9s (Warm Gold Backdrop + AI Bot ^ ^) -->
+      <div id="s2" class="scene scene-gold">
+        <div class="split">
+          <svg class="mascot" viewBox="0 0 260 320" width="340" height="420">
+            <ellipse class="bot-shadow" cx="130" cy="285" rx="68" ry="14" fill="#1A1A1A" opacity="0.16"/>
+            <g class="bot-float">
+              <line x1="130" y1="52" x2="130" y2="26" stroke="#1A1A1A" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="130" cy="20" r="10" fill="#0D9488" stroke="#1A1A1A" stroke-width="4"/>
+              <rect x="34" y="52" width="192" height="172" rx="44" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="7"/>
+              <rect x="52" y="72" width="156" height="114" rx="28" fill="#1A1A1A"/>
+              <path d="M84 120 Q98 100 112 120" fill="none" stroke="#0D9488" stroke-width="7" stroke-linecap="round"/>
+              <path d="M148 120 Q162 100 176 120" fill="none" stroke="#0D9488" stroke-width="7" stroke-linecap="round"/>
+              <g class="bot-wave" transform="translate(94, 152)">
+                <rect class="w1" x="0" y="6" width="8" height="14" rx="4" fill="#F8F7F2"/>
+                <rect class="w2" x="16" y="2" width="8" height="22" rx="4" fill="#F8F7F2"/>
+                <rect class="w3" x="32" y="0" width="8" height="26" rx="4" fill="#0D9488"/>
+                <rect class="w4" x="48" y="2" width="8" height="22" rx="4" fill="#F8F7F2"/>
+                <rect class="w5" x="64" y="6" width="8" height="14" rx="4" fill="#F8F7F2"/>
+              </g>
+            </g>
+          </svg>
+          <div class="neo-card">
+            <div class="sticker teal" style="margin-bottom: 18px;">LOCAL CPU · $0</div>
+            <div class="hero-num" style="color: var(--teal);">$0 / mo</div>
+            <div class="hero-sub">Studio-grade speech on a standard laptop</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 3: 9-12s (Dark Mode Node Flow Diagram) -->
+      <div id="s3" class="scene scene-dark">
+        <div class="title-top">How Both Workflows Run</div>
+        <svg viewBox="0 0 1300 320" width="1300" height="320">
+          <line id="flow-line" x1="250" y1="160" x2="1050" y2="160" stroke="#F59E0B" stroke-width="6" stroke-dasharray="12 10"/>
+          <g id="n1">
+            <rect x="60" y="90" width="260" height="140" rx="22" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+            <text x="190" y="155" text-anchor="middle" font-family="Space Grotesk" font-size="34" font-weight="700" fill="#1A1A1A">Script.md</text>
+            <text x="190" y="195" text-anchor="middle" font-family="Inter" font-size="22" fill="#52525B">Input Text</text>
+          </g>
+          <g id="n2">
+            <rect x="520" y="70" width="280" height="180" rx="22" fill="#C92A42" stroke="#FFFFFF" stroke-width="5"/>
+            <text x="660" y="145" text-anchor="middle" font-family="Space Grotesk" font-size="34" font-weight="700" fill="#FFFFFF">ElevenLabs</text>
+            <text x="660" y="185" text-anchor="middle" font-family="Inter" font-size="24" fill="#F8F7F2">vs Kokoro TTS</text>
+          </g>
+          <g id="n3">
+            <rect x="980" y="90" width="260" height="140" rx="22" fill="#0D9488" stroke="#FFFFFF" stroke-width="5"/>
+            <text x="1110" y="155" text-anchor="middle" font-family="Space Grotesk" font-size="34" font-weight="700" fill="#FFFFFF">Audio.wav</text>
+            <text x="1110" y="195" text-anchor="middle" font-family="Inter" font-size="22" fill="#F8F7F2">Ready for Video</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Scene 4: 12-18s (Donut Chart + Feature Breakdown) -->
+      <div id="s4" class="scene">
+        <div class="title-top">ElevenLabs Strengths</div>
+        <div class="neo-card" style="display: flex; align-items: center; gap: 64px; max-width: 1260px; width: 100%;">
+          <svg viewBox="0 0 240 240" width="280" height="280">
+            <circle cx="120" cy="120" r="86" fill="none" stroke="#E4E4E7" stroke-width="32"/>
+            <circle id="donut-arc" cx="120" cy="120" r="86" fill="none" stroke="#C92A42" stroke-width="32" stroke-dasharray="540" stroke-dashoffset="540" transform="rotate(-90 120 120)"/>
+            <text x="120" y="132" text-anchor="middle" font-family="Space Grotesk" font-size="48" font-weight="700" fill="#1A1A1A">95%</text>
+          </svg>
+          <div style="display: flex; flex-direction: column; gap: 22px; font-size: 34px; font-weight: 600;">
+            <div id="m1" style="opacity: 0;">• <strong style="color: var(--crimson);">Ultra-realistic</strong> emotion &amp; pacing</div>
+            <div id="m2" style="opacity: 0;">• <strong>Instant</strong> voice cloning</div>
+            <div id="m3" style="opacity: 0;">• <strong>Cloud</strong> rendering in seconds</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 5: 18-26s (Animated Bar Chart) -->
+      <div id="s5" class="scene">
+        <div class="neo-card" style="width: 100%; max-width: 1320px;">
+          <div class="title-top" style="margin-bottom: 32px;">Monthly Cost Comparison</div>
+          <div class="bar-wrap">
+            <div>
+              <div class="bar-label"><span>ElevenLabs (Cloud)</span><span style="color: var(--crimson);">$20 / mo</span></div>
+              <div class="bar-track"><div id="bar-el" class="bar-fill" style="width: 100%; background: var(--crimson);"></div></div>
+            </div>
+            <div>
+              <div class="bar-label"><span>Kokoro TTS (Local CPU)</span><span style="color: var(--teal);">$0 / mo · 100% Offline</span></div>
+              <div class="bar-track"><div id="bar-kokoro" class="bar-fill" style="width: 8%; background: var(--teal);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 6: 26-33s (Crimson Backdrop + 2-Way Signpost Diagram) -->
+      <div id="s6" class="scene scene-crimson">
+        <div class="title-top">Which Path Should You Take?</div>
+        <svg viewBox="0 0 900 420" width="900" height="420">
+          <rect x="435" y="40" width="30" height="360" rx="10" fill="#1A1A1A"/>
+          <g id="sign-left">
+            <path d="M 440 80 L 110 80 L 60 125 L 110 170 L 440 170 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="6"/>
+            <text x="260" y="135" text-anchor="middle" font-family="Space Grotesk" font-size="32" font-weight="700" fill="#1A1A1A">Acting → ElevenLabs</text>
+          </g>
+          <g id="sign-right">
+            <path d="M 460 210 L 790 210 L 840 255 L 790 300 L 460 300 Z" fill="#0D9488" stroke="#1A1A1A" stroke-width="6"/>
+            <text x="640" y="265" text-anchor="middle" font-family="Space Grotesk" font-size="32" font-weight="700" fill="#FFFFFF">Tutorials → Kokoro</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Scene 7: 33-37.5s (CTA + Affiliate Disclosure) -->
+      <div id="s7" class="scene">
+        <div class="neo-card" style="text-align: center; max-width: 1100px;">
+          <div class="sticker" style="margin-bottom: 24px;">TRY IT YOURSELF</div>
+          <div class="hero-num" style="font-size: 88px;">Link in Description</div>
+          <div class="hero-sub">Test ElevenLabs or run Kokoro locally</div>
+        </div>
+      </div>
+
+      <div id="affiliate" class="affiliate-banner">
+        Affiliate Disclosure: Description contains an ElevenLabs affiliate link that supports this channel.
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      const show = (id, t, dur) => {
+        tl.fromTo(id, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.28, ease: "back.out(1.4)" }, t);
+        if (dur) {
+          tl.to(id, { opacity: 0, y: -14, duration: 0.22, ease: "power2.in" }, t + dur - 0.22);
+        }
+      };
+
+      // Scene 1: Gauge needle swings to red zone (svgOrigin pins pivot to exact SVG coords)
+      tl.fromTo("#gauge-needle", { rotation: -75, svgOrigin: "130 140" }, { rotation: 68, svgOrigin: "130 140", duration: 1.0, ease: "back.out(1.5)" }, 0.3);
+      tl.to("#s1", { opacity: 0, y: -14, duration: 0.22, ease: "power2.in" }, 3.78);
+
+      // Scene 2
+      show("#s2", 4.0, 5.0);
+
+      // Scene 3: Node Flow
+      show("#s3", 9.0, 3.0);
+      tl.fromTo("#n1", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(1.7)" }, 9.2);
+      tl.fromTo("#n2", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(1.7)" }, 9.6);
+      tl.fromTo("#n3", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(1.7)" }, 10.0);
+
+      // Scene 4: Donut Chart
+      show("#s4", 12.0, 6.0);
+      tl.to("#donut-arc", { strokeDashoffset: 30, duration: 1.2, ease: "power3.out" }, 12.3);
+      tl.fromTo("#m1", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.3 }, 12.5);
+      tl.fromTo("#m2", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.3 }, 14.0);
+      tl.fromTo("#m3", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.3 }, 15.5);
+
+      // Scene 5: Bar Chart
+      show("#s5", 18.0, 8.0);
+      tl.fromTo("#bar-el", { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power3.out" }, 18.5);
+      tl.fromTo("#bar-kokoro", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 20.0);
+
+      // Scene 6: Signpost
+      show("#s6", 26.0, 7.0);
+      tl.fromTo("#sign-left", { x: -80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: "back.out(1.6)" }, 26.4);
+      tl.fromTo("#sign-right", { x: 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: "back.out(1.6)" }, 28.5);
+
+      // Scene 7
+      show("#s7", 33.0, null);
+      tl.fromTo("#affiliate", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 33.2);
+
+      // Smooth 60fps floating AI bot, shadow pulse & voice waveform
+      tl.to(".bot-float", { y: -14, duration: 1.2, yoyo: true, repeat: 30, ease: "sine.inOut" }, 0);
+      tl.to(".bot-shadow", { attr: { rx: 56 }, opacity: 0.1, duration: 1.2, yoyo: true, repeat: 30, ease: "sine.inOut" }, 0);
+      tl.to(".w1, .w5", { attr: { height: 24, y: 1 }, duration: 0.16, yoyo: true, repeat: 220, ease: "sine.inOut" }, 0);
+      tl.to(".w2, .w4", { attr: { height: 10, y: 8 }, duration: 0.13, yoyo: true, repeat: 270, ease: "sine.inOut" }, 0);
+      tl.to(".w3", { attr: { height: 12, y: 7 }, duration: 0.11, yoyo: true, repeat: 320, ease: "sine.inOut" }, 0);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
