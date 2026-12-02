@@ -1,7 +1,9 @@
 # Who I Am
 Updated: 2026-12-02
 
-- **Background:** Starting a new faceless Tech & AI tutorial/comparison YouTube channel from scratch; already have experience setting up another AI animation YouTube channel (`d:\test-vid`) and comfortable with basic tools/code.
+- **Channel Name:** **Pip's AI Tips**
+- **Channel Mascot:** **Pip** (Minimalist Floating AI Bot, assets in `assets/mascot/`, 10 expressions in `assets/mascot/pip_expressions.md`)
+- **Background:** Starting a new faceless Tech & AI tutorial/comparison YouTube channel from scratch; already have experience setting up another AI animation YouTube channel (`Historically Clueless`, character: `Duke`, `d:\test-vid`) and comfortable with basic tools/code.
 - **Channel Format:** Faceless Tech & AI tutorials and comparisons — 16:9 Landscape (`1920x1080`) primary + 9:16 vertical Shorts (`1080x1920`).
 - **Tech Stack:** Google Antigravity + HyperFrames + local Kokoro TTS (CPU) + screen recordings.
 - **Target Audience (Ideal Viewer):** International (English-speaking) beginner-to-intermediate users who want practical AI tools and real workflows without heavy coding.

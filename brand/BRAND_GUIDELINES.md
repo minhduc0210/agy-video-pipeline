@@ -36,7 +36,7 @@
   - **Mascot Animation Rule:** Mascot must have continuous idle breathing/head-sway and active lip-sync mouth movement during voiceover, never static.
   - **Brand Mascot (Minimalist Floating AI Bot — 10-Expression Kit):**
     - Sleek rounded-rectangle floating robot head (`rx="44"`) with thick `#1A1A1A` Neobrutalist border, soft floating shadow beneath, and a 5-bar animated voice waveform.
-    - Uses 10 kaomoji LED eye expressions documented in `brand/ai_bot_expressions.md` (`default`, `happy ^ ^`, `shocked O O`, `skeptical - -`, `excited ★ ★`, `thinking ? ?`, `stressed > <`, `sad T T`, `chill u u`, `error X X`).
+    - Uses 10 kaomoji LED eye expressions documented in `assets/mascot/pip_expressions.md` (`default`, `happy ^ ^`, `shocked O O`, `skeptical - -`, `excited ★ ★`, `thinking ? ?`, `stressed > <`, `sad T T`, `chill u u`, `error X X`).
   - **Frame Rate:** `60fps` for both `--quality draft` and `--quality delivery` (`--fps 60`).
   - **Background System (Antigravity Workspace Vibe):**
     - **Primary (Light):** Cool Light-Tech `#F4F6F8` with subtle Blueprint grid + **Antigravity HUD Corner Brackets `[ ]`**.
