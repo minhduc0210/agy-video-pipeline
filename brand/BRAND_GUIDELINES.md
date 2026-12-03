@@ -46,3 +46,8 @@
   - **3D & Three.js Rule (CPU Optimization):**
     - Use **SVG + CSS 3D (`perspective`, `rotateX/Y`) + GSAP** for 90% of scenes to keep 60fps CPU rendering fast.
     - Reserve **Three.js** (`three`) for short hero/intro highlights (3–5s) where genuine 3D objects/particles add high visual impact.
+  - **[2026-12-03] Motion & Visual Storytelling Rules (from `7Y656bMpANs` breakdown):**
+    - **Node Diagrams & Connector Lines:** Connect related cards/steps with dashed or solid Blueprint connector lines and circular joint dots instead of leaving cards floating separately.
+    - **Floating Headline (3–5 words max):** Keep on-screen headlines ultra-short (3–5 words, italicizing 1 key word for emphasis); never put full paragraphs on screen.
+    - **Side-by-Side Comparison:** Place bad (`✕` red) vs. good (`✓` teal/green) frames side-by-side with a `→` arrow when contrasting workflows.
+    - **Density Grid:** When illustrating large scale (e.g., 50 videos, 100 tools), show a dense grid of mini-cards before zooming into the key takeaway.

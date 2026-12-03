@@ -17,3 +17,5 @@ output/
 # Cloned reference repos (already merged into root)
 ytb-research-skills/
 ytb-edit-kit/
+
+**/.thumbnails/
