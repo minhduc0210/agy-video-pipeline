@@ -19,7 +19,7 @@
 - **Motion:** Smooth ease-in-out zoom onto active clicks.
 
 ## 5. Audio & SFX Rules
-- **Voiceover:** Custom blended Kokoro TTS profile (`brand/channel_voice.pt`: `70% am_michael + 30% am_puck`, `speed=1.08`).
+- **Voiceover:** Locked Pip Kokoro TTS profile (`brand/channel_voice.pt`: `45% am_puck + 25% af_bella + 15% af_heart + 15% am_adam`, `speed=1.10`).
 - **SFX:** Subtle UI clicks and whooshes (`assets/sfx/`), auto-ducked beneath the Kokoro voiceover.
 
 ## 6. Compliance & Monetization
@@ -41,6 +41,7 @@
   - **Background System (Antigravity Workspace Vibe):**
     - **Primary (Light):** Cool Light-Tech `#F4F6F8` with subtle Blueprint grid + **Antigravity HUD Corner Brackets `[ ]`**.
     - **Antigravity Ripple Particle Canvas (`[2026-12-02]` Locked):** Full-screen `1920x1080` HTML5 `<canvas>` dot-grid in subtle grey (`rgba(17, 24, 39, 0.14)`). An autonomous sweeping ripple zone (`dist < 420`) stretches dots into dashes and lights them up in the **4 Google Antigravity colors** (`#4285F4` Blue, `#EA4335` Red, `#FBBC05` Yellow, `#34A853` Green).
+    - **HUD & Progress Details (`[2026-12-03]` Locked):** Dynamic top-left HUD section tag (`● AGY // 01_THE_TRAP`), 2px bottom progress bar in `#00A896`, and subtle radial corner vignette.
     - **Contrast (Dark):** Deep Charcoal `#18181B` with subtle dark dot-grid for emphasis, terminal/code, or head-to-head comparison scenes.
   - **3D & Three.js Rule (CPU Optimization):**
     - Use **SVG + CSS 3D (`perspective`, `rotateX/Y`) + GSAP** for 90% of scenes to keep 60fps CPU rendering fast.

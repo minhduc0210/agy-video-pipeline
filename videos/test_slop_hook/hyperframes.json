@@ -1,0 +1,8 @@
+{
+  "name": "test_slop_hook",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60
+}

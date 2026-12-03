@@ -1,0 +1,199 @@
+1
+00:00:00,000 --> 00:00:02,125
+You have probably seen the ads.
+
+2
+00:00:02,375 --> 00:00:07,500
+One click, fifty AI videos a day, and passive YouTube income while you sleep.
+
+3
+00:00:07,750 --> 00:00:09,625
+It sounds like a shortcut.
+
+4
+00:00:09,875 --> 00:00:13,850
+But if you actually upload that to YouTube, you will not get rich.
+
+5
+00:00:14,100 --> 00:00:17,975
+You will get zero views, zero reach, and zero monetization.
+
+6
+00:00:18,225 --> 00:00:24,300
+I'm Pip, and on this channel, we break down what actually works with AI—no hype, no shortcuts.
+
+7
+00:00:24,550 --> 00:00:29,425
+Let's look at what those tool sellers never tell you about how YouTube actually works.
+
+8
+00:00:30,325 --> 00:00:34,900
+When you publish a video, YouTube does not blast it to millions of people.
+
+9
+00:00:35,150 --> 00:00:37,325
+It runs a small test first.
+
+10
+00:00:37,575 --> 00:00:43,700
+It shows your video to a small batch of viewers and measures two things: did they click, and did they stay.
+
+11
+00:00:43,950 --> 00:00:48,375
+Clickbait titles and flashy AI thumbnails might win the first click.
+
+12
+00:00:48,625 --> 00:00:52,775
+Maybe someone taps on "10 Stoic Quotes That Will Change Your Life."
+
+13
+00:00:53,025 --> 00:01:03,050
+But within three seconds, they hear a flat robotic voice, see random stock clips that do not match the sentence, and realize nobody actually made this video for them.
+
+14
+00:01:03,300 --> 00:01:04,875
+So they swipe away.
+
+15
+00:01:05,125 --> 00:01:07,575
+Your "Stayed to Watch" metric crashes.
+
+16
+00:01:07,825 --> 00:01:12,975
+And the moment YouTube sees people leaving in the first three seconds, the test ends.
+
+17
+00:01:13,225 --> 00:01:16,950
+The algorithm stops recommending your video to anyone else.
+
+18
+00:01:17,200 --> 00:01:21,475
+Publishing fifty bad videos a day does not multiply your luck.
+
+19
+00:01:21,725 --> 00:01:27,300
+It just gives the algorithm fifty separate proofs that viewers do not want to watch your channel.
+
+20
+00:01:28,200 --> 00:01:35,475
+Even if one of those videos somehow gets lucky with clicks, there is a second wall waiting for you: YouTube monetization.
+
+21
+00:01:35,725 --> 00:01:40,625
+YouTube has strict policies against repetitious and mass-produced content.
+
+22
+00:01:40,875 --> 00:01:53,150
+Their systems look at patterns across your channel—identical templates, recycled scripts, automated voiceovers with zero original commentary, and visuals that repeat the same formula over and over.
+
+23
+00:01:53,400 --> 00:01:56,025
+To a human viewer, it feels like spam.
+
+24
+00:01:56,275 --> 00:02:00,025
+To YouTube's review system, it looks like a content farm.
+
+25
+00:02:00,275 --> 00:02:08,750
+And when you finally hit the subscriber requirement and apply for the YouTube Partner Program, your channel gets rejected for "Repetitious Content."
+
+26
+00:02:09,000 --> 00:02:13,125
+Months of uploading, hundreds of videos, and zero dollars earned.
+
+27
+00:02:14,025 --> 00:02:17,825
+Now, does this mean AI videos cannot succeed on YouTube?
+
+28
+00:02:18,075 --> 00:02:19,350
+Not at all.
+
+29
+00:02:19,600 --> 00:02:25,100
+Plenty of faceless channels using AI tools are growing fast and making real money.
+
+30
+00:02:25,350 --> 00:02:29,925
+The difference is between "AI-generated slop" and "AI-assisted craft."
+
+31
+00:02:30,175 --> 00:02:35,425
+AI slop starts with a lazy prompt: "Give me 50 viral scripts about money."
+
+32
+00:02:35,675 --> 00:02:40,300
+There is no real insight, no structure, and no reason for a viewer to care.
+
+33
+00:02:40,550 --> 00:02:43,050
+AI-assisted craft flips that around.
+
+34
+00:02:43,300 --> 00:02:49,875
+You start with a real problem, a real opinion, or a genuine comparison that helps one specific viewer.
+
+35
+00:02:50,125 --> 00:03:00,625
+You use AI to speed up the heavy lifting—researching, organizing visuals, or generating clean narration—while you still control the pacing, the clarity, and the story.
+
+36
+00:03:00,875 --> 00:03:04,575
+Viewers do not leave because a tool helped you make the video.
+
+37
+00:03:04,825 --> 00:03:07,625
+They leave because the video wasted their time.
+
+38
+00:03:08,525 --> 00:03:18,025
+So if you want to build a faceless tech or AI channel that actually grows, forget the "50 videos a day" button and follow three simple rules instead.
+
+39
+00:03:18,275 --> 00:03:20,775
+First: one clear idea per video.
+
+40
+00:03:21,025 --> 00:03:25,525
+Make a promise in the first ten seconds and deliver on it without fluff.
+
+41
+00:03:25,775 --> 00:03:29,125
+Second: match your visuals to every single sentence.
+
+42
+00:03:29,375 --> 00:03:33,400
+If you are talking about a drop in retention, show the graph dropping.
+
+43
+00:03:33,650 --> 00:03:40,000
+If you are comparing two tools, put them side by side so the viewer's brain understands it in one glance.
+
+44
+00:03:40,250 --> 00:03:42,850
+Third: respect the first five seconds.
+
+45
+00:03:43,100 --> 00:03:48,325
+Cut the generic intros, get straight to the point, and give the viewer a reason to stay.
+
+46
+00:03:48,575 --> 00:03:53,525
+Two thoughtful videos a week will always beat fifty automated videos a day.
+
+47
+00:03:54,425 --> 00:03:57,900
+That is the exact standard we are building this channel on.
+
+48
+00:03:58,150 --> 00:04:03,950
+No spam, no shortcuts—just practical AI breakdowns that actually respect your time.
+
+49
+00:04:04,200 --> 00:04:09,775
+If you want to see more honest guides like this, hit subscribe and stick around for the next one.
+
+50
+00:04:10,025 --> 00:04:11,400
+See you there.

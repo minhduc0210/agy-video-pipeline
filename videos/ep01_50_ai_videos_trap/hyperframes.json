@@ -1,0 +1,8 @@
+{
+  "name": "ep01_50_ai_videos_trap",
+  "version": "1.0.0",
+  "entry": "batch1.html",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60
+}
