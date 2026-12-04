@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Space+Grotesk:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="antigravity_bg.js"></script>
+    <style>
+      :root { --bg: #F4F6F8; --ink: #111827; --cyan: #00A896; --red: #E11D48; --gold: #F59E0B; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; }
+      #root { position: relative; width: 1920px; height: 1080px; }
+      .vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 62%, rgba(17,24,39,0.08) 100%); }
+      .hud-tl, .hud-tr, .hud-bl, .hud-br { position: absolute; width: 44px; height: 44px; border-color: var(--ink); border-style: solid; z-index: 5; }
+      .hud-tl { top: 36px; left: 36px; border-width: 4px 0 0 4px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 4px 4px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 4px 4px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 4px 4px 0; }
+      #hud-tag { position: absolute; top: 44px; left: 96px; z-index: 5; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.12em; color: #008B7B; }
+      #progress-bar { position: absolute; bottom: 0; left: 0; height: 4px; width: 0%; background: var(--cyan); z-index: 10; }
+      .stage { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; opacity: 0; }
+      .neo-card { background: #fff; border: 4px solid var(--ink); border-radius: 24px; padding: 40px 48px; box-shadow: 10px 10px 0 var(--ink); }
+      .pill { display: inline-block; padding: 8px 22px; border-radius: 999px; border: 3px solid var(--ink); background: var(--red); color: #fff; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 18px; }
+      .scan-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; width: 1520px; position: relative; }
+      .scan-item { background: #fff; border: 4px solid var(--ink); border-radius: 20px; padding: 28px; box-shadow: 8px 8px 0 var(--ink); text-align: center; opacity: 0; }
+      .scan-label { font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; margin-top: 16px; }
+      #laser { position: absolute; top: -20px; bottom: -20px; width: 6px; background: var(--red); box-shadow: 0 0 24px var(--red); left: 0; opacity: 0; z-index: 6; }
+      .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; width: 1480px; }
+      .stamp-rej { border: 6px solid var(--red); color: var(--red); background: rgba(255,255,255,0.96); padding: 14px 36px; border-radius: 14px; font-family: 'Space Grotesk', sans-serif; font-size: 48px; font-weight: 700; transform: rotate(-8deg) scale(1.6); opacity: 0; display: inline-block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="45.0" data-width="1920" data-height="1080">
+      <audio id="voiceover" src="batch3_audio.wav" data-start="0" data-duration="45.0"></audio>
+      <canvas id="agy-ripple" width="1920" height="1080" style="position:absolute;inset:0;z-index:0;"></canvas>
+      <div class="vignette"></div>
+      <div class="hud-tl"></div><div class="hud-tr"></div><div class="hud-bl"></div><div class="hud-br"></div>
+      <div id="hud-tag">● AGY // 03_POLICY_DETECTION</div>
+      <div id="progress-bar"></div>
+
+      <!-- Beat 1 (0s -> 12.6s): Lucky Video hits Monetization Brick Wall -->
+      <div id="b1" class="stage" style="opacity:1;">
+        <svg viewBox="0 0 1200 500" width="1200" height="500">
+          <!-- Brick Wall -->
+          <g id="wall" transform="translate(760, 40)">
+            <rect x="0" y="0" width="320" height="420" rx="16" fill="#E11D48" stroke="#111827" stroke-width="6"/>
+            <line x1="0" y1="84" x2="320" y2="84" stroke="#111827" stroke-width="4"/>
+            <line x1="0" y1="168" x2="320" y2="168" stroke="#111827" stroke-width="4"/>
+            <line x1="0" y1="252" x2="320" y2="252" stroke="#111827" stroke-width="4"/>
+            <line x1="0" y1="336" x2="320" y2="336" stroke="#111827" stroke-width="4"/>
+            <rect x="75" y="130" width="170" height="150" rx="20" fill="#111827"/>
+            <text x="160" y="230" text-anchor="middle" font-family="Space Grotesk" font-size="84" font-weight="700" fill="#FFFFFF">$</text>
+            <text x="160" y="460" text-anchor="middle" font-family="Space Grotesk" font-size="28" font-weight="700" fill="#111827">MONETIZATION WALL</text>
+          </g>
+          <!-- Lucky Video Card flying in -->
+          <g id="lucky-vid">
+            <rect x="80" y="150" width="320" height="200" rx="18" fill="#FFFFFF" stroke="#111827" stroke-width="6"/>
+            <polygon points="220,215 220,285 275,250" fill="#00A896"/>
+            <text x="240" y="330" text-anchor="middle" font-family="Space Grotesk" font-size="22" font-weight="700" fill="#111827">LUCKY CLICK!</text>
+          </g>
+          <!-- Policy Barrier dropping down at 7.5s -->
+          <g id="policy-bar" style="opacity:0;">
+            <rect x="640" y="210" width="520" height="64" rx="12" fill="#F59E0B" stroke="#111827" stroke-width="5"/>
+            <text x="900" y="252" text-anchor="middle" font-family="Space Grotesk" font-size="28" font-weight="700" fill="#111827">POLICY: REPETITIOUS CONTENT</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Beat 2 (12.6s -> 25.2s): 4-Object Scanner -->
+      <div id="b2" class="stage" style="flex-direction:column;">
+        <div class="pill">SYSTEM PATTERN SCANNER</div>
+        <div class="scan-grid">
+          <div id="laser"></div>
+          <div id="sc1" class="scan-item">
+            <svg viewBox="0 0 120 120" width="120" height="120"><rect x="15" y="15" width="70" height="85" rx="8" fill="#E5E7EB" stroke="#111827" stroke-width="4"/><rect x="30" y="25" width="70" height="85" rx="8" fill="#FFFFFF" stroke="#111827" stroke-width="4"/></svg>
+            <div class="scan-label">Identical Templates</div>
+          </div>
+          <div id="sc2" class="scan-item">
+            <div style="height:120px;display:flex;align-items:center;justify-content:center;color:#00A896;"><i data-lucide="refresh-cw" style="width:76px;height:76px;stroke-width:2.5;"></i></div>
+            <div class="scan-label">Recycled Scripts</div>
+          </div>
+          <div id="sc3" class="scan-item">
+            <svg viewBox="0 0 120 120" width="120" height="120"><line x1="15" y1="60" x2="105" y2="60" stroke="#9CA3AF" stroke-width="8" stroke-linecap="round"/><text x="60" y="102" text-anchor="middle" font-family="Space Grotesk" font-size="24" font-weight="700" fill="#E11D48">0% HUMAN</text></svg>
+            <div class="scan-label">Flat AI Voice</div>
+          </div>
+          <div id="sc4" class="scan-item">
+            <svg viewBox="0 0 120 120" width="120" height="120"><rect x="12" y="28" width="96" height="64" rx="8" fill="#111827"/><rect x="22" y="38" width="22" height="44" fill="#F59E0B"/><rect x="49" y="38" width="22" height="44" fill="#F59E0B"/><rect x="76" y="38" width="22" height="44" fill="#F59E0B"/></svg>
+            <div class="scan-label">Repeated Visuals</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Beat 3 (25.2s -> 32.0s): Spam vs Content Farm Split -->
+      <div id="b3" class="stage">
+        <div class="split-2">
+          <div class="neo-card" style="text-align:center;">
+            <div class="pill">HUMAN VIEWER</div>
+            <div style="display:flex;justify-content:center;gap:28px;margin:28px 0;color:#E11D48;">
+              <i data-lucide="trash-2" style="width:72px;height:72px;stroke-width:2.5;"></i>
+              <i data-lucide="mail-warning" style="width:72px;height:72px;stroke-width:2.5;"></i>
+              <i data-lucide="ban" style="width:72px;height:72px;stroke-width:2.5;"></i>
+            </div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:700;">Feels Like Spam</div>
+          </div>
+          <div class="neo-card" style="text-align:center;">
+            <div class="pill">YOUTUBE SYSTEM</div>
+            <div style="display:flex;justify-content:center;gap:28px;margin:28px 0;color:#111827;">
+              <i data-lucide="factory" style="width:72px;height:72px;stroke-width:2.5;"></i>
+              <i data-lucide="package" style="width:72px;height:72px;stroke-width:2.5;"></i>
+              <i data-lucide="package" style="width:72px;height:72px;stroke-width:2.5;"></i>
+            </div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:700;">Content Farm</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Beat 4 (32.0s -> 45.0s): YPP 1,000 Subs -> REJECTED -> Months / 300+ Videos / $0.00 -->
+      <div id="b4" class="stage" style="flex-direction:column;gap:36px;">
+        <div class="neo-card" style="width:1100px;text-align:center;position:relative;">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;margin-bottom:16px;">YouTube Partner Program: 1,000 Subscribers</div>
+          <div style="width:100%;height:36px;background:#E5E7EB;border:3px solid #111827;border-radius:12px;overflow:hidden;">
+            <div id="ypp-fill" style="width:0%;height:100%;background:var(--cyan);"></div>
+          </div>
+          <div id="rej-stamp" class="stamp-rej" style="margin-top:24px;">REJECTED: REPETITIOUS CONTENT</div>
+        </div>
+        <div id="payoff-row" style="display:flex;gap:36px;opacity:0;">
+          <div class="neo-card" style="text-align:center;width:340px;"><i data-lucide="calendar" style="width:56px;height:56px;stroke-width:2.5;"></i><div style="font-family:'Space Grotesk',sans-serif;font-size:36px;font-weight:700;margin-top:10px;">Months</div></div>
+          <div class="neo-card" style="text-align:center;width:340px;"><i data-lucide="film" style="width:56px;height:56px;stroke-width:2.5;"></i><div style="font-family:'Space Grotesk',sans-serif;font-size:36px;font-weight:700;margin-top:10px;">300+ Videos</div></div>
+          <div class="neo-card" style="text-align:center;width:340px;border-color:var(--red);color:var(--red);"><i data-lucide="dollar-sign" style="width:56px;height:56px;stroke-width:2.5;"></i><div style="font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:700;margin-top:10px;">$0.00</div></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      if (window.lucide) lucide.createIcons();
+      const drawBg = window.initAntigravityBg("agy-ripple");
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t + 88.2);
+          document.getElementById("progress-bar").style.width = ((t / 45.0) * 100) + "%";
+        }
+      });
+
+      // Beat 1: 0s -> 12.6s
+      tl.to("#lucky-vid", { x: 350, duration: 1.4, ease: "power2.in" }, 1.0);
+      tl.to("#lucky-vid", { rotation: -8, duration: 0.15, yoyo: true, repeat: 1 }, 2.4);
+      tl.fromTo("#policy-bar", { opacity: 0, y: -60 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 7.5);
+      tl.to("#b1", { opacity: 0, duration: 0.3 }, 12.3);
+
+      // Beat 2: 12.6s -> 25.2s
+      tl.to("#b2", { opacity: 1, duration: 0.3 }, 12.6);
+      tl.to("#laser", { opacity: 1, duration: 0.2 }, 13.0);
+      tl.to("#laser", { left: "100%", duration: 10.5, ease: "none" }, 13.2);
+      tl.fromTo("#sc1", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "back.out(1.5)" }, 13.2);
+      tl.fromTo("#sc2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "back.out(1.5)" }, 15.8);
+      tl.fromTo("#sc3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "back.out(1.5)" }, 18.4);
+      tl.fromTo("#sc4", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "back.out(1.5)" }, 21.2);
+      tl.to("#b2", { opacity: 0, duration: 0.3 }, 24.9);
+
+      // Beat 3: 25.2s -> 32.0s
+      tl.to("#b3", { opacity: 1, duration: 0.35 }, 25.2);
+      tl.to("#b3", { opacity: 0, duration: 0.3 }, 31.7);
+
+      // Beat 4: 32.0s -> 45.0s
+      tl.to("#b4", { opacity: 1, duration: 0.35 }, 32.0);
+      tl.to("#ypp-fill", { width: "100%", duration: 2.2, ease: "power2.out" }, 32.5);
+      tl.to("#rej-stamp", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 36.2);
+      tl.fromTo("#payoff-row", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "back.out(1.5)" }, 40.8);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

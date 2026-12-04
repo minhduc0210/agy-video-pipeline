@@ -6,11 +6,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap"
       rel="stylesheet"
     />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="antigravity_bg.js"></script>
+    <script src="batches/batch1.js"></script>
+    <script src="batches/batch3.js"></script>
     <style>
       :root { --bg: #F4F6F8; --ink: #111827; --cyan: #00A896; --red: #E11D48; --gold: #F59E0B; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -24,319 +27,64 @@
       .hud-br { bottom: 36px; right: 36px; border-width: 0 4px 4px 0; }
       #hud-tag { position: absolute; top: 44px; left: 96px; z-index: 5; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.12em; color: #008B7B; }
       #progress-bar { position: absolute; bottom: 0; left: 0; height: 4px; width: 0%; background: var(--cyan); z-index: 10; }
-
-      .scene { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; }
-      .neo-card { background: #fff; border: 4px solid var(--ink); border-radius: 24px; box-shadow: 10px 10px 0 var(--ink); }
-      .pill { display: inline-block; padding: 10px 24px; border-radius: 999px; border: 3px solid var(--ink); font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; }
-      .cursor-svg { position: absolute; width: 38px; height: 38px; z-index: 20; pointer-events: none; filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.35)); }
-
-      /* SCENE 1: YOUTUBE STUDIO PUBLISH -> SMALL TEST */
-      #s1-wrap { display: flex; align-items: center; gap: 64px; position: relative; }
-      #studio-card { position: relative; width: 520px; padding: 32px; background: #fff; border: 4px solid var(--ink); border-radius: 22px; box-shadow: 10px 10px 0 var(--ink); }
-      #studio-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 20px; border-bottom: 2px solid #E2E8F0; margin-bottom: 24px; }
-      #pub-btn { background: #0F172A; color: #fff; padding: 14px 30px; border-radius: 999px; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; }
-      #wall-block { background: #FEF2F2; border: 3px solid var(--red); border-radius: 16px; padding: 18px 24px; text-align: center; opacity: 0; }
-      #test-group { background: #fff; border: 4px solid var(--ink); border-radius: 24px; padding: 36px 44px; box-shadow: 12px 12px 0 var(--ink); width: 640px; opacity: 0; }
-      .avatar-row { display: flex; gap: 18px; justify-content: center; margin: 24px 0; }
-      .viewer-dot { width: 64px; height: 64px; border-radius: 50%; border: 4px solid var(--ink); background: #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 28px; opacity: 0; transform: scale(0.5); }
-      .gauge-row { display: flex; gap: 20px; margin-top: 24px; }
-      .gauge-box { flex: 1; padding: 18px; border: 4px solid var(--ink); border-radius: 16px; background: #F8FAFC; text-align: center; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; opacity: 0; }
-
-      /* SCENE 2A: 5-CARD SHORTS SHELF LIST */
-      #shorts-shelf { position: relative; display: flex; flex-direction: column; gap: 22px; padding: 32px 40px; background: #fff; border: 4px solid var(--ink); border-radius: 28px; box-shadow: 14px 14px 0 var(--ink); }
-      .shelf-row { display: flex; gap: 22px; }
-      .short-item { width: 256px; display: flex; flex-direction: column; gap: 10px; }
-      .short-card-img { width: 256px; height: 420px; border-radius: 16px; border: 4px solid var(--ink); object-fit: cover; background: #18181B; }
-      .short-item-title { font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 700; line-height: 1.25; }
-
-      /* SCENE 2B: SHORTS PLAYER + 2 OUTSIDE VISUAL CALLOUTS */
-      #shorts-stage { position: absolute; display: flex; align-items: center; gap: 56px; opacity: 0; transform: scale(0.88); }
-      .callout-card { width: 340px; padding: 28px; background: #fff; border: 4px solid var(--ink); border-radius: 24px; box-shadow: 10px 10px 0 var(--ink); text-align: center; opacity: 0; }
-      .osc-box { height: 76px; background: #18181B; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 18px 0 12px; padding: 0 20px; }
-      #flat-line { width: 100%; height: 6px; background: var(--red); border-radius: 4px; }
-      .clash-box { height: 84px; display: flex; align-items: center; justify-content: center; gap: 18px; margin: 14px 0 10px; font-size: 46px; }
-
-      #shorts-wrap { display: flex; align-items: flex-end; gap: 20px; }
-      #shorts-player { width: 450px; height: 800px; background: #09090B; border: 6px solid var(--ink); border-radius: 28px; box-shadow: 16px 16px 0 var(--ink); position: relative; overflow: hidden; }
-      #shorts-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.78; }
-      #shorts-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.85) 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 26px; }
-      #timer-badge { position: absolute; top: 22px; right: 22px; background: var(--red); color: #fff; padding: 8px 20px; border-radius: 999px; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 800; opacity: 0; }
-      #shorts-chan { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-      #shorts-title { color: #fff; font-size: 22px; font-weight: 700; line-height: 1.3; }
-      #shorts-actions { display: flex; flex-direction: column; gap: 18px; padding-bottom: 12px; }
-      .s-act { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; color: var(--ink); }
-      .s-btn { width: 56px; height: 56px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); display: flex; align-items: center; justify-content: center; font-size: 22px; }
-      #swipe-stamp { position: absolute; inset: 0; background: rgba(225,29,72,0.92); display: flex; align-items: center; justify-content: center; color: #fff; font-family: 'Space Grotesk', sans-serif; font-size: 52px; font-weight: 800; opacity: 0; }
-
-      /* SCENE 3: ANALYTICS + CLEAR ON->OFF ALGORITHM SWITCH */
-      #s3-wrap { display: flex; align-items: center; gap: 56px; }
-      #analytics-card { width: 780px; padding: 42px; }
-      #engaged-bar-bg { width: 100%; height: 18px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin: 24px 0 28px; display: flex; }
-      #engaged-bar-fill { width: 65%; height: 100%; background: #4F46E5; border-radius: 999px; }
-      #algo-switch-card { width: 430px; padding: 38px; text-align: center; background: #18181B; color: #fff; }
-      #toggle-track { width: 150px; height: 68px; background: #00A896; border: 4px solid #fff; border-radius: 999px; margin: 22px auto; position: relative; }
-      #toggle-knob { width: 52px; height: 52px; background: #fff; border-radius: 50%; position: absolute; top: 4px; left: 86px; }
-      #rec-status { display: inline-block; padding: 10px 22px; border-radius: 12px; background: rgba(225,29,72,0.2); border: 3px solid var(--red); color: var(--red); font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 800; margin-top: 10px; opacity: 0; }
-
-      /* SCENE 4: CHANNEL SCORE 100% -> 0% + TRASH + PIP SWAY */
-      #s4-wrap { display: flex; align-items: center; gap: 56px; }
-      #score-card { width: 420px; padding: 34px; text-align: left; }
-      #score-track { width: 100%; height: 22px; background: #E2E8F0; border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; margin: 18px 0 12px; }
-      #score-fill { width: 100%; height: 100%; background: var(--cyan); }
-      #trash-zone { width: 320px; height: 260px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-      .drop-vid { position: absolute; top: 10px; width: 200px; height: 56px; background: #fff; border: 4px solid var(--ink); border-radius: 12px; box-shadow: 5px 5px 0 var(--ink); display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 800; opacity: 0; }
+      .stage { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; opacity: 0; }
+      .neo-card { background: #fff; border: 4px solid var(--ink); border-radius: 24px; padding: 40px 48px; box-shadow: 10px 10px 0 var(--ink); }
+      .pill { display: inline-block; padding: 8px 22px; border-radius: 999px; border: 3px solid var(--ink); background: var(--cyan); color: #fff; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 18px; }
+      .pill.red { background: var(--red); }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="57" data-width="1920" data-height="1080">
-      <audio id="voiceover" src="audio_batch2.wav" data-start="0" data-duration="57"></audio>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="45.0" data-width="1920" data-height="1080">
+      <audio id="voiceover" src="batch3_audio.wav" data-start="0" data-duration="45.0"></audio>
+      <canvas id="agy-ripple" width="1920" height="1080" style="position:absolute;inset:0;z-index:0;"></canvas>
       <div class="vignette"></div>
       <div class="hud-tl"></div><div class="hud-tr"></div><div class="hud-bl"></div><div class="hud-br"></div>
-      <div id="hud-tag">02 // STAYED_TO_WATCH</div>
+      <div id="hud-tag">● AGY // 03_POLICY_DETECTION</div>
       <div id="progress-bar"></div>
-
-      <!-- SCENE 1: YOUTUBE STUDIO PUBLISH -> SMALL TEST (0 - 13.4s) -->
-      <div id="scene1" class="scene">
-        <div id="s1-wrap">
-          <div id="studio-card">
-            <svg id="cursor-s1" class="cursor-svg" viewBox="0 0 24 24" style="left:60px; top:180px;">
-              <path d="M4 2L20 11L13 13L10 20L4 2Z" fill="#FFFFFF" stroke="#111827" stroke-width="2" stroke-linejoin="round"/>
-            </svg>
-            <div id="studio-top">
-              <div style="display:flex; align-items:center; gap:10px; font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:800;">
-                <span style="background:#FF0000; color:#fff; padding:4px 10px; border-radius:8px; font-size:18px;">▶</span> Studio
-              </div>
-              <div id="pub-btn">Publish</div>
-            </div>
-            <div id="wall-block">
-              <div style="font-family:'Space Grotesk',sans-serif; font-size:32px; font-weight:800; color:var(--red);">[X] 1,000,000 Viewers</div>
-              <div style="font-size:18px; font-weight:600; color:#64748B; margin-top:4px;">Not blasted on publish</div>
-            </div>
-          </div>
-          <div id="test-group">
-            <div class="pill" style="background:var(--gold); color:var(--ink);">SMALL TEST BATCH</div>
-            <div class="avatar-row">
-              <div class="viewer-dot"><svg viewBox="0 0 24 24" width="30" height="30" fill="#111827"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
-              <div class="viewer-dot"><svg viewBox="0 0 24 24" width="30" height="30" fill="#111827"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
-              <div class="viewer-dot"><svg viewBox="0 0 24 24" width="30" height="30" fill="#111827"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
-              <div class="viewer-dot"><svg viewBox="0 0 24 24" width="30" height="30" fill="#111827"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
-              <div class="viewer-dot"><svg viewBox="0 0 24 24" width="30" height="30" fill="#111827"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
-            </div>
-            <div class="gauge-row">
-              <div id="g-click" class="gauge-box">1. DID THEY CLICK?</div>
-              <div id="g-stay" class="gauge-box">2. DID THEY STAY?</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SCENE 2: 5-CARD SHORTS SHELF -> TAP -> PLAYER + 2 OUTSIDE CALLOUTS (13.6 - 34.5s) -->
-      <div id="scene2" class="scene">
-        <div id="shorts-shelf">
-          <div style="display:flex; align-items:center; gap:12px; font-family:'Space Grotesk',sans-serif; font-size:30px; font-weight:800;">
-            <span style="background:#FF0000; color:#fff; padding:4px 12px; border-radius:10px; font-size:20px;">▶</span> Shorts
-          </div>
-          <div class="shelf-row">
-            <div class="short-item">
-              <img class="short-card-img" src="thumb_money.jpg" />
-              <div class="short-item-title">Make $500/Day With This AI</div>
-            </div>
-            <div class="short-item">
-              <img class="short-card-img" src="thumb_brain.jpg" />
-              <div class="short-item-title">50 AI Tools You Missed</div>
-            </div>
-            <div id="target-short" class="short-item">
-              <img class="short-card-img" src="thumb_stoic.jpg" />
-              <div class="short-item-title">10 Stoic Quotes That Will Change Your Life</div>
-            </div>
-            <div class="short-item">
-              <img class="short-card-img" src="thumb_money.jpg" />
-              <div class="short-item-title">1-Click Faceless Channel</div>
-            </div>
-            <div class="short-item">
-              <img class="short-card-img" src="thumb_brain.jpg" />
-              <div class="short-item-title">Passive Income Bot 2026</div>
-            </div>
-          </div>
-          <svg id="cursor-s2" class="cursor-svg" viewBox="0 0 24 24" style="left:1080px; top:520px;">
-            <path d="M4 2L20 11L13 13L10 20L4 2Z" fill="#FFFFFF" stroke="#111827" stroke-width="2" stroke-linejoin="round"/>
-          </svg>
-        </div>
-
-        <div id="shorts-stage">
-          <div id="callout-voice" class="callout-card">
-            <div class="osc-box" style="gap:10px;">
-              <div class="v-bar" style="width:12px; height:42px; background:#00A896; border-radius:6px;"></div>
-              <div class="v-bar" style="width:12px; height:58px; background:#00A896; border-radius:6px;"></div>
-              <div class="v-bar" style="width:12px; height:32px; background:#00A896; border-radius:6px;"></div>
-              <div class="v-bar" style="width:12px; height:54px; background:#00A896; border-radius:6px;"></div>
-              <div class="v-bar" style="width:12px; height:38px; background:#00A896; border-radius:6px;"></div>
-            </div>
-            <div style="font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:800; color:var(--red);">ROBOTIC VOICE</div>
-          </div>
-
-          <div id="shorts-wrap">
-            <div id="shorts-player">
-              <img id="shorts-bg" src="thumb_stoic.jpg" />
-              <div id="timer-badge">3s</div>
-              <div id="shorts-overlay">
-                <div id="shorts-chan">
-                  <div style="width:36px; height:36px; border-radius:50%; background:var(--gold); border:2px solid #fff;"></div>
-                  <span style="color:#fff; font-weight:700; font-size:18px;">@StoicDailyAI</span>
-                  <span style="background:#fff; color:#09090B; padding:6px 14px; border-radius:999px; font-size:15px; font-weight:700;">Subscribe</span>
-                </div>
-                <div id="shorts-title">10 Stoic Quotes That Will Change Your Life</div>
-              </div>
-              <div id="swipe-stamp">SWIPE AWAY!</div>
-            </div>
-            <div id="shorts-actions">
-              <div class="s-act"><div class="s-btn">👍</div><span>3K</span></div>
-              <div class="s-act"><div class="s-btn">💬</div><span>32</span></div>
-              <div class="s-act"><div class="s-btn">↗</div><span>Share</span></div>
-              <div class="s-act"><div class="s-btn">🔄</div><span>Remix</span></div>
-            </div>
-          </div>
-
-          <div id="callout-clips" class="callout-card">
-            <div class="clash-box">
-              <div id="clip-left" style="width:68px; height:52px; border:4px solid #111827; border-radius:10px; background:#FEF3C7; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:800;">A</div>
-              <span style="color:var(--red); font-weight:900; font-size:36px;">≠</span>
-              <div id="clip-right" style="width:68px; height:52px; border:4px solid #111827; border-radius:10px; background:#E0E7FF; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:800;">B</div>
-            </div>
-            <div style="font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:800; color:var(--gold);">MISMATCHED CLIPS</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SCENE 3: ANALYTICS + ALGORITHM POWER SWITCH (34.8 - 46.6s) -->
-      <div id="scene3" class="scene">
-        <div id="s3-wrap">
-          <div id="analytics-card" class="neo-card">
-            <div style="font-family:'Space Grotesk',sans-serif; font-size:34px; font-weight:800;">How viewers engaged</div>
-            <div style="font-size:20px; color:#64748B; font-weight:600; margin-top:4px;">Shorts feed impressions · Since published</div>
-            <div id="engaged-bar-bg"><div id="engaged-bar-fill"></div></div>
-            <div style="display:flex; justify-content:space-between; align-items:flex-end;">
-              <div>
-                <div style="font-family:'Space Grotesk',sans-serif; font-size:60px; font-weight:800; color:var(--red);">19.5%</div>
-                <div style="font-size:24px; font-weight:700; color:var(--ink);">Stayed to watch</div>
-              </div>
-              <div style="text-align:right;">
-                <div style="font-family:'Space Grotesk',sans-serif; font-size:60px; font-weight:800; color:#475569;">80.5%</div>
-                <div style="font-size:24px; font-weight:700; color:#475569;">Swiped away</div>
-              </div>
-            </div>
-          </div>
-          <div id="algo-switch-card" class="neo-card">
-            <div style="font-family:'Space Grotesk',sans-serif; font-size:30px; font-weight:800; color:#E2E8F0;">ALGORITHM TEST</div>
-            <div id="toggle-track"><div id="toggle-knob"></div></div>
-            <div id="rec-status">RECOMMENDED: OFF</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SCENE 4: CHANNEL SCORE 100% -> 0% + TRASH BIN + PIP SWAY (46.9 - 57.0s) -->
-      <div id="scene4" class="scene">
-        <div id="s4-wrap">
-          <div id="score-card" class="neo-card">
-            <div style="font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:800; color:#64748B;">CHANNEL SCORE</div>
-            <div id="score-num" style="font-family:'Space Grotesk',sans-serif; font-size:76px; font-weight:800; color:var(--cyan); line-height:1.1; margin-top:6px;">100%</div>
-            <div id="score-track"><div id="score-fill"></div></div>
-            <div style="font-size:20px; font-weight:700; color:var(--red);">Algorithm Trust</div>
-          </div>
-          <div id="trash-zone">
-            <div id="dv1" class="drop-vid"><span>Video #1</span><span style="color:var(--red);">BAD</span></div>
-            <div id="dv2" class="drop-vid"><span>Video #25</span><span style="color:var(--red);">BAD</span></div>
-            <div id="dv3" class="drop-vid"><span>Video #50</span><span style="color:var(--red);">BAD</span></div>
-            <svg viewBox="0 0 120 120" width="220" height="220" style="z-index:2;">
-              <rect x="24" y="34" width="72" height="74" rx="10" fill="#FFFFFF" stroke="#111827" stroke-width="6"/>
-              <path d="M16 34 L104 34" stroke="#111827" stroke-width="7" stroke-linecap="round"/>
-              <path d="M44 34 L44 22 L76 22 L76 34" fill="none" stroke="#111827" stroke-width="6" stroke-linejoin="round"/>
-              <line x1="45" y1="50" x2="45" y2="90" stroke="#E11D48" stroke-width="6" stroke-linecap="round"/>
-              <line x1="60" y1="50" x2="60" y2="90" stroke="#E11D48" stroke-width="6" stroke-linecap="round"/>
-              <line x1="75" y1="50" x2="75" y2="90" stroke="#E11D48" stroke-width="6" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <svg id="pip-stressed" viewBox="0 0 260 320" width="280" height="340">
-            <ellipse cx="130" cy="285" rx="68" ry="14" fill="#111827" opacity="0.14"/>
-            <line x1="130" y1="52" x2="130" y2="26" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
-            <circle cx="130" cy="20" r="10" fill="#E11D48" stroke="#111827" stroke-width="4"/>
-            <rect x="34" y="52" width="192" height="172" rx="44" fill="#FFFFFF" stroke="#111827" stroke-width="7"/>
-            <rect x="52" y="72" width="156" height="114" rx="28" fill="#111827"/>
-            <path d="M84 106 L110 120 L84 134" fill="none" stroke="#E11D48" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M176 106 L150 120 L176 134" fill="none" stroke="#E11D48" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <g transform="translate(94, 152)">
-              <rect x="0" y="8" width="8" height="10" rx="4" fill="#F4F6F8"/>
-              <rect x="16" y="4" width="8" height="18" rx="4" fill="#F4F6F8"/>
-              <rect x="32" y="0" width="8" height="26" rx="4" fill="#E11D48"/>
-              <rect x="48" y="4" width="8" height="18" rx="4" fill="#F4F6F8"/>
-              <rect x="64" y="8" width="8" height="10" rx="4" fill="#F4F6F8"/>
-            </g>
-          </svg>
-        </div>
-      </div>
+      <div id="batches-container" style="position:absolute;inset:0;z-index:2;"></div>
     </div>
 
     <script>
-      window.__timelines = window.__timelines || {};
-      const tl = gsap.timeline({ paused: true });
-      tl.to("#progress-bar", { width: "100%", duration: 57, ease: "none" }, 0);
+      const params = new URLSearchParams(window.location.search);
+      const activeParam = params.get("batch") || "3";
+      const drawBg = window.initAntigravityBg("agy-ripple");
+      const container = document.getElementById("batches-container");
+      const rootEl = document.getElementById("root");
+      const audioEl = document.getElementById("voiceover");
 
-      // Scene 1 (0 - 13.4s)
-      tl.to("#scene1", { opacity: 1, duration: 0.3 }, 0)
-        .to("#s1-wrap", { scale: 1.04, duration: 13.4, ease: "none" }, 0)
-        .to("#cursor-s1", { left: 418, top: 54, duration: 1.4, ease: "power2.inOut" }, 0.3)
-        .to("#pub-btn", { scale: 0.92, duration: 0.12, yoyo: true, repeat: 1 }, 1.7)
-        .to("#wall-block", { opacity: 1, duration: 0.4 }, 2.2)
-        .to("#test-group", { opacity: 1, duration: 0.5 }, 4.8)
-        .to(".viewer-dot", { opacity: 1, scale: 1, stagger: 0.25, duration: 0.3, ease: "back.out(1.6)" }, 6.8)
-        .to("#g-click", { opacity: 1, background: "#CCFBF1", duration: 0.35 }, 9.8)
-        .to("#g-stay", { opacity: 1, background: "#CCFBF1", duration: 0.35 }, 11.6)
-        .to("#scene1", { opacity: 0, duration: 0.35 }, 13.3);
+      let totalDur = 45.0;
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          document.getElementById("progress-bar").style.width = ((t / totalDur) * 100) + "%";
+        }
+      });
 
-      // Scene 2 (13.6 - 34.5s)
-      tl.to("#scene2", { opacity: 1, duration: 0.35 }, 13.6)
-        .to("#shorts-shelf", { scale: 1.03, duration: 4.5, ease: "none" }, 13.6)
-        .to("#cursor-s2", { left: 720, top: 310, duration: 2.2, ease: "power2.inOut" }, 15.2)
-        .to("#target-short", { scale: 0.95, duration: 0.15, yoyo: true, repeat: 1 }, 17.8)
-        .to("#shorts-shelf", { opacity: 0, scale: 1.15, duration: 0.45, ease: "power2.in" }, 18.2)
-        .to("#shorts-stage", { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.3)" }, 18.3)
-        .to("#shorts-bg", { scale: 1.08, duration: 15.5, ease: "none" }, 18.5)
-        .to("#timer-badge", { opacity: 1, scale: 1.08, duration: 0.3 }, 22.5)
-        .to("#callout-voice", { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.4)" }, 24.0)
-        .to(".v-bar", { height: 6, background: "#E11D48", stagger: 0.08, duration: 0.45, ease: "power2.in" }, 24.6)
-        .to("#callout-clips", { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.4)" }, 26.5)
-        .to("#clip-left", { x: 10, yoyo: true, repeat: 6, duration: 0.3 }, 26.8)
-        .to("#clip-right", { x: -10, yoyo: true, repeat: 6, duration: 0.3 }, 26.8)
-        .to("#swipe-stamp", { opacity: 1, duration: 0.25 }, 32.8)
-        .to("#shorts-wrap", { y: -420, opacity: 0, duration: 0.45, ease: "power2.in" }, 33.8)
-        .to("#scene2", { opacity: 0, duration: 0.2 }, 34.4);
+      if (activeParam === "all") {
+        totalDur = 252;
+        rootEl.setAttribute("data-duration", "252");
+        audioEl.setAttribute("src", "audio.wav");
+        audioEl.setAttribute("data-duration", "251.65");
+        Object.keys(window.BATCHES).sort((a, b) => a - b).forEach((k) => {
+          const b = window.BATCHES[k];
+          const slot = document.createElement("div");
+          container.appendChild(slot);
+          tl.call(() => { document.getElementById("hud-tag").textContent = b.tag; }, null, b.start);
+          b.mount(slot, tl, b.start);
+        });
+      } else {
+        const b = window.BATCHES[Number(activeParam)] || window.BATCHES[3];
+        totalDur = b.duration;
+        rootEl.setAttribute("data-duration", String(b.duration));
+        audioEl.setAttribute("src", activeParam === "3" ? "batch3_audio.wav" : "audio.wav");
+        audioEl.setAttribute("data-duration", String(b.duration));
+        document.getElementById("hud-tag").textContent = b.tag;
+        b.mount(container, tl, 0);
+      }
 
-      // Scene 3 (34.8 - 46.6s)
-      tl.to("#scene3", { opacity: 1, duration: 0.3 }, 34.8)
-        .to("#s3-wrap", { scale: 1.04, duration: 11.8, ease: "none" }, 34.8)
-        .to("#engaged-bar-fill", { width: "19.5%", background: "#E11D48", duration: 1.2, ease: "power2.inOut" }, 35.8)
-        .to("#toggle-track", { background: "#E11D48", duration: 0.25 }, 42.2)
-        .to("#toggle-knob", { left: 4, duration: 0.25, ease: "power2.inOut" }, 42.2)
-        .to("#rec-status", { opacity: 1, scale: 1.05, duration: 0.3, ease: "back.out(1.7)" }, 42.8)
-        .to("#scene3", { opacity: 0, duration: 0.35 }, 46.5);
-
-      // Scene 4 (46.9 - 57.0s): Channel Score 100% -> 0% as bad videos drop from top into trash
-      tl.to("#scene4", { opacity: 1, duration: 0.3 }, 46.9)
-        .to("#s4-wrap", { scale: 1.04, duration: 10.1, ease: "none" }, 46.9)
-        .fromTo("#dv1", { opacity: 0, y: -280, scale: 2.5 }, { opacity: 1, y: 50, scale: 0.55, duration: 1.5, ease: "power1.in" }, 47.4)
-        .to("#dv1", { opacity: 0, duration: 0.2 }, 48.9)
-        .to("#score-fill", { width: "65%", background: "#F59E0B", duration: 0.6 }, 48.9)
-        .call(() => { const el = document.getElementById("score-num"); el.textContent = "65%"; el.style.color = "#F59E0B"; }, null, 49.0)
-        .fromTo("#dv2", { opacity: 0, y: -280, scale: 2.5 }, { opacity: 1, y: 50, scale: 0.55, duration: 1.5, ease: "power1.in" }, 49.8)
-        .to("#dv2", { opacity: 0, duration: 0.2 }, 51.3)
-        .to("#score-fill", { width: "25%", background: "#E11D48", duration: 0.6 }, 51.3)
-        .call(() => { const el = document.getElementById("score-num"); el.textContent = "25%"; el.style.color = "#E11D48"; }, null, 51.4)
-        .fromTo("#dv3", { opacity: 0, y: -280, scale: 2.5 }, { opacity: 1, y: 50, scale: 0.55, duration: 1.5, ease: "power1.in" }, 52.2)
-        .to("#dv3", { opacity: 0, duration: 0.2 }, 53.7)
-        .to("#score-fill", { width: "4%", background: "#E11D48", duration: 0.6 }, 53.7)
-        .call(() => { const el = document.getElementById("score-num"); el.textContent = "0%"; el.style.color = "#E11D48"; }, null, 53.8)
-        .fromTo("#pip-stressed", { rotation: 10, y: 0 }, { rotation: -10, y: -16, yoyo: true, repeat: 24, duration: 0.42, ease: "sine.inOut" }, 46.9);
-
+      if (window.lucide) lucide.createIcons();
       window.__timelines["main"] = tl;
       tl.seek(0);
     </script>
