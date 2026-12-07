@@ -1,0 +1,267 @@
+1
+00:00:00,000 --> 00:00:01,900
+Channel: Pip's AI Tips
+
+2
+00:00:02,150 --> 00:00:10,550
+Target Length: ~6m 15s – 6m 30s (~930 words at ~148 WPM)
+
+3
+00:00:11,450 --> 00:00:17,900
+[SCREEN RECORDING: Scrolling @MAPFUSIONYT Shorts tab, opening the 10M-view Short]
+
+4
+00:00:18,150 --> 00:00:21,325
+This simple Short has nearly 10 million views.
+
+5
+00:00:21,575 --> 00:00:29,450
+And it is not a lucky one-off—this entire channel is packed with million-view map animations using the exact same format.
+
+6
+00:00:29,700 --> 00:00:41,525
+Normally, if you want to make videos like this, you have to buy After Effects, pay hundreds of dollars for a plugin like GEOlayers, and spend hours keyframing camera paths and borders by hand.
+
+7
+00:00:41,775 --> 00:00:47,250
+I wanted to see if I could recreate this entire style without touching After Effects at all.
+
+8
+00:00:47,500 --> 00:00:55,525
+I tried a few times, hit a bunch of ugly bugs along the way—and finally got a working version built 100% in code.
+
+9
+00:00:55,775 --> 00:01:02,250
+[VISUAL: 4-second side-by-side teaser — Original Short vs. Our Antigravity Final Demo]
+
+10
+00:01:02,500 --> 00:01:05,075
+Here is what it looks like side by side.
+
+11
+00:01:05,325 --> 00:01:13,925
+In this video, I am going to walk you through the exact step-by-step workflow to build this yourself using Google Antigravity—completely free.
+
+12
+00:01:14,825 --> 00:01:23,850
+[SCREEN RECORDING: Creating project folder in Antigravity, running setup, opening Notion guide & dropping `map_animation_skill.md`]
+
+13
+00:01:24,100 --> 00:01:30,550
+No fake UI mockups here—I am going to show you the real screen recording of how this actually runs.
+
+14
+00:01:30,800 --> 00:01:36,625
+First, create a clean project folder in Google Antigravity and install HyperFrames.
+
+15
+00:01:36,875 --> 00:01:46,800
+HyperFrames is what lets Antigravity preview animations live in your browser and render straight into an MP4 file, without needing Premiere or After Effects.
+
+16
+00:01:47,050 --> 00:01:52,750
+Now, why does this cost zero dollars instead of three hundred dollars in paid map plugins?
+
+17
+00:01:53,000 --> 00:01:57,375
+Because under the hood, we combine three completely free open-source tools:
+
+18
+00:01:57,625 --> 00:02:04,525
+First, MapLibre GL—a free 3D map engine that handles smooth camera fly-throughs and pitch angles.
+
+19
+00:02:04,775 --> 00:02:11,900
+Second, free ESRI satellite imagery tiles, which give you that sharp, real-world Earth texture from space.
+
+20
+00:02:12,150 --> 00:02:20,400
+And third, public GeoJSON country boundary files, so the code knows the exact real-world shape of every country on the planet.
+
+21
+00:02:20,650 --> 00:02:32,150
+Instead of forcing you to write a giant messy prompt to connect all three of those from scratch, I packed the camera rules, map setup, and animation pacing into a single reusable skill file.
+
+22
+00:02:32,400 --> 00:02:39,050
+I put that exact skill file and the starter prompt inside my free Notion guide linked in the description.
+
+23
+00:02:39,300 --> 00:02:45,575
+Just download it, drop it into your project folder, and Antigravity immediately knows the whole playbook.
+
+24
+00:02:46,475 --> 00:02:53,700
+[SCREEN RECORDING: Typing prompt in Antigravity -> Previewing V1 (solid 3D colored blocks, no flags)]
+
+25
+00:02:53,950 --> 00:03:07,600
+Once the skill is loaded, I gave Antigravity the reference Short and asked it to recreate the exact pacing—starting from the dark world intro, flying from country to country, and expanding each one into its historical empire.
+
+26
+00:03:07,850 --> 00:03:13,500
+Now, let’s be completely honest: AI does not nail complex animations on the first try.
+
+27
+00:03:13,750 --> 00:03:16,775
+Here is version one straight out of the first prompt.
+
+28
+00:03:17,025 --> 00:03:24,375
+The satellite map looks great, the camera fly-throughs with motion blur work, and the country borders light up right on cue.
+
+29
+00:03:24,625 --> 00:03:33,225
+But look closely—it is just flat colored blocks. There are no flags, the camera is zoomed out way too far, and it has zero visual punch.
+
+30
+00:03:33,475 --> 00:03:42,925
+[SCREEN RECORDING: Downloading real PNG flags into `/flags`, asking Antigravity to add flags -> Showing the tiling bug & double-border bug]
+
+31
+00:03:43,175 --> 00:03:51,725
+Next, I did not let AI draw fake flags in HTML, because historical crests look terrible when generated with basic shapes.
+
+32
+00:03:51,975 --> 00:04:03,500
+Instead, I grabbed real PNG flags for both the modern countries and historical empires, dropped them into a flags folder, and told Antigravity to map them onto each territory.
+
+33
+00:04:03,750 --> 00:04:07,825
+And here is the second real bug you will run into if you try this:
+
+34
+00:04:08,075 --> 00:04:21,600
+By default, map engines tile image patterns like wallpaper. So instead of one clean flag centered on Kazakhstan, it repeated the flag ten times across the border—and left an ugly double outline around the edges.
+
+35
+00:04:21,850 --> 00:04:32,175
+[SCREEN RECORDING: Prompting Antigravity to fix canvas clipping, fix Khmer/Portuguese territories, zoom in closer, and add screen shake -> Previewing Final V2]
+
+36
+00:04:32,425 --> 00:04:35,475
+This is where iterating in small steps pays off.
+
+37
+00:04:35,725 --> 00:04:54,650
+I told Antigravity to switch to a single HTML canvas overlay that clips exactly one flag to the center of each polygon, remove the extra border layers, zoom the camera in much tighter, and fix the empire territories—like panning across the Portuguese Empire from South America all the way over to Asia.
+
+38
+00:04:54,900 --> 00:05:05,900
+Finally, I asked it to add a quick flash and screen-shake impact every time a country transforms into an empire—giving it that punchy, high-energy feel from the original Short.
+
+39
+00:05:06,150 --> 00:05:10,475
+And after those few targeted fixes, here is the updated result.
+
+40
+00:05:10,725 --> 00:05:15,625
+[VISUAL: Fullscreen preview of Final Demo with subtle corner disclaimer]
+
+41
+00:05:15,875 --> 00:05:33,475
+Quick disclaimer before we move on: this demo is purely for educational and workflow-demonstration purposes. Some of the historical borders and flags shown here have not been fact-checked and may not be 100% historically accurate—so if you publish in the history niche, always verify your maps first.
+
+42
+00:05:34,375 --> 00:05:40,700
+[VISUAL: YouTube Studio Monetization warning card + 3-line mini-documentary formula]
+
+43
+00:05:40,950 --> 00:05:45,850
+Now, stop right here before you export this and rush to upload it to YouTube.
+
+44
+00:05:46,100 --> 00:05:52,525
+Look at the original viral Short: it has zero voiceover—just loud trending music and fast cuts.
+
+45
+00:05:52,775 --> 00:06:06,775
+Here is the problem most beginners miss: if you launch a brand-new channel uploading silent, music-only map edits, YouTube’s review team can easily flag it as reused or low-effort content and reject you from the Partner Program.
+
+46
+00:06:07,025 --> 00:06:15,825
+The smartest way to use this exact code template is to upgrade it into a 30-to-60-second mini-documentary with original narration.
+
+47
+00:06:16,075 --> 00:06:19,300
+You only need a tight three-beat script for each country:
+
+48
+00:06:19,550 --> 00:06:22,825
+Beat one: a surprising hook about the country today.
+
+49
+00:06:23,075 --> 00:06:26,375
+Beat two: how massive its empire became at its peak.
+
+50
+00:06:26,625 --> 00:06:29,875
+Beat three: one quick historical twist at the end.
+
+51
+00:06:30,125 --> 00:06:35,950
+[AUDIO DEMO: 3s music-only -> 6s with deep documentary ElevenLabs voiceover]
+
+52
+00:06:36,200 --> 00:06:41,725
+Listen to the difference between the silent version and adding a deep documentary voiceover.
+
+53
+00:06:41,975 --> 00:06:49,800
+That single change transforms a risky music edit into original educational content that YouTube actually rewards.
+
+54
+00:06:50,050 --> 00:06:59,050
+For historical storytelling like this, flat robotic free voices kill retention in the first three seconds—so I recommend using ElevenLabs.
+
+55
+00:06:59,300 --> 00:07:09,575
+I put a free trial link along with the exact documentary voice settings I use inside the Notion kit below, so you can test it on your first video without paying upfront.
+
+56
+00:07:10,475 --> 00:07:17,175
+[VISUAL: Split-screen — Original 10M-View Short vs. Antigravity Final + ElevenLabs]
+
+57
+00:07:17,425 --> 00:07:23,100
+Let’s put both videos side by side and be 100% honest about where this stands.
+
+58
+00:07:23,350 --> 00:07:29,850
+Is our code-generated version as razor-sharp as a manually keyframed After Effects edit? Not yet.
+
+59
+00:07:30,100 --> 00:07:41,625
+If you want to push it to a true 10 out of 10, you will still want to spend time fine-tuning the camera curves, matching every cut to the exact drum beat, and double-checking your historical borders.
+
+60
+00:07:41,875 --> 00:07:43,550
+But look at the trade-off:
+
+61
+00:07:43,800 --> 00:07:47,825
+Cost: zero dollars for the entire map and animation engine.
+
+62
+00:07:48,075 --> 00:07:56,925
+Speed: you can iterate on borders, flags, and camera angles in minutes just by typing what to fix—instead of rebuilding timelines from scratch.
+
+63
+00:07:57,175 --> 00:08:04,500
+And once you pair it with original ElevenLabs narration, you have a repeatable format that is actually safe to monetize.
+
+64
+00:08:05,400 --> 00:08:10,200
+[VISUAL: Pip + Notion kit card + Comment & Subscribe CTA]
+
+65
+00:08:10,450 --> 00:08:19,925
+That is the complete workflow—taking a 10-million-view viral format, breaking down how it works, and rebuilding it for free inside Google Antigravity.
+
+66
+00:08:20,175 --> 00:08:28,250
+You can grab the free Map Skill file, starter prompt, and ElevenLabs voice preset inside the Notion guide linked in the description.
+
+67
+00:08:28,500 --> 00:08:38,275
+Drop a comment below telling me which viral channel or editing style you want me to reverse-engineer next—hit subscribe, and I will see you in the next breakdown.

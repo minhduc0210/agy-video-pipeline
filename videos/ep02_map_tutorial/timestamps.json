@@ -1,0 +1,471 @@
+[
+  {
+    "id": 1,
+    "section": "01 // THE_TRAP",
+    "start": 0.0,
+    "end": 1.9,
+    "text": "Channel: Pip's AI Tips"
+  },
+  {
+    "id": 2,
+    "section": "01 // THE_TRAP",
+    "start": 2.15,
+    "end": 10.55,
+    "text": "Target Length: ~6m 15s \u2013 6m 30s (~930 words at ~148 WPM)"
+  },
+  {
+    "id": 3,
+    "section": "01 // HOOK & PROOF (0:00 \u2013 0:38)",
+    "start": 11.45,
+    "end": 17.9,
+    "text": "[SCREEN RECORDING: Scrolling @MAPFUSIONYT Shorts tab, opening the 10M-view Short]"
+  },
+  {
+    "id": 4,
+    "section": "01 // HOOK & PROOF (0:00 \u2013 0:38)",
+    "start": 18.15,
+    "end": 21.325,
+    "text": "This simple Short has nearly 10 million views."
+  },
+  {
+    "id": 5,
+    "section": "01 // HOOK & PROOF (0:00 \u2013 0:38)",
+    "start": 21.575,
+    "end": 29.45,
+    "text": "And it is not a lucky one-off\u2014this entire channel is packed with million-view map animations using the exact same format."
+  },
+  {
+    "id": 6,
+    "section": "01 // HOOK & PROOF (0:00 \u2013 0:38)",
+    "start": 29.7,
+    "end": 41.525,
+    "text": "Normally, if you want to make videos like this, you have to buy After Effects, pay hundreds of dollars for a plugin like GEOlayers, and spend hours keyframing camera paths and borders by hand."
+  },
+  {
+    "id": 7,
+    "section": "01 // HOOK & PROOF (0:00 \u2013 0:38)",
+    "start": 41.775,
+    "end": 47.25,
+    "text": "I wanted to see if I could recreate this entire style without touching After Effects at all."
+  },
+  {
+    "id": 8,
+    "section": "01 // HOOK & PROOF (0:00 \u2013 0:38)",
+    "start": 47.5,
+    "end": 55.525,
+    "text": "I tried a few times, hit a bunch of ugly bugs along the way\u2014and finally got a working version built 100% in code."
+  },
+  {
+    "id": 9,
+    "section": "01 // HOOK & PROOF (0:00 \u2013 0:38)",
+    "start": 55.775,
+    "end": 62.25,
+    "text": "[VISUAL: 4-second side-by-side teaser \u2014 Original Short vs. Our Antigravity Final Demo]"
+  },
+  {
+    "id": 10,
+    "section": "01 // HOOK & PROOF (0:00 \u2013 0:38)",
+    "start": 62.5,
+    "end": 65.075,
+    "text": "Here is what it looks like side by side."
+  },
+  {
+    "id": 11,
+    "section": "01 // HOOK & PROOF (0:00 \u2013 0:38)",
+    "start": 65.325,
+    "end": 73.925,
+    "text": "In this video, I am going to walk you through the exact step-by-step workflow to build this yourself using Google Antigravity\u2014completely free."
+  },
+  {
+    "id": 12,
+    "section": "02 // REAL SETUP & THE $0 TECH STACK (0:38 \u2013 1:55)",
+    "start": 74.825,
+    "end": 83.85,
+    "text": "[SCREEN RECORDING: Creating project folder in Antigravity, running setup, opening Notion guide & dropping `map_animation_skill.md`]"
+  },
+  {
+    "id": 13,
+    "section": "02 // REAL SETUP & THE $0 TECH STACK (0:38 \u2013 1:55)",
+    "start": 84.1,
+    "end": 90.55,
+    "text": "No fake UI mockups here\u2014I am going to show you the real screen recording of how this actually runs."
+  },
+  {
+    "id": 14,
+    "section": "02 // REAL SETUP & THE $0 TECH STACK (0:38 \u2013 1:55)",
+    "start": 90.8,
+    "end": 96.625,
+    "text": "First, create a clean project folder in Google Antigravity and install HyperFrames."
+  },
+  {
+    "id": 15,
+    "section": "02 // REAL SETUP & THE $0 TECH STACK (0:38 \u2013 1:55)",
+    "start": 96.875,
+    "end": 106.8,
+    "text": "HyperFrames is what lets Antigravity preview animations live in your browser and render straight into an MP4 file, without needing Premiere or After Effects."
+  },
+  {
+    "id": 16,
+    "section": "02 // REAL SETUP & THE $0 TECH STACK (0:38 \u2013 1:55)",
+    "start": 107.05,
+    "end": 112.75,
+    "text": "Now, why does this cost zero dollars instead of three hundred dollars in paid map plugins?"
+  },
+  {
+    "id": 17,
+    "section": "02 // REAL SETUP & THE $0 TECH STACK (0:38 \u2013 1:55)",
+    "start": 113.0,
+    "end": 117.375,
+    "text": "Because under the hood, we combine three completely free open-source tools:"
+  },
+  {
+    "id": 18,
+    "section": "02 // REAL SETUP & THE $0 TECH STACK (0:38 \u2013 1:55)",
+    "start": 117.625,
+    "end": 124.525,
+    "text": "First, MapLibre GL\u2014a free 3D map engine that handles smooth camera fly-throughs and pitch angles."
+  },
+  {
+    "id": 19,
+    "section": "02 // REAL SETUP & THE $0 TECH STACK (0:38 \u2013 1:55)",
+    "start": 124.775,
+    "end": 131.9,
+    "text": "Second, free ESRI satellite imagery tiles, which give you that sharp, real-world Earth texture from space."
+  },
+  {
+    "id": 20,
+    "section": "02 // REAL SETUP & THE $0 TECH STACK (0:38 \u2013 1:55)",
+    "start": 132.15,
+    "end": 140.4,
+    "text": "And third, public GeoJSON country boundary files, so the code knows the exact real-world shape of every country on the planet."
+  },
+  {
+    "id": 21,
+    "section": "02 // REAL SETUP & THE $0 TECH STACK (0:38 \u2013 1:55)",
+    "start": 140.65,
+    "end": 152.15,
+    "text": "Instead of forcing you to write a giant messy prompt to connect all three of those from scratch, I packed the camera rules, map setup, and animation pacing into a single reusable skill file."
+  },
+  {
+    "id": 22,
+    "section": "02 // REAL SETUP & THE $0 TECH STACK (0:38 \u2013 1:55)",
+    "start": 152.4,
+    "end": 159.05,
+    "text": "I put that exact skill file and the starter prompt inside my free Notion guide linked in the description."
+  },
+  {
+    "id": 23,
+    "section": "02 // REAL SETUP & THE $0 TECH STACK (0:38 \u2013 1:55)",
+    "start": 159.3,
+    "end": 165.575,
+    "text": "Just download it, drop it into your project folder, and Antigravity immediately knows the whole playbook."
+  },
+  {
+    "id": 24,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 166.475,
+    "end": 173.7,
+    "text": "[SCREEN RECORDING: Typing prompt in Antigravity -> Previewing V1 (solid 3D colored blocks, no flags)]"
+  },
+  {
+    "id": 25,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 173.95,
+    "end": 187.6,
+    "text": "Once the skill is loaded, I gave Antigravity the reference Short and asked it to recreate the exact pacing\u2014starting from the dark world intro, flying from country to country, and expanding each one into its historical empire."
+  },
+  {
+    "id": 26,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 187.85,
+    "end": 193.5,
+    "text": "Now, let\u2019s be completely honest: AI does not nail complex animations on the first try."
+  },
+  {
+    "id": 27,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 193.75,
+    "end": 196.775,
+    "text": "Here is version one straight out of the first prompt."
+  },
+  {
+    "id": 28,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 197.025,
+    "end": 204.375,
+    "text": "The satellite map looks great, the camera fly-throughs with motion blur work, and the country borders light up right on cue."
+  },
+  {
+    "id": 29,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 204.625,
+    "end": 213.225,
+    "text": "But look closely\u2014it is just flat colored blocks. There are no flags, the camera is zoomed out way too far, and it has zero visual punch."
+  },
+  {
+    "id": 30,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 213.475,
+    "end": 222.925,
+    "text": "[SCREEN RECORDING: Downloading real PNG flags into `/flags`, asking Antigravity to add flags -> Showing the tiling bug & double-border bug]"
+  },
+  {
+    "id": 31,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 223.175,
+    "end": 231.725,
+    "text": "Next, I did not let AI draw fake flags in HTML, because historical crests look terrible when generated with basic shapes."
+  },
+  {
+    "id": 32,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 231.975,
+    "end": 243.5,
+    "text": "Instead, I grabbed real PNG flags for both the modern countries and historical empires, dropped them into a flags folder, and told Antigravity to map them onto each territory."
+  },
+  {
+    "id": 33,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 243.75,
+    "end": 247.825,
+    "text": "And here is the second real bug you will run into if you try this:"
+  },
+  {
+    "id": 34,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 248.075,
+    "end": 261.6,
+    "text": "By default, map engines tile image patterns like wallpaper. So instead of one clean flag centered on Kazakhstan, it repeated the flag ten times across the border\u2014and left an ugly double outline around the edges."
+  },
+  {
+    "id": 35,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 261.85,
+    "end": 272.175,
+    "text": "[SCREEN RECORDING: Prompting Antigravity to fix canvas clipping, fix Khmer/Portuguese territories, zoom in closer, and add screen shake -> Previewing Final V2]"
+  },
+  {
+    "id": 36,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 272.425,
+    "end": 275.475,
+    "text": "This is where iterating in small steps pays off."
+  },
+  {
+    "id": 37,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 275.725,
+    "end": 294.65,
+    "text": "I told Antigravity to switch to a single HTML canvas overlay that clips exactly one flag to the center of each polygon, remove the extra border layers, zoom the camera in much tighter, and fix the empire territories\u2014like panning across the Portuguese Empire from South America all the way over to Asia."
+  },
+  {
+    "id": 38,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 294.9,
+    "end": 305.9,
+    "text": "Finally, I asked it to add a quick flash and screen-shake impact every time a country transforms into an empire\u2014giving it that punchy, high-energy feel from the original Short."
+  },
+  {
+    "id": 39,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 306.15,
+    "end": 310.475,
+    "text": "And after those few targeted fixes, here is the updated result."
+  },
+  {
+    "id": 40,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 310.725,
+    "end": 315.625,
+    "text": "[VISUAL: Fullscreen preview of Final Demo with subtle corner disclaimer]"
+  },
+  {
+    "id": 41,
+    "section": "03 // ITERATING IN PUBLIC: V1 -> BUGS -> FINAL VERSION (1:55 \u2013 3:55)",
+    "start": 315.875,
+    "end": 333.475,
+    "text": "Quick disclaimer before we move on: this demo is purely for educational and workflow-demonstration purposes. Some of the historical borders and flags shown here have not been fact-checked and may not be 100% historically accurate\u2014so if you publish in the history niche, always verify your maps first."
+  },
+  {
+    "id": 42,
+    "section": "04 // THE MONETIZATION TRAP & ELEVENLABS UPGRADE (3:55 \u2013 5:05)",
+    "start": 334.375,
+    "end": 340.7,
+    "text": "[VISUAL: YouTube Studio Monetization warning card + 3-line mini-documentary formula]"
+  },
+  {
+    "id": 43,
+    "section": "04 // THE MONETIZATION TRAP & ELEVENLABS UPGRADE (3:55 \u2013 5:05)",
+    "start": 340.95,
+    "end": 345.85,
+    "text": "Now, stop right here before you export this and rush to upload it to YouTube."
+  },
+  {
+    "id": 44,
+    "section": "04 // THE MONETIZATION TRAP & ELEVENLABS UPGRADE (3:55 \u2013 5:05)",
+    "start": 346.1,
+    "end": 352.525,
+    "text": "Look at the original viral Short: it has zero voiceover\u2014just loud trending music and fast cuts."
+  },
+  {
+    "id": 45,
+    "section": "04 // THE MONETIZATION TRAP & ELEVENLABS UPGRADE (3:55 \u2013 5:05)",
+    "start": 352.775,
+    "end": 366.775,
+    "text": "Here is the problem most beginners miss: if you launch a brand-new channel uploading silent, music-only map edits, YouTube\u2019s review team can easily flag it as reused or low-effort content and reject you from the Partner Program."
+  },
+  {
+    "id": 46,
+    "section": "04 // THE MONETIZATION TRAP & ELEVENLABS UPGRADE (3:55 \u2013 5:05)",
+    "start": 367.025,
+    "end": 375.825,
+    "text": "The smartest way to use this exact code template is to upgrade it into a 30-to-60-second mini-documentary with original narration."
+  },
+  {
+    "id": 47,
+    "section": "04 // THE MONETIZATION TRAP & ELEVENLABS UPGRADE (3:55 \u2013 5:05)",
+    "start": 376.075,
+    "end": 379.3,
+    "text": "You only need a tight three-beat script for each country:"
+  },
+  {
+    "id": 48,
+    "section": "04 // THE MONETIZATION TRAP & ELEVENLABS UPGRADE (3:55 \u2013 5:05)",
+    "start": 379.55,
+    "end": 382.825,
+    "text": "Beat one: a surprising hook about the country today."
+  },
+  {
+    "id": 49,
+    "section": "04 // THE MONETIZATION TRAP & ELEVENLABS UPGRADE (3:55 \u2013 5:05)",
+    "start": 383.075,
+    "end": 386.375,
+    "text": "Beat two: how massive its empire became at its peak."
+  },
+  {
+    "id": 50,
+    "section": "04 // THE MONETIZATION TRAP & ELEVENLABS UPGRADE (3:55 \u2013 5:05)",
+    "start": 386.625,
+    "end": 389.875,
+    "text": "Beat three: one quick historical twist at the end."
+  },
+  {
+    "id": 51,
+    "section": "04 // THE MONETIZATION TRAP & ELEVENLABS UPGRADE (3:55 \u2013 5:05)",
+    "start": 390.125,
+    "end": 395.95,
+    "text": "[AUDIO DEMO: 3s music-only -> 6s with deep documentary ElevenLabs voiceover]"
+  },
+  {
+    "id": 52,
+    "section": "04 // THE MONETIZATION TRAP & ELEVENLABS UPGRADE (3:55 \u2013 5:05)",
+    "start": 396.2,
+    "end": 401.725,
+    "text": "Listen to the difference between the silent version and adding a deep documentary voiceover."
+  },
+  {
+    "id": 53,
+    "section": "04 // THE MONETIZATION TRAP & ELEVENLABS UPGRADE (3:55 \u2013 5:05)",
+    "start": 401.975,
+    "end": 409.8,
+    "text": "That single change transforms a risky music edit into original educational content that YouTube actually rewards."
+  },
+  {
+    "id": 54,
+    "section": "04 // THE MONETIZATION TRAP & ELEVENLABS UPGRADE (3:55 \u2013 5:05)",
+    "start": 410.05,
+    "end": 419.05,
+    "text": "For historical storytelling like this, flat robotic free voices kill retention in the first three seconds\u2014so I recommend using ElevenLabs."
+  },
+  {
+    "id": 55,
+    "section": "04 // THE MONETIZATION TRAP & ELEVENLABS UPGRADE (3:55 \u2013 5:05)",
+    "start": 419.3,
+    "end": 429.575,
+    "text": "I put a free trial link along with the exact documentary voice settings I use inside the Notion kit below, so you can test it on your first video without paying upfront."
+  },
+  {
+    "id": 56,
+    "section": "05 // HONEST COMPARISON: ORIGINAL VS. CODE (5:05 \u2013 5:50)",
+    "start": 430.475,
+    "end": 437.175,
+    "text": "[VISUAL: Split-screen \u2014 Original 10M-View Short vs. Antigravity Final + ElevenLabs]"
+  },
+  {
+    "id": 57,
+    "section": "05 // HONEST COMPARISON: ORIGINAL VS. CODE (5:05 \u2013 5:50)",
+    "start": 437.425,
+    "end": 443.1,
+    "text": "Let\u2019s put both videos side by side and be 100% honest about where this stands."
+  },
+  {
+    "id": 58,
+    "section": "05 // HONEST COMPARISON: ORIGINAL VS. CODE (5:05 \u2013 5:50)",
+    "start": 443.35,
+    "end": 449.85,
+    "text": "Is our code-generated version as razor-sharp as a manually keyframed After Effects edit? Not yet."
+  },
+  {
+    "id": 59,
+    "section": "05 // HONEST COMPARISON: ORIGINAL VS. CODE (5:05 \u2013 5:50)",
+    "start": 450.1,
+    "end": 461.625,
+    "text": "If you want to push it to a true 10 out of 10, you will still want to spend time fine-tuning the camera curves, matching every cut to the exact drum beat, and double-checking your historical borders."
+  },
+  {
+    "id": 60,
+    "section": "05 // HONEST COMPARISON: ORIGINAL VS. CODE (5:05 \u2013 5:50)",
+    "start": 461.875,
+    "end": 463.55,
+    "text": "But look at the trade-off:"
+  },
+  {
+    "id": 61,
+    "section": "05 // HONEST COMPARISON: ORIGINAL VS. CODE (5:05 \u2013 5:50)",
+    "start": 463.8,
+    "end": 467.825,
+    "text": "Cost: zero dollars for the entire map and animation engine."
+  },
+  {
+    "id": 62,
+    "section": "05 // HONEST COMPARISON: ORIGINAL VS. CODE (5:05 \u2013 5:50)",
+    "start": 468.075,
+    "end": 476.925,
+    "text": "Speed: you can iterate on borders, flags, and camera angles in minutes just by typing what to fix\u2014instead of rebuilding timelines from scratch."
+  },
+  {
+    "id": 63,
+    "section": "05 // HONEST COMPARISON: ORIGINAL VS. CODE (5:05 \u2013 5:50)",
+    "start": 477.175,
+    "end": 484.5,
+    "text": "And once you pair it with original ElevenLabs narration, you have a repeatable format that is actually safe to monetize."
+  },
+  {
+    "id": 64,
+    "section": "06 // OUTRO & CTA (5:50 \u2013 6:20)",
+    "start": 485.4,
+    "end": 490.2,
+    "text": "[VISUAL: Pip + Notion kit card + Comment & Subscribe CTA]"
+  },
+  {
+    "id": 65,
+    "section": "06 // OUTRO & CTA (5:50 \u2013 6:20)",
+    "start": 490.45,
+    "end": 499.925,
+    "text": "That is the complete workflow\u2014taking a 10-million-view viral format, breaking down how it works, and rebuilding it for free inside Google Antigravity."
+  },
+  {
+    "id": 66,
+    "section": "06 // OUTRO & CTA (5:50 \u2013 6:20)",
+    "start": 500.175,
+    "end": 508.25,
+    "text": "You can grab the free Map Skill file, starter prompt, and ElevenLabs voice preset inside the Notion guide linked in the description."
+  },
+  {
+    "id": 67,
+    "section": "06 // OUTRO & CTA (5:50 \u2013 6:20)",
+    "start": 508.5,
+    "end": 518.275,
+    "text": "Drop a comment below telling me which viral channel or editing style you want me to reverse-engineer next\u2014hit subscribe, and I will see you in the next breakdown."
+  }
+]

@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="antigravity_bg.js"></script>
+    <style>
+      :root { --bg: #F4F6F8; --ink: #111827; --cyan: #00A896; --red: #E11D48; --gold: #F59E0B; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; }
+      #root { position: relative; width: 1920px; height: 1080px; }
+      .vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 62%, rgba(17,24,39,0.08) 100%); }
+      .hud-tl, .hud-tr, .hud-bl, .hud-br { position: absolute; width: 44px; height: 44px; border-color: var(--ink); border-style: solid; z-index: 5; }
+      .hud-tl { top: 36px; left: 36px; border-width: 4px 0 0 4px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 4px 4px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 4px 4px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 4px 4px 0; }
+      #hud-tag { position: absolute; top: 44px; left: 96px; z-index: 5; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.12em; color: #008B7B; }
+      #progress-bar { position: absolute; bottom: 0; left: 0; height: 4px; width: 0%; background: var(--cyan); z-index: 10; }
+
+      .scene { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; }
+      .headline { font-family: 'Space Grotesk', sans-serif; font-size: 46px; font-weight: 800; margin-bottom: 28px; letter-spacing: -0.02em; }
+      .headline em { font-style: italic; color: var(--cyan); }
+      .neo-card { background: #fff; border: 4px solid var(--ink); border-radius: 22px; box-shadow: 10px 10px 0 var(--ink); }
+
+      /* SCENE 1: YOUTUBE STUDIO GROWTH AREA CHART */
+      #s1-wrap { display: flex; align-items: center; gap: 52px; }
+      #growth-card { width: 880px; padding: 34px; }
+      .stat-row { display: flex; gap: 32px; margin-bottom: 18px; }
+      .stat-pill { background: #CCFBF1; border: 3px solid var(--ink); border-radius: 14px; padding: 12px 24px; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 800; color: #0F766E; }
+
+      /* SCENE 2: ANTIGRAVITY WEB UI + RADAR CHART (SLOP) */
+      #s2-wrap { display: flex; align-items: center; gap: 44px; }
+      #agy-ui { width: 760px; padding: 40px; text-align: center; background: radial-gradient(circle at 50% 60%, #E0F2FE 0%, #FFFFFF 70%); }
+      #agy-prompt-bar { background: #fff; border: 3px solid #CBD5E1; border-radius: 999px; padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; font-size: 21px; font-weight: 600; box-shadow: 0 8px 24px rgba(15,23,42,0.08); margin: 22px 0 18px; }
+      #radar-slop-card { width: 420px; padding: 28px; text-align: center; }
+
+      /* SCENE 3: RADAR EXPANDED + TIMELINE TRACKS (CRAFT) */
+      #s3-wrap { display: flex; align-items: center; gap: 40px; }
+      #timeline-card { width: 760px; padding: 30px; position: relative; }
+      .tl-track { height: 54px; border: 3px solid var(--ink); border-radius: 12px; margin-bottom: 14px; display: flex; align-items: center; padding: 0 18px; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; justify-content: space-between; }
+      #playhead { position: absolute; top: 24px; bottom: 24px; width: 4px; background: var(--red); left: 40px; z-index: 6; }
+
+      /* SCENE 4: AUDIENCE RETENTION CURVE (CRAFT VS WASTED TIME) */
+      #s4-wrap { display: flex; align-items: center; gap: 52px; }
+      #retention-card { width: 860px; padding: 36px; }
+      .legend-row { display: flex; gap: 28px; margin-top: 14px; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="53.6" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080" style="position:absolute;inset:0;z-index:1;pointer-events:none;"></canvas>
+
+      <audio id="voiceover" src="audio_batch4.wav" data-start="0" data-duration="53.6"></audio>
+      <div class="vignette"></div>
+      <div class="hud-tl"></div><div class="hud-tr"></div><div class="hud-bl"></div><div class="hud-br"></div>
+      <div id="hud-tag">04 // SLOP_VS_CRAFT</div>
+      <div id="progress-bar"></div>
+
+      <!-- SCENE 1: YOUTUBE STUDIO CHANNEL INSIGHTS (QUESTION -> NOT AT ALL -> SMOOTH GROWTH) (0 - 11.1s) -->
+      <div id="scene1" class="scene">
+        <div class="headline">AI Channels <em>Can Succeed</em></div>
+        <div id="s1-wrap">
+          <div id="growth-card" class="neo-card" style="width:940px; padding:28px; position:relative;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <span style="background:#FF0000; color:#fff; padding:4px 10px; border-radius:8px; font-size:16px; font-weight:800;">▶</span>
+                <span style="font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:800;">Channel Insights</span>
+              </div>
+              <div style="display:flex; gap:8px; font-size:14px; font-weight:700;">
+                <span style="padding:6px 12px; background:#F1F5F9; border-radius:8px;">7 days</span>
+                <span style="padding:6px 12px; background:#111827; color:#fff; border-radius:8px;">28 days</span>
+                <span style="padding:6px 12px; background:#F1F5F9; border-radius:8px;">90 days</span>
+              </div>
+              <div id="q-badge" style="background:#FEF3C7; border:3px solid var(--ink); border-radius:999px; padding:6px 16px; font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:800;">AI VIDEOS = DEAD?</div>
+            </div>
+            <div style="display:grid; grid-template-columns: 1.6fr 1fr; gap:18px;">
+              <div style="border:2px solid #E2E8F0; border-radius:14px; padding:18px; background:#fff;">
+                <div style="font-size:16px; font-weight:700; color:#64748B;">Views</div>
+                <div id="s1-views" style="font-family:'Space Grotesk',sans-serif; font-size:38px; font-weight:800; margin:4px 0 10px;">0</div>
+                <svg viewBox="0 0 520 170" width="520" height="170">
+                  <defs>
+                    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#00A896" stop-opacity="0.35"/>
+                      <stop offset="100%" stop-color="#00A896" stop-opacity="0.0"/>
+                    </linearGradient>
+                  </defs>
+                  <line x1="6" y1="155" x2="514" y2="155" stroke="#E2E8F0" stroke-width="2"/>
+                  <line x1="6" y1="85" x2="514" y2="85" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="6 6"/>
+                  <path id="growth-area" d="M6,155 Q180,148 310,100 T514,16 L514,155 Z" fill="url(#areaGrad)" opacity="0"/>
+                  <path id="growth-line" d="M6,155 Q180,148 310,100 T514,16" fill="none" stroke="#00A896" stroke-width="5" stroke-dasharray="650" stroke-dashoffset="650"/>
+                </svg>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div style="border:2px solid #E2E8F0; border-radius:14px; padding:18px; background:#F8FAFC; flex:1;">
+                  <div style="font-size:16px; font-weight:700; color:#64748B;">Total subscribers</div>
+                  <div id="s1-subs" style="font-family:'Space Grotesk',sans-serif; font-size:38px; font-weight:800; color:#0F766E; margin-top:6px;">0</div>
+                </div>
+                <div style="border:2px solid #E2E8F0; border-radius:14px; padding:18px; background:#F8FAFC; flex:1;">
+                  <div style="font-size:16px; font-weight:700; color:#64748B;">Estimated revenue</div>
+                  <div id="s1-rev" style="font-family:'Space Grotesk',sans-serif; font-size:38px; font-weight:800; color:#0F766E; margin-top:6px;">$0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <svg id="pip-s1" viewBox="0 0 260 320" width="260" height="320">
+            <ellipse cx="130" cy="285" rx="68" ry="14" fill="#111827" opacity="0.14"/>
+            <line x1="130" y1="52" x2="130" y2="26" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="130" cy="20" r="10" fill="#00A896" stroke="#111827" stroke-width="4"/>
+            <rect x="34" y="52" width="192" height="172" rx="44" fill="#FFFFFF" stroke="#111827" stroke-width="7"/>
+            <rect x="52" y="72" width="156" height="114" rx="28" fill="#111827"/>
+            <g id="s1-eyes-think">
+              <text x="98" y="132" text-anchor="middle" font-family="Space Grotesk" font-size="38" font-weight="800" fill="#F59E0B">?</text>
+              <text x="162" y="132" text-anchor="middle" font-family="Space Grotesk" font-size="38" font-weight="800" fill="#F59E0B">?</text>
+            </g>
+            <g id="s1-eyes-excited" style="opacity:0;">
+              <text x="98" y="130" text-anchor="middle" font-size="34" fill="#00A896">★</text>
+              <text x="162" y="130" text-anchor="middle" font-size="34" fill="#00A896">★</text>
+            </g>
+            <g transform="translate(94, 152)">
+              <rect x="0" y="6" width="8" height="14" rx="4" fill="#F4F6F8"/><rect x="16" y="2" width="8" height="22" rx="4" fill="#F4F6F8"/><rect x="32" y="0" width="8" height="26" rx="4" fill="#00A896"/><rect x="48" y="2" width="8" height="22" rx="4" fill="#F4F6F8"/><rect x="64" y="6" width="8" height="14" rx="4" fill="#F4F6F8"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 1B: REAL UI PIPELINE COMPARISON (SLOP VS CRAFT) (11.3 - 15.9s) -->
+      <div id="scene1b" class="scene">
+        <div class="headline">The <em>Difference</em></div>
+        <div id="s1b-wrap" style="display:grid; grid-template-columns: 600px 70px 600px; align-items:center; gap:24px;">
+          <div class="neo-card" style="width:600px; height:250px; padding:24px; border-color:var(--red); display:flex; flex-direction:column; justify-content:space-between;">
+            <div style="font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:800; color:var(--red);">✕ AI-Generated Slop</div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <img src="ui_antigravity.jpg" style="width:175px; height:120px; object-fit:cover; border-radius:10px; border:3px solid var(--ink);"/>
+              <span style="font-weight:900; font-size:24px; color:var(--red);">→</span>
+              <div style="display:flex; gap:5px;">
+                <img src="thumb_stoic.jpg" style="width:46px; height:82px; object-fit:cover; border-radius:6px; border:2px solid var(--red);"/>
+                <img src="thumb_money.jpg" style="width:46px; height:82px; object-fit:cover; border-radius:6px; border:2px solid var(--red);"/>
+                <img src="thumb_brain.jpg" style="width:46px; height:82px; object-fit:cover; border-radius:6px; border:2px solid var(--red);"/>
+              </div>
+              <span style="font-weight:900; font-size:24px; color:var(--red);">→</span>
+              <div style="background:#FEE2E2; border:3px solid var(--red); border-radius:12px; padding:10px 14px; text-align:center;">
+                <div style="font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:800; color:var(--red);">↘ -82%</div>
+                <div style="font-size:13px; font-weight:700; color:var(--red);">VIEWS</div>
+              </div>
+            </div>
+          </div>
+          <div style="width:70px; height:70px; border-radius:50%; background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:800;">VS</div>
+          <div class="neo-card" style="width:600px; height:250px; padding:24px; border-color:var(--cyan); display:flex; flex-direction:column; justify-content:space-between;">
+            <div style="font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:800; color:#0F766E;">✓ AI-Assisted Craft</div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <img src="ui_hyperframes.png" style="width:360px; height:140px; object-fit:cover; border-radius:12px; border:3px solid var(--ink);"/>
+              <span style="font-weight:900; font-size:24px; color:var(--cyan);">→</span>
+              <div style="background:#CCFBF1; border:3px solid var(--cyan); border-radius:12px; padding:10px 14px; text-align:center;">
+                <div style="font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:800; color:#0F766E;">↗ +340%</div>
+                <div style="font-size:13px; font-weight:700; color:#0F766E;">GROWTH</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 2: CENTERED ANTIGRAVITY WEB UI + LIVE TYPING + 3 MISSING FLAGS (16.0 - 26.3s) -->
+      <div id="scene2" class="scene">
+        <div class="headline">AI-Generated <em style="color:var(--red);">Slop</em></div>
+        <div id="s2-wrap" style="display:flex; align-items:center; gap:44px;">
+          <div id="agy-ui" class="neo-card" style="width:1040px; padding:44px 52px; text-align:center; position:relative;">
+            <svg id="cursor-s2" viewBox="0 0 24 24" style="position:absolute; width:34px; height:34px; left:680px; top:250px; z-index:20; pointer-events:none; opacity:0; filter:drop-shadow(2px 4px 4px rgba(0,0,0,0.35));">
+              <path d="M4 2L20 11L13 13L10 20L4 2Z" fill="#FFFFFF" stroke="#111827" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <div style="font-family:'Space Grotesk',sans-serif; font-size:36px; font-weight:700; color:#1E293B;">Where should we start?</div>
+            <div id="agy-prompt-bar" style="min-height:68px;">
+              <span id="prompt-typed" style="color:#111827; font-size:24px;"></span>
+              <div style="display:flex; align-items:center; gap:14px;">
+                <span style="font-size:16px; color:#64748B;">Hydrogen ⌄</span>
+                <div id="agy-send-btn" style="width:42px; height:42px; border-radius:50%; background:#93C5FD; color:#111827; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; opacity:0; transform:scale(0.6);">↑</div>
+              </div>
+            </div>
+            <div style="display:inline-flex; gap:12px; background:#F1F5F9; padding:6px 14px; border-radius:999px; font-size:15px; font-weight:700; margin-bottom:24px;">
+              <span style="background:#fff; padding:4px 14px; border-radius:999px;">Chat</span><span style="padding:4px 10px; color:#64748B;">Task</span>
+            </div>
+            <div style="display:flex; justify-content:center; gap:18px;">
+              <div id="slop-f1" style="background:#FEF2F2; border:3px solid var(--red); color:var(--red); padding:10px 20px; border-radius:12px; font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:800; opacity:0;">✕ NO REAL INSIGHT</div>
+              <div id="slop-f2" style="background:#FEF2F2; border:3px solid var(--red); color:var(--red); padding:10px 20px; border-radius:12px; font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:800; opacity:0;">✕ NO STRUCTURE</div>
+              <div id="slop-f3" style="background:#FEF2F2; border:3px solid var(--red); color:var(--red); padding:10px 20px; border-radius:12px; font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:800; opacity:0;">✕ NO REASON TO CARE</div>
+            </div>
+          </div>
+          <svg id="pip-s2" viewBox="0 0 260 320" width="220" height="270">
+            <ellipse cx="130" cy="285" rx="68" ry="14" fill="#111827" opacity="0.14"/>
+            <line x1="130" y1="52" x2="130" y2="26" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="130" cy="20" r="10" fill="#E11D48" stroke="#111827" stroke-width="4"/>
+            <rect x="34" y="52" width="192" height="172" rx="44" fill="#FFFFFF" stroke="#111827" stroke-width="7"/>
+            <rect x="52" y="72" width="156" height="114" rx="28" fill="#111827"/>
+            <line x1="84" y1="118" x2="112" y2="118" stroke="#E11D48" stroke-width="7" stroke-linecap="round"/>
+            <line x1="148" y1="118" x2="176" y2="118" stroke="#E11D48" stroke-width="7" stroke-linecap="round"/>
+            <g transform="translate(94, 152)">
+              <rect x="0" y="8" width="8" height="10" rx="4" fill="#F4F6F8"/><rect x="16" y="4" width="8" height="18" rx="4" fill="#F4F6F8"/><rect x="32" y="0" width="8" height="26" rx="4" fill="#E11D48"/><rect x="48" y="4" width="8" height="18" rx="4" fill="#F4F6F8"/><rect x="64" y="8" width="8" height="10" rx="4" fill="#F4F6F8"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 3: FLIP -> 3 PILLARS -> ANIMATED HTML TIMELINE (26.5 - 46.6s) -->
+      <div id="scene3" class="scene">
+        <div class="headline">AI-Assisted <em>Craft</em></div>
+        <div id="s3-flip-badge" class="neo-card" style="position:absolute; padding:28px 56px; background:#CCFBF1; border-color:var(--cyan); font-family:'Space Grotesk',sans-serif; font-size:44px; font-weight:800; color:#0F766E; z-index:8; opacity:0;">↻ FLIPS THAT AROUND</div>
+
+        <div id="s3-pillars" style="position:absolute; display:flex; align-items:center; gap:28px; opacity:0;">
+          <div style="display:flex; flex-direction:column; gap:16px; width:440px;">
+            <div id="pil-1" class="neo-card" style="padding:18px 24px; font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:800; opacity:0.3;">1. Real Problem</div>
+            <div id="pil-2" class="neo-card" style="padding:18px 24px; font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:800; opacity:0.3;">2. Real Opinion</div>
+            <div id="pil-3" class="neo-card" style="padding:18px 24px; font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:800; opacity:0.3;">3. Genuine Comparison</div>
+          </div>
+          <span style="font-weight:900; font-size:36px; color:var(--cyan);">→</span>
+          <div id="pil-viewer" class="neo-card" style="padding:32px 40px; text-align:center; background:#CCFBF1; border-color:var(--cyan);">
+            <svg viewBox="0 0 24 24" width="64" height="64" fill="#0F766E"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+            <div style="font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:800; color:#0F766E; margin-top:8px;">1 SPECIFIC VIEWER</div>
+          </div>
+        </div>
+
+        <div id="s3-wrap" style="display:flex; align-items:center; gap:32px; opacity:0;">
+          <div id="capcut-ui" class="neo-card" style="width:980px; background:#141518; color:#E4E4E7; border-color:var(--ink); overflow:hidden; padding:0;">
+            <!-- CapCut Topbar -->
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 18px; background:#1C1D22; border-bottom:1px solid #27272A; font-size:14px; font-weight:700;">
+              <span style="color:#A1A1AA;">CapCut · Pip_Ep01_Craft</span>
+              <span style="background:#00A896; color:#fff; padding:5px 14px; border-radius:8px; font-size:13px;">Export</span>
+            </div>
+            <!-- CapCut 3-Panel Middle -->
+            <div style="display:grid; grid-template-columns: 220px 1fr 200px; height:210px; border-bottom:1px solid #27272A;">
+              <div style="padding:12px; border-right:1px solid #27272A; font-size:13px;">
+                <div style="color:#A1A1AA; font-weight:700; margin-bottom:8px;">Media (AI Assisted)</div>
+                <div style="background:#27272A; padding:7px 10px; border-radius:6px; margin-bottom:6px;">📄 Research_Notes.md</div>
+                <div style="background:#27272A; padding:7px 10px; border-radius:6px; margin-bottom:6px;">🎞️ Visual_Scenes/</div>
+                <div style="background:#27272A; padding:7px 10px; border-radius:6px;">🎙️ Clean_Voice.wav</div>
+              </div>
+              <div style="background:#09090B; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px;">
+                <div style="width:190px; height:110px; background:#F4F6F8; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#111827; font-family:'Space Grotesk',sans-serif; font-weight:800; font-size:16px;">PACING · CLARITY</div>
+                <span style="font-size:12px; color:#71717A;">00:00:36:00 / 00:04:11:00</span>
+              </div>
+              <div style="padding:12px; border-left:1px solid #27272A; font-size:13px; color:#A1A1AA;">
+                <div style="font-weight:700; color:#fff; margin-bottom:8px;">Details</div>
+                <div>Resolution: 1080p</div>
+                <div>Frame rate: 60fps</div>
+                <div style="color:#00A896; margin-top:6px;">Human Control: ON</div>
+              </div>
+            </div>
+            <!-- CapCut Bottom Timeline -->
+            <div style="padding:14px 18px; background:#18191D; position:relative;">
+              <div id="playhead" style="position:absolute; top:8px; bottom:8px; width:3px; background:#FFFFFF; left:30px; z-index:6; box-shadow:0 0 8px #00A896;"></div>
+              <div style="height:34px; background:#27272A; border-radius:6px; margin-bottom:8px; position:relative; overflow:hidden; display:flex; align-items:center; padding:0 12px; font-size:13px; font-weight:700;">
+                <div id="ai-b1" style="position:absolute; left:0; top:0; bottom:0; width:0%; background:#0F766E; opacity:0.85;"></div>
+                <span style="z-index:1;">TEXT · Story & Pacing</span>
+              </div>
+              <div style="height:34px; background:#27272A; border-radius:6px; margin-bottom:8px; position:relative; overflow:hidden; display:flex; align-items:center; padding:0 12px; font-size:13px; font-weight:700;">
+                <div id="ai-b2" style="position:absolute; left:0; top:0; bottom:0; width:0%; background:#0284C7; opacity:0.85;"></div>
+                <span style="z-index:1;">VIDEO · Organized Visuals</span>
+              </div>
+              <div style="height:34px; background:#27272A; border-radius:6px; position:relative; overflow:hidden; display:flex; align-items:center; padding:0 12px; font-size:13px; font-weight:700;">
+                <div id="ai-b3" style="position:absolute; left:0; top:0; bottom:0; width:0%; background:#00A896; opacity:0.85;"></div>
+                <span style="z-index:1;">AUDIO · Clean Narration</span>
+              </div>
+            </div>
+          </div>
+          <svg id="pip-s3" viewBox="0 0 260 320" width="220" height="270">
+            <ellipse cx="130" cy="285" rx="68" ry="14" fill="#111827" opacity="0.14"/>
+            <line x1="130" y1="52" x2="130" y2="26" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="130" cy="20" r="10" fill="#00A896" stroke="#111827" stroke-width="4"/>
+            <rect x="34" y="52" width="192" height="172" rx="44" fill="#FFFFFF" stroke="#111827" stroke-width="7"/>
+            <rect x="52" y="72" width="156" height="114" rx="28" fill="#111827"/>
+            <path d="M84 120 Q98 100 112 120" fill="none" stroke="#00A896" stroke-width="7" stroke-linecap="round"/>
+            <path d="M148 120 Q162 100 176 120" fill="none" stroke="#00A896" stroke-width="7" stroke-linecap="round"/>
+            <g transform="translate(94, 152)">
+              <rect x="0" y="6" width="8" height="14" rx="4" fill="#F4F6F8"/><rect x="16" y="2" width="8" height="22" rx="4" fill="#F4F6F8"/><rect x="32" y="0" width="8" height="26" rx="4" fill="#00A896"/><rect x="48" y="2" width="8" height="22" rx="4" fill="#F4F6F8"/><rect x="64" y="6" width="8" height="14" rx="4" fill="#F4F6F8"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 4: TWO YOUTUBE PLAYERS UI (RESPECTS TIME VS WASTED TIME) (46.8 - 53.6s) -->
+      <div id="scene4" class="scene">
+        <div class="headline">Why Viewers <em>Leave</em></div>
+        <div id="s4-wrap" style="display:flex; align-items:center; justify-content:center; gap:48px;">
+          <div class="neo-card" style="width:600px; padding:26px; border-color:var(--cyan);">
+            <div style="height:310px; background:#F4F6F8; border:3px solid var(--ink); border-radius:14px; position:relative; overflow:hidden; display:flex; flex-direction:column;">
+              <div style="background:#E2E8F0; padding:8px 14px; display:flex; align-items:center; gap:7px; border-bottom:2px solid var(--ink);">
+                <span style="width:10px;height:10px;border-radius:50%;background:#EF4444;"></span>
+                <span style="width:10px;height:10px;border-radius:50%;background:#F59E0B;"></span>
+                <span style="width:10px;height:10px;border-radius:50%;background:#10B981;"></span>
+                <span style="font-size:13px;font-weight:700;color:#475569;margin-left:8px;">pipsaitips.com/real-math</span>
+              </div>
+              <div style="flex:1; display:flex; align-items:center; justify-content:space-between; padding:18px 26px;">
+                <div>
+                  <span style="background:#CCFBF1; color:#0F766E; padding:4px 12px; border-radius:999px; font-size:13px; font-weight:800; border:2px solid var(--ink);">REAL BREAKDOWN</span>
+                  <div style="font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:800; line-height:1.15; margin-top:10px;">10 Secrets:<br/>Fact vs Myth</div>
+                  <svg width="210" height="72" viewBox="0 0 210 72" style="margin-top:12px;">
+                    <rect class="w-col" x="8" y="42" width="24" height="24" rx="5" fill="#00A896" stroke="#111827" stroke-width="3"/>
+                    <rect class="w-col" x="48" y="30" width="24" height="36" rx="5" fill="#00A896" stroke="#111827" stroke-width="3"/>
+                    <rect class="w-col" x="88" y="20" width="24" height="46" rx="5" fill="#00A896" stroke="#111827" stroke-width="3"/>
+                    <rect class="w-col" x="128" y="12" width="24" height="54" rx="5" fill="#00A896" stroke="#111827" stroke-width="3"/>
+                    <rect class="w-col" x="168" y="4" width="24" height="62" rx="5" fill="#00A896" stroke="#111827" stroke-width="3"/>
+                  </svg>
+                </div>
+                <svg id="web-pip" viewBox="0 0 260 320" width="145" height="178">
+                  <line x1="130" y1="52" x2="130" y2="26" stroke="#111827" stroke-width="8" stroke-linecap="round"/>
+                  <circle cx="130" cy="20" r="12" fill="#00A896" stroke="#111827" stroke-width="5"/>
+                  <rect x="34" y="52" width="192" height="172" rx="44" fill="#FFFFFF" stroke="#111827" stroke-width="9"/>
+                  <rect x="52" y="72" width="156" height="114" rx="28" fill="#111827"/>
+                  <path d="M84 120 Q98 100 112 120" fill="none" stroke="#00A896" stroke-width="8" stroke-linecap="round"/>
+                  <path d="M148 120 Q162 100 176 120" fill="none" stroke="#00A896" stroke-width="8" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div style="position:absolute; bottom:0; left:0; right:0; height:6px; background:#CBD5E1;"><div id="yt-good-bar" style="height:100%; width:15%; background:var(--cyan);"></div></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px;">
+              <span style="background:#CCFBF1; color:#0F766E; padding:9px 18px; border-radius:999px; font-weight:800; font-size:18px;">👍 Liked</span>
+              <span style="background:#111827; color:#fff; padding:9px 20px; border-radius:999px; font-weight:800; font-size:18px;">Subscribed ✓</span>
+            </div>
+          </div>
+
+          <div class="neo-card" style="width:600px; padding:26px; border-color:var(--red); position:relative;">
+            <div style="height:310px; background:#09090B; border:3px solid var(--ink); border-radius:14px; position:relative; overflow:hidden;">
+              <img src="slop_millionaire.jpg" style="width:100%; height:100%; object-fit:cover;"/>
+              <div id="yt-leave-btn" style="position:absolute; top:14px; right:14px; background:var(--red); color:#fff; padding:7px 16px; border-radius:8px; font-size:17px; font-weight:800; border:2px solid #fff;">✕ Leave</div>
+              <div style="position:absolute; bottom:0; left:0; right:0; height:6px; background:#3F3F46;"><div style="height:100%; width:8%; background:var(--red);"></div></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px;">
+              <span style="color:var(--red); font-weight:800; font-size:20px;">Left at 0:03</span>
+              <span style="background:#FEE2E2; color:var(--red); padding:9px 18px; border-radius:999px; font-weight:800; font-size:18px;">Skipped ⏭</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#progress-bar", { width: "100%", duration: 53.6, ease: "none" }, 0);
+
+      // Scene 1 (0 - 11.1s): Question (? ?) -> 4.05s "Not at all!" -> Smooth counter & Chart grows
+      const s1Stats = { views: 0, subs: 0, rev: 0 };
+      tl.to("#scene1", { opacity: 1, duration: 0.3 }, 0)
+        .to("#s1-wrap", { scale: 1.03, duration: 11.1, ease: "none" }, 0)
+        .to("#q-badge", { scale: 1.08, yoyo: true, repeat: 3, duration: 0.5 }, 0.5)
+        .to("#s1-eyes-think", { opacity: 0, duration: 0.15 }, 4.05)
+        .to("#s1-eyes-excited", { opacity: 1, duration: 0.15 }, 4.05)
+        .call(() => {
+          const b = document.getElementById("q-badge");
+          b.textContent = "NOT AT ALL! ✓";
+          b.style.background = "#CCFBF1";
+        }, null, 4.05)
+        .to("#growth-line", { strokeDashoffset: 0, duration: 4.8, ease: "power2.out" }, 4.2)
+        .to("#growth-area", { opacity: 1, duration: 1.2 }, 5.0)
+        .to(s1Stats, {
+          views: 1450000, subs: 120000, rev: 4200, duration: 4.8, ease: "power2.out",
+          onUpdate: () => {
+            document.getElementById("s1-views").textContent = Math.round(s1Stats.views).toLocaleString();
+            document.getElementById("s1-subs").textContent = Math.round(s1Stats.subs).toLocaleString();
+            document.getElementById("s1-rev").textContent = "$" + Math.round(s1Stats.rev).toLocaleString();
+          }
+        }, 4.2)
+        .fromTo("#pip-s1", { y: 0 }, { y: -14, yoyo: true, repeat: 22, duration: 0.45, ease: "sine.inOut" }, 0)
+        .to("#scene1", { opacity: 0, duration: 0.3 }, 10.9);
+
+      // Scene 1B (11.3 - 15.9s): Side-by-Side Slop vs Craft
+      tl.to("#scene1b", { opacity: 1, duration: 0.3 }, 11.3)
+        .to("#s1b-wrap", { scale: 1.03, duration: 4.6, ease: "none" }, 11.3)
+        .to("#scene1b", { opacity: 0, duration: 0.3 }, 15.7);
+
+      // Scene 2 (16.0 - 26.3s): Live typing prompt + 3 missing flags
+      const fullPrompt = '"Give me 50 viral scripts about money."';
+      const typeObj = { len: 0 };
+      tl.to("#scene2", { opacity: 1, duration: 0.3 }, 16.0)
+        .to("#s2-wrap", { scale: 1.03, duration: 10.3, ease: "none" }, 16.0)
+        .to(typeObj, {
+          len: fullPrompt.length, duration: 3.2, ease: "none",
+          onUpdate: () => {
+            document.getElementById("prompt-typed").textContent = fullPrompt.slice(0, Math.round(typeObj.len));
+          }
+        }, 17.2)
+        .to("#agy-send-btn", { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(1.7)" }, 17.3)
+        .to("#cursor-s2", { opacity: 1, left: 924, top: 162, duration: 0.9, ease: "power2.inOut" }, 19.8)
+        .to("#agy-send-btn", { scale: 0.88, duration: 0.12, yoyo: true, repeat: 1 }, 20.7)
+        .to("#slop-f1", { opacity: 1, duration: 0.3, ease: "back.out(1.6)" }, 21.0)
+        .to("#slop-f2", { opacity: 1, duration: 0.3, ease: "back.out(1.6)" }, 22.4)
+        .to("#slop-f3", { opacity: 1, duration: 0.3, ease: "back.out(1.6)" }, 23.8)
+        .fromTo("#pip-s2", { rotation: 6, y: 0 }, { rotation: -6, y: -12, yoyo: true, repeat: 20, duration: 0.5, ease: "sine.inOut" }, 16.0)
+        .to("#scene2", { opacity: 0, duration: 0.3 }, 26.1);
+
+      // Scene 3 (26.5 - 46.6s): Flip -> 3 Pillars -> Animated HTML Timeline
+      tl.to("#scene3", { opacity: 1, duration: 0.3 }, 26.5)
+        .fromTo("#s3-flip-badge", { opacity: 0, rotationX: 90 }, { opacity: 1, rotationX: 0, duration: 0.45, ease: "back.out(1.5)" }, 26.6)
+        .to("#s3-flip-badge", { opacity: 0, scale: 0.9, duration: 0.3 }, 28.7)
+        .to("#s3-pillars", { opacity: 1, duration: 0.4 }, 29.0)
+        .to("#pil-1", { opacity: 1, scale: 1.03, duration: 0.3 }, 29.2)
+        .to("#pil-2", { opacity: 1, scale: 1.03, duration: 0.3 }, 31.0)
+        .to("#pil-3", { opacity: 1, scale: 1.03, duration: 0.3 }, 32.8)
+        .to("#s3-pillars", { opacity: 0, duration: 0.3 }, 35.6)
+        .to("#s3-wrap", { opacity: 1, scale: 1.02, duration: 0.4 }, 36.0)
+        .to("#ai-b1", { width: "100%", duration: 1.2, ease: "power2.out" }, 36.6)
+        .to("#ai-b2", { width: "100%", duration: 1.2, ease: "power2.out" }, 38.2)
+        .to("#ai-b3", { width: "100%", duration: 1.2, ease: "power2.out" }, 39.8)
+        .to("#playhead", { left: 780, duration: 9.5, ease: "none" }, 36.4)
+        .fromTo("#pip-s3", { y: 0 }, { y: -12, yoyo: true, repeat: 20, duration: 0.5, ease: "sine.inOut" }, 36.0)
+        .to("#scene3", { opacity: 0, duration: 0.3 }, 46.4);
+
+      // Scene 4 (46.8 - 53.6s): Centered Two YouTube Players + Animated Pip Website
+      tl.to("#scene4", { opacity: 1, duration: 0.3 }, 46.8)
+        .to("#s4-wrap", { scale: 1.03, duration: 6.8, ease: "none" }, 46.8)
+        .to(".w-col", { attr: { y: 8, height: 58 }, stagger: { each: 0.14, yoyo: true, repeat: 12 }, duration: 0.55, ease: "sine.inOut" }, 47.0)
+        .fromTo("#web-pip", { y: 0, rotation: 4 }, { y: -10, rotation: -4, yoyo: true, repeat: 14, duration: 0.45, ease: "sine.inOut" }, 46.8)
+        .to("#yt-good-bar", { width: "85%", duration: 5.5, ease: "none" }, 47.2)
+        .to("#yt-leave-btn", { scale: 1.12, yoyo: true, repeat: 3, duration: 0.4 }, 49.0);
+
+      
+      const _drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const _prevUpd = tl.eventCallback("onUpdate");
+      tl.eventCallback("onUpdate", () => { _drawBg(tl.time()); if (_prevUpd) _prevUpd(); });
+      _drawBg(0);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

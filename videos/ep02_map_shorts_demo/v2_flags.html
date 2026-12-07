@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>MapFusion Style Recreation V2 — With Country Flags &amp; Empire Crests</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap" rel="stylesheet" />
+    <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #060B18;
+        font-family: 'Montserrat', sans-serif;
+      }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+      #map {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        z-index: 1;
+        filter: contrast(1.12) saturate(1.15);
+      }
+      #dark-vignette {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: radial-gradient(circle at 50% 48%, rgba(0,0,0,0.05) 35%, rgba(0,0,0,0.68) 100%);
+      }
+      #intro-dim {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        background: rgba(4, 8, 18, 0.52);
+        pointer-events: none;
+      }
+      #motion-blur {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        pointer-events: none;
+        opacity: 0;
+        backdrop-filter: blur(18px);
+        background: radial-gradient(circle, transparent 20%, rgba(255,255,255,0.12) 100%);
+      }
+      #intro-title {
+        position: absolute;
+        left: 0; right: 0; top: 44%;
+        transform: translateY(-50%);
+        z-index: 10;
+        text-align: center;
+        font-size: 74px;
+        font-weight: 900;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        text-shadow: 0 8px 28px rgba(0,0,0,0.95), 0 3px 0 #000;
+      }
+      #intro-title .green { color: #22FF55; }
+      #intro-title .white { color: #FFFFFF; }
+      #intro-title .red { color: #FF1E2D; }
+      #neon-draw {
+        position: absolute;
+        inset: 0;
+        z-index: 9;
+        pointer-events: none;
+      }
+      #country-title {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        top: 290px;
+        z-index: 12;
+        text-align: center;
+        font-size: 76px;
+        font-weight: 900;
+        color: #FFFFFF;
+        text-transform: uppercase;
+        letter-spacing: -0.01em;
+        text-shadow: 0 10px 30px rgba(0,0,0,0.95), 0 4px 0 #000;
+        opacity: 0;
+      }
+      #outro-title {
+        position: absolute;
+        left: 0; right: 0; top: 48%;
+        transform: translateY(-50%);
+        z-index: 12;
+        text-align: center;
+        font-size: 64px;
+        font-weight: 900;
+        color: #22FF55;
+        text-shadow: 0 0 24px rgba(34,255,85,0.7), 0 4px 0 #000;
+        opacity: 0;
+      }
+      #wm {
+        position: absolute;
+        left: 0; right: 0; bottom: 260px;
+        z-index: 11;
+        text-align: center;
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: 0.35em;
+        color: rgba(255,255,255,0.68);
+        text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+      }
+      #crest-badge {
+        position: absolute;
+        left: 50%;
+        top: 52%;
+        transform: translate(-50%, -50%) scale(0.5);
+        z-index: 8;
+        opacity: 0;
+        pointer-events: none;
+        filter: drop-shadow(0 16px 32px rgba(0,0,0,0.85));
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="42.0" data-width="1080" data-height="1920">
+      <div id="map"></div>
+      <canvas id="flag-overlay" width="1080" height="1920" style="position:absolute; inset:0; width:1080px; height:1920px; z-index:2; pointer-events:none;"></canvas>
+      <div id="dark-vignette"></div>
+      <div id="intro-dim"></div>
+      <div id="motion-blur"></div>
+      <div id="aura-flash" style="position:absolute; inset:0; z-index:15; background:#FFFFFF; opacity:0; pointer-events:none;"></div>
+
+      <svg id="neon-draw" viewBox="0 0 1080 1920" width="1080" height="1920">
+        <defs>
+          <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="10" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <path id="neon-loop" d="M 330 970 C 310 1070, 720 1090, 740 975 C 755 885, 365 875, 345 960"
+              fill="none" stroke="#22FF55" stroke-width="16" stroke-linecap="round"
+              stroke-dasharray="1400" stroke-dashoffset="1400" filter="url(#glow)"/>
+        <path id="neon-q" d="M 480 805 C 480 735, 610 735, 610 800 C 610 855, 535 865, 535 915"
+              fill="none" stroke="#22FF55" stroke-width="16" stroke-linecap="round"
+              stroke-dasharray="450" stroke-dashoffset="450" filter="url(#glow)"/>
+        <circle id="neon-dot" cx="535" cy="955" r="10" fill="#22FF55" opacity="0" filter="url(#glow)"/>
+      </svg>
+
+      <div id="intro-title">
+        <span class="green">COUNTRIES</span> <span class="white">AND</span><br/>
+        <span class="white">THEIR</span> <span class="red">EMPIRE</span>
+      </div>
+
+      <div id="country-title">ACHAEMENID EMPIRE</div>
+      <div id="crest-badge"></div>
+      <div id="outro-title">PART 4 SOON...</div>
+      <div id="wm">@PIPSAITIPS</div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+
+      // Procedural Flag Pattern Generator for MapLibre GeoJSON fill-pattern
+      function createFlagImage(drawFn) {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 170;
+        const ctx = c.getContext('2d');
+        drawFn(ctx, 256, 170);
+        return ctx.getImageData(0, 0, 256, 170);
+      }
+
+      const flagPainters = {
+        'flag-irn': (ctx, w, h) => {
+          ctx.fillStyle = '#239F40'; ctx.fillRect(0, 0, w, h / 3);
+          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, h / 3, w, h / 3);
+          ctx.fillStyle = '#DA0000'; ctx.fillRect(0, (h * 2) / 3, w, h / 3);
+        },
+        'flag-ach': (ctx, w, h) => {
+          ctx.fillStyle = '#7C2D12'; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#FACC15'; ctx.fillRect(0, h * 0.42, w, h * 0.16);
+        },
+        'flag-prt': (ctx, w, h) => {
+          ctx.fillStyle = '#006600'; ctx.fillRect(0, 0, w * 0.4, h);
+          ctx.fillStyle = '#FF0000'; ctx.fillRect(w * 0.4, 0, w * 0.6, h);
+          ctx.fillStyle = '#FFCC00';
+          ctx.beginPath(); ctx.arc(w * 0.4, h * 0.5, 28, 0, Math.PI * 2); ctx.fill();
+        },
+        'flag-prte': (ctx, w, h) => {
+          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w * 0.5, h);
+          ctx.fillStyle = '#003399'; ctx.fillRect(w * 0.5, 0, w * 0.5, h);
+          ctx.fillStyle = '#FACC15';
+          ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, 30, 0, Math.PI * 2); ctx.fill();
+        },
+        'flag-kaz': (ctx, w, h) => {
+          ctx.fillStyle = '#00AFCA'; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#FEC50C';
+          ctx.beginPath(); ctx.arc(w * 0.5, h * 0.48, 30, 0, Math.PI * 2); ctx.fill();
+        },
+        'flag-kaze': (ctx, w, h) => {
+          ctx.fillStyle = '#0284C7'; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = '#E0F2FE'; ctx.lineWidth = 8;
+          ctx.strokeRect(24, 24, w - 48, h - 48);
+        },
+        'flag-tha': (ctx, w, h) => {
+          ctx.fillStyle = '#A51931'; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#F4F5F8'; ctx.fillRect(0, h * 0.17, w, h * 0.66);
+          ctx.fillStyle = '#2D2A4A'; ctx.fillRect(0, h * 0.34, w, h * 0.32);
+        },
+        'flag-siam': (ctx, w, h) => {
+          ctx.fillStyle = '#B91C1C'; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, 36, 0, Math.PI * 2); ctx.stroke();
+        },
+        'flag-khm': (ctx, w, h) => {
+          ctx.fillStyle = '#032EA1'; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#E00025'; ctx.fillRect(0, h * 0.25, w, h * 0.5);
+          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(w * 0.38, h * 0.36, w * 0.24, h * 0.28);
+        },
+        'flag-khme': (ctx, w, h) => {
+          ctx.fillStyle = '#FACC15'; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#16A34A';
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, h * 0.5); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        },
+        'flag-syr': (ctx, w, h) => {
+          ctx.fillStyle = '#CE1126'; ctx.fillRect(0, 0, w, h / 3);
+          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, h / 3, w, h / 3);
+          ctx.fillStyle = '#000000'; ctx.fillRect(0, (h * 2) / 3, w, h / 3);
+        },
+        'flag-umy': (ctx, w, h) => {
+          ctx.fillStyle = '#F8FAFC'; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 4;
+          ctx.strokeRect(4, 4, w - 8, h - 8);
+        },
+        'flag-bra': (ctx, w, h) => {
+          ctx.fillStyle = '#009739'; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#FEDD00';
+          ctx.beginPath(); ctx.moveTo(w * 0.5, 16); ctx.lineTo(w - 24, h * 0.5); ctx.lineTo(w * 0.5, h - 16); ctx.lineTo(24, h * 0.5); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#012169';
+          ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, 34, 0, Math.PI * 2); ctx.fill();
+        },
+        'flag-brae': (ctx, w, h) => {
+          ctx.fillStyle = '#009739'; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#FACC15';
+          ctx.beginPath(); ctx.moveTo(w * 0.5, 12); ctx.lineTo(w - 16, h * 0.5); ctx.lineTo(w * 0.5, h - 12); ctx.lineTo(16, h * 0.5); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#1E3A8A';
+          ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, 32, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FACC15';
+          ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, 14, 0, Math.PI * 2); ctx.fill();
+        }
+      };
+
+      const map = new maplibregl.Map({
+        container: 'map',
+        interactive: false,
+        attributionControl: false,
+        fadeDuration: 0,
+        style: {
+          version: 8,
+          sources: {
+            satellite: {
+              type: 'raster',
+              tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+              tileSize: 256
+            }
+          },
+          layers: [{ id: 'satellite-layer', type: 'raster', source: 'satellite' }]
+        },
+        center: [45, 36],
+        zoom: 1.65,
+        pitch: 10,
+        bearing: 0
+      });
+
+      let countriesData = null;
+      const loadedFlags = {};
+      const realFlagIds = ['irn', 'ach', 'prt', 'prte', 'kaz', 'kaze', 'tha', 'siam', 'khm', 'khme', 'syr', 'umy', 'bra', 'brae'];
+
+      function loadFlagFromUrl(id, url) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            loadedFlags[id] = img;
+            resolve();
+          };
+          img.onerror = () => resolve();
+          img.src = url;
+        });
+      }
+
+      map.on('load', async () => {
+        await Promise.all(realFlagIds.map(id => loadFlagFromUrl(id, 'flags/' + id + '.png')));
+
+        try {
+          const res = await fetch('https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json');
+          countriesData = await res.json();
+        } catch (e) {
+          console.warn('GeoJSON load fallback', e);
+        }
+      });
+
+      let activeFeatures = [];
+      let activeFlagId = '';
+
+      function setHighlight(isoList, color, flagId) {
+        activeFlagId = flagId;
+        if (!countriesData) return;
+        activeFeatures = countriesData.features
+          .filter(f => isoList.includes(f.id) || isoList.includes(f.properties && f.properties.name))
+          .map(f => ({
+            type: 'Feature',
+            properties: { color },
+            geometry: f.geometry
+          }));
+      }
+
+      function clearHighlight() {
+        activeFeatures = [];
+        activeFlagId = '';
+        const c = document.getElementById('flag-overlay');
+        if (c) c.getContext('2d').clearRect(0, 0, 1080, 1920);
+      }
+
+      function drawFlagOverlay() {
+        const c = document.getElementById('flag-overlay');
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, 1080, 1920);
+        const img = loadedFlags[activeFlagId];
+        if (!img || activeFeatures.length === 0) return;
+
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        ctx.save();
+        ctx.beginPath();
+
+        const traceRing = (ring) => {
+          ring.forEach((pt, idx) => {
+            const p = map.project([pt[0], pt[1]]);
+            if (p.x < minX) minX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y > maxY) maxY = p.y;
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.closePath();
+        };
+
+        activeFeatures.forEach(f => {
+          const g = f.geometry;
+          if (g.type === 'Polygon') {
+            g.coordinates.forEach(traceRing);
+          } else if (g.type === 'MultiPolygon') {
+            g.coordinates.forEach(poly => poly.forEach(traceRing));
+          }
+        });
+
+        ctx.clip();
+        if (isFinite(minX) && maxX > minX && maxY > minY) {
+          ctx.globalAlpha = 1.0;
+          ctx.drawImage(img, minX, minY, maxX - minX, maxY - minY);
+        }
+        ctx.restore();
+      }
+
+      const segments = [
+        { t: 0.0,  key: 'none', isos: [], color: '#000000', flag: '' },
+        { t: 5.5,  key: 'irn',  isos: ['IRN'], color: '#16A34A', flag: 'irn' },
+        { t: 7.6,  key: 'ach',  isos: ['IRN', 'IRQ', 'SYR', 'TUR', 'EGY', 'AFG', 'PAK'], color: '#EAB308', flag: 'ach' },
+        { t: 10.9, key: 'prt',  isos: ['PRT'], color: '#DC2626', flag: 'prt' },
+        { t: 13.0, key: 'prte', isos: ['PRT', 'BRA', 'AGO', 'MOZ', 'IND', 'MYS'], color: '#F59E0B', flag: 'prte' },
+        { t: 16.4, key: 'kaz',  isos: ['KAZ'], color: '#0EA5E9', flag: 'kaz' },
+        { t: 18.8, key: 'kaze', isos: ['KAZ', 'UZB', 'KGZ', 'TKM'], color: '#38BDF8', flag: 'kaze' },
+        { t: 21.9, key: 'tha',  isos: ['THA'], color: '#EF4444', flag: 'tha' },
+        { t: 24.0, key: 'siam', isos: ['THA', 'LAO', 'KHM'], color: '#B91C1C', flag: 'siam' },
+        { t: 26.5, key: 'khm',  isos: ['KHM'], color: '#2563EB', flag: 'khm' },
+        { t: 28.8, key: 'khme', isos: ['KHM', 'THA', 'LAO'], color: '#FACC15', flag: 'khme' },
+        { t: 31.8, key: 'syr',  isos: ['SYR'], color: '#DC2626', flag: 'syr' },
+        { t: 34.0, key: 'umy',  isos: ['SYR', 'IRQ', 'IRN', 'SAU', 'EGY', 'LBY', 'TUN', 'DZA', 'MAR', 'ESP', 'PRT', 'AFG', 'PAK'], color: '#F8FAFC', flag: 'umy' },
+        { t: 36.9, key: 'bra',  isos: ['BRA'], color: '#16A34A', flag: 'bra' },
+        { t: 38.4, key: 'brae', isos: ['BRA', 'URY'], color: '#FACC15', flag: 'brae' },
+        { t: 40.0, key: 'end',  isos: [], color: '#000000', flag: '' }
+      ];
+      let lastSegKey = '';
+
+      const camState = { lng: 45, lat: 36, zoom: 1.65, pitch: 10, bearing: 0 };
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          map.jumpTo({
+            center: [camState.lng, camState.lat],
+            zoom: camState.zoom,
+            pitch: camState.pitch,
+            bearing: camState.bearing
+          });
+          const now = tl.time();
+          let active = segments[0];
+          for (let i = 0; i < segments.length; i++) {
+            if (now >= segments[i].t) active = segments[i];
+          }
+          if (active.key !== lastSegKey) {
+            lastSegKey = active.key;
+            if (active.isos.length === 0) {
+              clearHighlight();
+            } else {
+              setHighlight(active.isos, active.color, active.flag);
+            }
+          }
+          drawFlagOverlay();
+        }
+      });
+
+      // 1. Intro
+      tl.to('#neon-loop', { attr: { 'stroke-dashoffset': 0 }, duration: 1.8, ease: 'power2.inOut' }, 1.2)
+        .to('#neon-q', { attr: { 'stroke-dashoffset': 0 }, duration: 0.9, ease: 'power2.out' }, 2.6)
+        .to('#neon-dot', { opacity: 1, duration: 0.2 }, 3.4)
+        .to('#intro-title, #neon-draw, #intro-dim', { opacity: 0, duration: 0.35 }, 5.0);
+
+      // 2. Iran -> Achaemenid Empire
+      tl.to(camState, { lng: 53, lat: 32, zoom: 4.3, pitch: 28, duration: 1.0, ease: 'power2.inOut' }, 5.2)
+        .set('#country-title', { textContent: 'IRAN' }, 5.5)
+        .to('#country-title', { opacity: 1, y: 0, duration: 0.25 }, 5.5)
+        .set('#country-title', { textContent: 'ACHAEMENID EMPIRE' }, 7.6)
+        .to(camState, { lng: 48, lat: 32, zoom: 3.6, pitch: 22, duration: 0.8, ease: 'power2.out' }, 7.6)
+        .to('#country-title', { opacity: 0, duration: 0.2 }, 10.1);
+
+      // 3. Portugal -> Portuguese Empire
+      tl.to('#motion-blur', { opacity: 1, duration: 0.25 }, 10.2)
+        .to(camState, { lng: -8, lat: 39.5, zoom: 5.8, duration: 0.8, ease: 'power3.inOut' }, 10.3)
+        .to('#motion-blur', { opacity: 0, duration: 0.25 }, 10.9)
+        .set('#country-title', { textContent: 'PORTUGAL' }, 10.9)
+        .to('#country-title', { opacity: 1, duration: 0.2 }, 10.9)
+        .to(camState, { lng: -51, lat: -12, zoom: 3.0, pitch: 25, duration: 0.9, ease: 'power2.inOut' }, 12.6)
+        .set('#country-title', { textContent: 'PORTUGUESE EMPIRE' }, 13.0)
+        .to(camState, { lng: 60, lat: 8, zoom: 2.3, pitch: 22, duration: 1.3, ease: 'power2.inOut' }, 14.1)
+        .to('#country-title', { opacity: 0, duration: 0.2 }, 15.6);
+
+      // 4. Kazakhstan -> Kazakh Empire
+      tl.to('#motion-blur', { opacity: 1, duration: 0.2 }, 15.7)
+        .to(camState, { lng: 67, lat: 48, zoom: 4.3, pitch: 24, duration: 0.8, ease: 'power3.inOut' }, 15.8)
+        .to('#motion-blur', { opacity: 0, duration: 0.2 }, 16.4)
+        .set('#country-title', { textContent: 'KAZAKHSTAN' }, 16.4)
+        .to('#country-title', { opacity: 1, duration: 0.2 }, 16.4)
+        .set('#country-title', { textContent: 'KAZAKH EMPIRE' }, 18.8)
+        .to('#country-title', { opacity: 0, duration: 0.2 }, 21.1);
+
+      // 5. Thailand -> Kingdom of Siam
+      tl.to('#motion-blur', { opacity: 1, duration: 0.2 }, 21.2)
+        .to(camState, { lng: 101, lat: 13.5, zoom: 5.2, pitch: 28, duration: 0.8, ease: 'power3.inOut' }, 21.3)
+        .to('#motion-blur', { opacity: 0, duration: 0.2 }, 21.9)
+        .set('#country-title', { textContent: 'THAILAND' }, 21.9)
+        .to('#country-title', { opacity: 1, duration: 0.2 }, 21.9)
+        .to(camState, { lng: 102, lat: 14.5, zoom: 4.8, pitch: 26, duration: 0.6, ease: 'power2.out' }, 24.0)
+        .set('#country-title', { textContent: 'KINGDOM OF SIAM' }, 24.0)
+        .to('#country-title', { opacity: 0, duration: 0.2 }, 26.1);
+
+      // 6. Cambodia -> Khmer Empire
+      tl.to(camState, { lng: 104.8, lat: 12.5, zoom: 5.6, pitch: 26, duration: 0.6, ease: 'power2.inOut' }, 26.3)
+        .set('#country-title', { textContent: 'CAMBODIA' }, 26.5)
+        .to('#country-title', { opacity: 1, duration: 0.2 }, 26.5)
+        .to(camState, { lng: 102, lat: 14.5, zoom: 4.8, pitch: 26, duration: 0.6, ease: 'power2.out' }, 28.8)
+        .set('#country-title', { textContent: 'KHMER EMPIRE' }, 28.8)
+        .to('#country-title', { opacity: 0, duration: 0.2 }, 31.1);
+
+      // 7. Syria -> Umayyad Caliphate
+      tl.to('#motion-blur', { opacity: 1, duration: 0.2 }, 31.2)
+        .to(camState, { lng: 38.5, lat: 35, zoom: 5.5, pitch: 24, duration: 0.7, ease: 'power3.inOut' }, 31.3)
+        .to('#motion-blur', { opacity: 0, duration: 0.2 }, 31.8)
+        .set('#country-title', { textContent: 'SYRIA' }, 31.8)
+        .to('#country-title', { opacity: 1, duration: 0.2 }, 31.8)
+        .to(camState, { lng: 25, lat: 28, zoom: 2.8, pitch: 18, duration: 0.9, ease: 'power2.out' }, 33.8)
+        .set('#country-title', { textContent: 'UMAYYAD CALIPHATE' }, 34.0)
+        .to('#country-title', { opacity: 0, duration: 0.2 }, 36.2);
+
+      // 8. Brazil -> Empire of Brazil
+      tl.to('#motion-blur', { opacity: 1, duration: 0.2 }, 36.3)
+        .to(camState, { lng: -52, lat: -14, zoom: 3.7, pitch: 22, duration: 0.7, ease: 'power3.inOut' }, 36.4)
+        .to('#motion-blur', { opacity: 0, duration: 0.2 }, 36.9)
+        .set('#country-title', { textContent: 'BRAZIL' }, 36.9)
+        .to('#country-title', { opacity: 1, duration: 0.2 }, 36.9)
+        .set('#country-title', { textContent: 'EMPIRE OF BRAZIL' }, 38.4)
+        .to('#country-title', { opacity: 0, duration: 0.2 }, 39.8);
+
+      // 9. Outro
+      tl.to('#intro-dim', { opacity: 0.55, duration: 0.4 }, 40.0)
+        .to(camState, { lng: 45, lat: 30, zoom: 1.7, pitch: 10, duration: 1.2, ease: 'power2.out' }, 40.0)
+        .to('#outro-title', { opacity: 1, scale: 1.05, duration: 0.4, ease: 'back.out(1.6)' }, 40.3);
+
+      function auraHit(t) {
+        tl.to('#aura-flash', { opacity: 0.42, duration: 0.05 }, t)
+          .to('#aura-flash', { opacity: 0, duration: 0.22, ease: 'power2.out' }, t + 0.05)
+          .to('#root', { scale: 1.07, x: -10, y: 8, duration: 0.05 }, t)
+          .to('#root', { scale: 1.04, x: 10, y: -6, duration: 0.05 }, t + 0.05)
+          .to('#root', { scale: 1.02, x: -6, y: 4, duration: 0.05 }, t + 0.10)
+          .to('#root', { scale: 1, x: 0, y: 0, duration: 0.12, ease: 'power2.out' }, t + 0.15);
+      }
+
+      [7.6, 13.0, 18.8, 24.0, 28.8, 34.0, 38.4].forEach(auraHit);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

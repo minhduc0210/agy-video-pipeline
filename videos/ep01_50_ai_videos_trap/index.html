@@ -1,92 +1,207 @@
-<!doctype html>
-<html lang="en" data-resolution="landscape">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=1920, height=1080" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap"
-      rel="stylesheet"
-    />
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="antigravity_bg.js"></script>
-    <script src="batches/batch1.js"></script>
-    <script src="batches/batch3.js"></script>
-    <style>
-      :root { --bg: #F4F6F8; --ink: #111827; --cyan: #00A896; --red: #E11D48; --gold: #F59E0B; }
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; }
-      #root { position: relative; width: 1920px; height: 1080px; }
-      .vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 62%, rgba(17,24,39,0.08) 100%); }
-      .hud-tl, .hud-tr, .hud-bl, .hud-br { position: absolute; width: 44px; height: 44px; border-color: var(--ink); border-style: solid; z-index: 5; }
-      .hud-tl { top: 36px; left: 36px; border-width: 4px 0 0 4px; }
-      .hud-tr { top: 36px; right: 36px; border-width: 4px 4px 0 0; }
-      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 4px 4px; }
-      .hud-br { bottom: 36px; right: 36px; border-width: 0 4px 4px 0; }
-      #hud-tag { position: absolute; top: 44px; left: 96px; z-index: 5; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.12em; color: #008B7B; }
-      #progress-bar { position: absolute; bottom: 0; left: 0; height: 4px; width: 0%; background: var(--cyan); z-index: 10; }
-      .stage { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; opacity: 0; }
-      .neo-card { background: #fff; border: 4px solid var(--ink); border-radius: 24px; padding: 40px 48px; box-shadow: 10px 10px 0 var(--ink); }
-      .pill { display: inline-block; padding: 8px 22px; border-radius: 999px; border: 3px solid var(--ink); background: var(--cyan); color: #fff; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 18px; }
-      .pill.red { background: var(--red); }
-    </style>
-  </head>
-  <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="45.0" data-width="1920" data-height="1080">
-      <audio id="voiceover" src="batch3_audio.wav" data-start="0" data-duration="45.0"></audio>
-      <canvas id="agy-ripple" width="1920" height="1080" style="position:absolute;inset:0;z-index:0;"></canvas>
-      <div class="vignette"></div>
-      <div class="hud-tl"></div><div class="hud-tr"></div><div class="hud-bl"></div><div class="hud-br"></div>
-      <div id="hud-tag">● AGY // 03_POLICY_DETECTION</div>
-      <div id="progress-bar"></div>
-      <div id="batches-container" style="position:absolute;inset:0;z-index:2;"></div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>EP01 Thumbnail — CHANNEL KILLED.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      background: #0B0F19;
+      font-family: 'Inter', sans-serif;
+      position: relative;
+      color: #FFFFFF;
+    }
+    /* Subtle dark grid */
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+    /* Red dramatic glow */
+    .red-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 46% 58%, rgba(225,29,72,0.34) 0%, transparent 58%);
+    }
+    /* YouTube Studio Analytics Card in background */
+    .yt-card {
+      position: absolute;
+      left: 110px;
+      top: 170px;
+      width: 1060px;
+      height: 490px;
+      background: #161B26;
+      border: 3px solid #2D3748;
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .yt-header {
+      height: 56px;
+      background: #1E2533;
+      border-bottom: 2px solid #2D3748;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+    }
+    .yt-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 20px;
+      color: #FFFFFF;
+    }
+    .yt-body {
+      flex: 1;
+      padding: 22px 28px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .yt-stats {
+      display: flex;
+      gap: 36px;
+      margin-bottom: 10px;
+    }
+    .stat-label { font-size: 15px; color: #94A3B8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-val { font-family: 'Space Grotesk', sans-serif; font-size: 46px; font-weight: 800; color: #F43F5E; line-height: 1.1; }
+    /* Giant 1-CLICK AI Button */
+    .cta-wrap {
+      position: absolute;
+      left: 50%;
+      top: 400px;
+      transform: translateX(-50%);
+      z-index: 10;
+    }
+    .cta-btn {
+      background: linear-gradient(180deg, #FF2E54 0%, #E11D48 100%);
+      color: #FFFFFF;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 48px;
+      font-weight: 800;
+      padding: 24px 54px;
+      border-radius: 999px;
+      border: 5px solid #FFFFFF;
+      box-shadow: 0 0 50px rgba(225,29,72,0.85), 0 12px 0 #881337;
+      letter-spacing: 0.03em;
+    }
+    /* Big Headline */
+    .headline {
+      position: absolute;
+      left: 110px;
+      top: 34px;
+      z-index: 12;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 96px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      text-shadow: 0 8px 24px rgba(0,0,0,0.9), 0 4px 0 #000000;
+    }
+    .headline span.red { color: #FF2E54; }
+    /* Pip Mascot (Exact SVG) */
+    .pip-wrap {
+      position: absolute;
+      right: 36px;
+      bottom: -10px;
+      z-index: 11;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: rotate(-6deg);
+    }
+    .pip-stop {
+      position: absolute;
+      top: -18px;
+      left: -36px;
+      background: #F59E0B;
+      color: #111827;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      padding: 8px 20px;
+      border-radius: 999px;
+      border: 4px solid #111827;
+      box-shadow: 4px 4px 0 #111827;
+      transform: rotate(-10deg);
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="0.2" data-width="1280" data-height="720" style="position:relative; width:1280px; height:720px;">
+  <div class="bg-grid"></div>
+  <div class="red-glow"></div>
+
+  <!-- Headline -->
+  <div class="headline">CHANNEL <span class="red">KILLED.</span></div>
+
+  <!-- YouTube Studio Analytics Card -->
+  <div class="yt-card">
+    <div class="yt-header">
+      <div class="yt-brand">
+        <svg width="34" height="24" viewBox="0 0 28 20" fill="none">
+          <rect width="28" height="20" rx="5" fill="#FF0000"/>
+          <polygon points="11,5 20,10 11,15" fill="#FFFFFF"/>
+        </svg>
+        <span>YouTube Studio &bull; Channel Analytics</span>
+      </div>
+      <div style="font-size:14px; font-weight:700; color:#F43F5E; background:rgba(244,63,94,0.15); padding:5px 12px; border-radius:999px; border:1px solid #F43F5E;">MONETIZATION REJECTED</div>
     </div>
+    <div class="yt-body">
+      <div class="yt-stats">
+        <div>
+          <div class="stat-label">Views</div>
+          <div class="stat-val">0</div>
+        </div>
+        <div>
+          <div class="stat-label">Reach</div>
+          <div class="stat-val">0%</div>
+        </div>
+        <div>
+          <div class="stat-label">Revenue</div>
+          <div class="stat-val">$0.00</div>
+        </div>
+      </div>
+      <!-- Crashing Chart SVG -->
+      <svg viewBox="0 0 760 280" width="760" height="280" style="margin-top:auto;">
+        <defs>
+          <linearGradient id="crashGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FF2E54" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#FF2E54" stop-opacity="0.0"/>
+          </linearGradient>
+        </defs>
+        <line x1="0" y1="70" x2="760" y2="70" stroke="#2D3748" stroke-dasharray="6 6"/>
+        <line x1="0" y1="140" x2="760" y2="140" stroke="#2D3748" stroke-dasharray="6 6"/>
+        <line x1="0" y1="210" x2="760" y2="210" stroke="#2D3748" stroke-dasharray="6 6"/>
+        <path d="M0,45 L180,55 L260,185 L340,245 L760,265 L760,280 L0,280 Z" fill="url(#crashGrad)"/>
+        <path d="M0,45 L180,55 L260,185 L340,245 L760,265" fill="none" stroke="#FF2E54" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="750" cy="265" r="11" fill="#FF2E54" stroke="#FFFFFF" stroke-width="4"/>
+      </svg>
+    </div>
+  </div>
 
-    <script>
-      const params = new URLSearchParams(window.location.search);
-      const activeParam = params.get("batch") || "3";
-      const drawBg = window.initAntigravityBg("agy-ripple");
-      const container = document.getElementById("batches-container");
-      const rootEl = document.getElementById("root");
-      const audioEl = document.getElementById("voiceover");
+  <!-- Giant 1-CLICK AI Button + Cursor -->
+  <div class="cta-wrap">
+    <div class="cta-btn">1-CLICK AI</div>
+    <svg width="78" height="78" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#111827" stroke-width="1.8" style="position:absolute; right:-24px; bottom:-26px; filter:drop-shadow(0 8px 16px rgba(0,0,0,0.8));">
+      <polygon points="3,2 20,12 12,14 9,22"/>
+    </svg>
+  </div>
 
-      let totalDur = 45.0;
-      const tl = gsap.timeline({
-        paused: true,
-        onUpdate: () => {
-          const t = tl.time();
-          drawBg(t);
-          document.getElementById("progress-bar").style.width = ((t / totalDur) * 100) + "%";
-        }
-      });
-
-      if (activeParam === "all") {
-        totalDur = 252;
-        rootEl.setAttribute("data-duration", "252");
-        audioEl.setAttribute("src", "audio.wav");
-        audioEl.setAttribute("data-duration", "251.65");
-        Object.keys(window.BATCHES).sort((a, b) => a - b).forEach((k) => {
-          const b = window.BATCHES[k];
-          const slot = document.createElement("div");
-          container.appendChild(slot);
-          tl.call(() => { document.getElementById("hud-tag").textContent = b.tag; }, null, b.start);
-          b.mount(slot, tl, b.start);
-        });
-      } else {
-        const b = window.BATCHES[Number(activeParam)] || window.BATCHES[3];
-        totalDur = b.duration;
-        rootEl.setAttribute("data-duration", String(b.duration));
-        audioEl.setAttribute("src", activeParam === "3" ? "batch3_audio.wav" : "audio.wav");
-        audioEl.setAttribute("data-duration", String(b.duration));
-        document.getElementById("hud-tag").textContent = b.tag;
-        b.mount(container, tl, 0);
-      }
-
-      if (window.lucide) lucide.createIcons();
-      window.__timelines["main"] = tl;
-      tl.seek(0);
-    </script>
-  </body>
+  </div>
+  </div>
+</body>
 </html>

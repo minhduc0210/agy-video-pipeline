@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="antigravity_bg.js"></script>
+    <style>
+      :root { --bg: #F4F6F8; --ink: #111827; --cyan: #00A896; --red: #E11D48; --gold: #F59E0B; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; }
+      #root { position: relative; width: 1920px; height: 1080px; }
+      .vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 62%, rgba(17,24,39,0.08) 100%); }
+      .hud-tl, .hud-tr, .hud-bl, .hud-br { position: absolute; width: 44px; height: 44px; border-color: var(--ink); border-style: solid; z-index: 5; }
+      .hud-tl { top: 36px; left: 36px; border-width: 4px 0 0 4px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 4px 4px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 4px 4px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 4px 4px 0; }
+      #hud-tag { position: absolute; top: 44px; left: 96px; z-index: 5; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.12em; color: #008B7B; }
+      #progress-bar { position: absolute; bottom: 0; left: 0; height: 4px; width: 0%; background: var(--cyan); z-index: 10; }
+
+      .scene { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; }
+      #scene2 .neo-card, #scene3 .neo-card, #scene4 .neo-card { transform: scale(1.22); margin-top: 24px; }
+      #scene5 > div:nth-child(2) { transform: scale(1.26); margin-top: 28px; }
+      .headline { font-family: 'Space Grotesk', sans-serif; font-size: 46px; font-weight: 800; margin-bottom: 28px; letter-spacing: -0.02em; }
+      .headline em { font-style: italic; color: var(--cyan); }
+      .neo-card { background: #fff; border: 4px solid var(--ink); border-radius: 22px; box-shadow: 10px 10px 0 var(--ink); }
+      .browser-bar { background: #E2E8F0; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--ink); font-size: 14px; font-weight: 700; }
+      .dots { display: flex; gap: 7px; }
+      .dot { width: 11px; height: 11px; border-radius: 50%; }
+      .cursor-svg { position: absolute; width: 34px; height: 34px; z-index: 20; pointer-events: none; filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.35)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="45.0" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080" style="position:absolute;inset:0;z-index:1;pointer-events:none;"></canvas>
+
+      <audio id="voiceover" src="audio_batch5.wav" data-start="0" data-duration="45.0"></audio>
+      <div class="vignette"></div>
+      <div class="hud-tl"></div><div class="hud-tr"></div><div class="hud-bl"></div><div class="hud-br"></div>
+      <div id="hud-tag">05 // THREE_RULES</div>
+      <div id="progress-bar"></div>
+
+      <!-- BEAT 1 (0 - 9.5s): CLONED SAAS WEBSITE -> CLOSE TAB -> CLONED NOTION UI + PIP -->
+      <div id="scene1" class="scene">
+        <div class="headline">Three Simple <em>Rules</em></div>
+        <div style="display:flex; align-items:center; gap:36px; position:relative;">
+          <div id="b1-browser" class="neo-card" style="width:920px; height:470px; overflow:hidden; position:relative; display:flex; flex-direction:column;">
+            <svg id="cursor-b1" class="cursor-svg" viewBox="0 0 24 24" style="left:440px; top:280px;">
+              <path d="M4 2L20 11L13 13L10 20L4 2Z" fill="#FFFFFF" stroke="#111827" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <!-- Browser Tabs -->
+            <div style="background:#CBD5E1; padding:8px 14px 0; display:flex; align-items:flex-end; gap:8px;">
+              <div id="b1-tab1" style="background:#fff; padding:8px 16px; border-radius:10px 10px 0 0; font-size:13px; font-weight:700; display:flex; align-items:center; gap:10px;">
+                <span>50 AI Videos/Day</span><span style="color:var(--red); font-weight:900;">✕</span>
+              </div>
+              <div id="b1-tab2" style="background:#E2E8F0; padding:8px 16px; border-radius:10px 10px 0 0; font-size:13px; font-weight:700; color:#475569;">
+                Notion · 3 Simple Rules
+              </div>
+            </div>
+            <!-- URL Bar -->
+            <div style="background:#F8FAFC; padding:8px 16px; border-bottom:2px solid #E2E8F0; font-size:13px; color:#64748B; font-weight:600;">
+              <span id="b1-url">🔒 aivideogen.io/auto-50</span>
+            </div>
+            <!-- Cloned SaaS Website -->
+            <div id="b1-bad-ui" style="flex:1; padding:20px 36px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#fff;">
+              <div style="width:100%; display:flex; justify-content:space-between; font-size:14px; font-weight:700; color:#475569; margin-bottom:18px;">
+                <span style="color:#111827; font-weight:800;">AutoGen AI</span>
+                <span>Templates · Pricing · Login</span>
+              </div>
+              <div style="font-family:'Space Grotesk',sans-serif; font-size:30px; font-weight:800; margin-bottom:6px;">50 AI Videos a Day</div>
+              <div style="font-size:14px; color:#64748B; margin-bottom:18px;">Generate mass faceless videos automatically in 1 click.</div>
+              <div style="width:82%; border:2px dashed #CBD5E1; border-radius:14px; padding:26px; text-align:center; background:#F8FAFC;">
+                <div style="display:inline-block; background:#7C3AED; color:#fff; padding:12px 32px; border-radius:10px; font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:800;">⚡ Generate 50 Videos</div>
+              </div>
+            </div>
+            <!-- Cloned Notion UI -->
+            <div id="b1-notion-ui" style="flex:1; display:none; grid-template-columns: 210px 1fr; background:#fff;">
+              <div style="background:#F7F7F5; border-right:1px solid #E2E8F0; padding:16px; font-size:13px; color:#475569;">
+                <div style="font-weight:800; color:#111827; margin-bottom:12px;">Pip's AI Tips</div>
+                <div style="padding:5px 8px; border-radius:6px; background:#E2E8F0; font-weight:700; color:#111827; margin-bottom:6px;">📄 3 Simple Rules</div>
+                <div style="padding:5px 8px;">📄 01. The Tool Stack</div>
+                <div style="padding:5px 8px;">📄 02. Script Vault</div>
+              </div>
+              <div style="padding:26px 36px;">
+                <div style="font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:800; margin-bottom:16px;">3 Simple Rules (Channel Kit)</div>
+                <div id="n-r1" style="padding:10px 14px; background:#CCFBF1; border-radius:8px; font-weight:700; font-size:17px; margin-bottom:10px; opacity:0;">📄 01. One clear idea per video</div>
+                <div id="n-r2" style="padding:10px 14px; background:#CCFBF1; border-radius:8px; font-weight:700; font-size:17px; margin-bottom:10px; opacity:0;">📄 02. Match visuals to every sentence</div>
+                <div id="n-r3" style="padding:10px 14px; background:#CCFBF1; border-radius:8px; font-weight:700; font-size:17px; opacity:0;">📄 03. Respect the first 5 seconds</div>
+              </div>
+            </div>
+          </div>
+          <svg id="pip-b1" viewBox="0 0 260 320" width="220" height="270">
+            <ellipse cx="130" cy="285" rx="68" ry="14" fill="#111827" opacity="0.14"/>
+            <line x1="130" y1="52" x2="130" y2="26" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="130" cy="20" r="10" fill="#00A896" stroke="#111827" stroke-width="4"/>
+            <rect x="34" y="52" width="192" height="172" rx="44" fill="#FFFFFF" stroke="#111827" stroke-width="7"/>
+            <rect x="52" y="72" width="156" height="114" rx="28" fill="#111827"/>
+            <text x="98" y="130" text-anchor="middle" font-size="34" fill="#00A896">★</text>
+            <text x="162" y="130" text-anchor="middle" font-size="34" fill="#00A896">★</text>
+            <g transform="translate(94, 152)"><rect x="0" y="6" width="8" height="14" rx="4" fill="#F4F6F8"/><rect x="16" y="2" width="8" height="22" rx="4" fill="#F4F6F8"/><rect x="32" y="0" width="8" height="26" rx="4" fill="#00A896"/><rect x="48" y="2" width="8" height="22" rx="4" fill="#F4F6F8"/><rect x="64" y="6" width="8" height="14" rx="4" fill="#F4F6F8"/></g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- BEAT 2 (9.7 - 17.0s): FULL CLONED CAPCUT UI (1 IDEA -> 0:10 PROMISE -> SMOOTH FLUFF CUT) -->
+      <div id="scene2" class="scene">
+        <div class="headline">Rule 1: <em>One Clear Idea</em></div>
+        <div class="neo-card" style="width:1060px; background:#141518; color:#E4E4E7; overflow:hidden; padding:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 18px; background:#1C1D22; border-bottom:1px solid #27272A; font-size:13px; font-weight:700;">
+            <span style="color:#A1A1AA;">CapCut · Rule_01_One_Idea</span>
+            <span style="color:#71717A;">Media · Audio · Text · Effects · Transitions</span>
+            <span style="background:#00A896; color:#fff; padding:4px 12px; border-radius:6px;">Export</span>
+          </div>
+          <div style="display:grid; grid-template-columns: 220px 1fr 200px; height:210px; border-bottom:1px solid #27272A;">
+            <div style="padding:12px; border-right:1px solid #27272A; font-size:13px;">
+              <div style="color:#A1A1AA; font-weight:700; margin-bottom:8px;">Media</div>
+              <div id="idea-main" style="background:#0F766E; color:#fff; padding:8px 10px; border-radius:6px; margin-bottom:6px; font-weight:700;">✓ 1 Clear Idea</div>
+              <div class="idea-extra" style="background:#27272A; color:#A1A1AA; padding:8px 10px; border-radius:6px; margin-bottom:6px;">✕ Extra Topic #2</div>
+              <div class="idea-extra" style="background:#27272A; color:#A1A1AA; padding:8px 10px; border-radius:6px;">✕ Extra Topic #3</div>
+            </div>
+            <div style="background:#09090B; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px;">
+              <div style="width:200px; height:112px; background:#F4F6F8; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#111827; font-family:'Space Grotesk',sans-serif; font-weight:800; font-size:18px;">1 CLEAR IDEA</div>
+              <span style="font-size:12px; color:#71717A;">00:00:10:00 / 00:01:00:00</span>
+            </div>
+            <div style="padding:12px; border-left:1px solid #27272A; font-size:13px; color:#A1A1AA;">
+              <div style="font-weight:700; color:#fff; margin-bottom:8px;">Details</div>
+              <div>Ratio: 16:9</div>
+              <div>FPS: 60.00fps</div>
+              <div style="color:#00A896; margin-top:6px;">Fluff: Removed</div>
+            </div>
+          </div>
+          <div style="padding:16px 18px; background:#18191D; position:relative;">
+            <div id="b2-playhead" style="position:absolute; top:8px; bottom:8px; width:3px; background:#fff; left:40px; z-index:6;"></div>
+            <div style="height:40px; background:#27272A; border-radius:8px; display:flex; gap:6px; padding:4px;">
+              <div id="promise-seg" style="width:28%; background:#00A896; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800;">0:10 PROMISE ✓</div>
+              <div id="fluff-seg" style="width:26%; background:#E11D48; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800;">FLUFF ✂</div>
+              <div style="flex:1; background:#0F766E; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800;">DELIVERED ✓</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEAT 3 (17.2 - 31.5s): FULL CAPCUT UI (PLAYHEAD DRIVES PLAYER: SYNC -> RETENTION DROP -> SIDE-BY-SIDE) -->
+      <div id="scene3" class="scene">
+        <div class="headline">Rule 2: <em>Visuals Match Every Sentence</em></div>
+        <div class="neo-card" style="width:1060px; background:#141518; color:#E4E4E7; overflow:hidden; padding:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 18px; background:#1C1D22; border-bottom:1px solid #27272A; font-size:13px; font-weight:700;">
+            <span style="color:#A1A1AA;">CapCut · Rule_02_Visual_Sync</span>
+            <span style="color:#71717A;">Media · Audio · Text · Effects · Transitions</span>
+            <span style="background:#00A896; color:#fff; padding:4px 12px; border-radius:6px;">Export</span>
+          </div>
+          <div style="display:grid; grid-template-columns: 210px 1fr 190px; height:235px; border-bottom:1px solid #27272A;">
+            <div style="padding:12px; border-right:1px solid #27272A; font-size:13px;">
+              <div style="color:#A1A1AA; font-weight:700; margin-bottom:8px;">Synced Assets</div>
+              <div style="background:#27272A; padding:7px 10px; border-radius:6px; margin-bottom:6px;">🎯 Sentence_Sync</div>
+              <div style="background:#27272A; padding:7px 10px; border-radius:6px; margin-bottom:6px;">📉 Retention_Drop</div>
+              <div style="background:#27272A; padding:7px 10px; border-radius:6px;">⚖️ Tool_Compare</div>
+            </div>
+            <div style="background:#09090B; display:flex; align-items:center; justify-content:center; padding:14px; position:relative;">
+              <!-- Player State 1 -->
+              <div id="b3-p1" style="width:360px; height:195px; background:#F4F6F8; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#111827; font-family:'Space Grotesk',sans-serif; font-weight:800; font-size:22px;">Sentence 1 ↔ Visual 1</div>
+              <!-- Player State 2: Retention Drop -->
+              <div id="b3-p2" style="position:absolute; width:360px; height:195px; background:#fff; border-radius:10px; padding:12px; opacity:0;">
+                <div style="font-size:13px; font-weight:800; color:var(--red);">Retention Drop</div>
+                <svg viewBox="0 0 320 140" width="320" height="140"><polyline id="b3-drop-line" fill="none" stroke="#E11D48" stroke-width="5" stroke-dasharray="400" stroke-dashoffset="400" points="10,20 90,28 140,115 310,125"/></svg>
+              </div>
+              <!-- Player State 3: Side-by-Side -->
+              <div id="b3-p3" style="position:absolute; width:360px; height:195px; background:#fff; border-radius:10px; display:grid; grid-template-columns:1fr 1fr; overflow:hidden; opacity:0; color:#111827;">
+                <div style="padding:14px; border-right:2px solid #111827; background:#F8FAFC; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                  <div style="font-weight:800; font-size:20px;">Tool A</div><div style="color:var(--red); font-weight:800; font-size:15px;">$20/mo</div>
+                </div>
+                <div style="padding:14px; background:#CCFBF1; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                  <div style="font-weight:800; font-size:20px; color:#0F766E;">Tool B</div><div style="color:#0F766E; font-weight:800; font-size:15px;">$0 CPU ✓</div>
+                </div>
+              </div>
+            </div>
+            <div style="padding:12px; border-left:1px solid #27272A; font-size:13px; color:#A1A1AA;">
+              <div style="font-weight:700; color:#fff; margin-bottom:8px;">Details</div>
+              <div>Sync: 100%</div>
+              <div>FPS: 60.00fps</div>
+            </div>
+          </div>
+          <div style="padding:14px 18px; background:#18191D; position:relative;">
+            <div id="b3-playhead" style="position:absolute; top:6px; bottom:6px; width:3px; background:#fff; left:40px; z-index:6;"></div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:6px;">
+              <div style="background:#0284C7; padding:8px; border-radius:6px; font-weight:800; text-align:center; font-size:13px;">Visual 1</div>
+              <div style="background:#E11D48; padding:8px; border-radius:6px; font-weight:800; text-align:center; font-size:13px;">Visual 2 (Graph)</div>
+              <div style="background:#0284C7; padding:8px; border-radius:6px; font-weight:800; text-align:center; font-size:13px;">Visual 3 (Split)</div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
+              <div style="background:#00A896; padding:7px; border-radius:6px; font-weight:700; text-align:center; font-size:13px;">Sentence 1</div>
+              <div style="background:#00A896; padding:7px; border-radius:6px; font-weight:700; text-align:center; font-size:13px;">Sentence 2</div>
+              <div style="background:#00A896; padding:7px; border-radius:6px; font-weight:700; text-align:center; font-size:13px;">Sentence 3</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEAT 4 (31.7 - 39.8s): FULL CAPCUT UI (CURSOR DRAGS GENERIC INTRO INTO TRASH) -->
+      <div id="scene4" class="scene">
+        <div class="headline">Rule 3: <em>Respect The First 5 Seconds</em></div>
+        <div class="neo-card" style="width:1060px; background:#141518; color:#E4E4E7; overflow:hidden; padding:0; position:relative;">
+          <svg id="cursor-b4" class="cursor-svg" viewBox="0 0 24 24" style="left:190px; top:325px;">
+            <path d="M4 2L20 11L13 13L10 20L4 2Z" fill="#FFFFFF" stroke="#111827" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 18px; background:#1C1D22; border-bottom:1px solid #27272A; font-size:13px; font-weight:700;">
+            <span style="color:#A1A1AA;">CapCut · Rule_03_First_5_Seconds</span>
+            <span style="color:#00A896;">0:00 – 0:05</span>
+            <span style="background:#00A896; color:#fff; padding:4px 12px; border-radius:6px;">Export</span>
+          </div>
+          <div style="display:grid; grid-template-columns: 200px 1fr 200px; height:210px; border-bottom:1px solid #27272A;">
+            <div style="padding:12px; border-right:1px solid #27272A; font-size:13px;">
+              <div style="color:#A1A1AA; font-weight:700; margin-bottom:8px;">Hook Check</div>
+              <div style="background:#27272A; padding:8px; border-radius:6px; color:#E11D48; font-weight:700;">Generic Intro</div>
+            </div>
+            <div style="background:#09090B; display:flex; align-items:center; justify-content:center; gap:24px;">
+              <div style="width:220px; height:120px; background:#F4F6F8; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#111827; font-family:'Space Grotesk',sans-serif; font-weight:800; font-size:18px;">0:00 – 0:05 HOOK</div>
+              <div id="b4-trash" style="width:68px; height:68px; border-radius:14px; border:3px dashed #E11D48; display:flex; align-items:center; justify-content:center; color:#E11D48;">
+                <i data-lucide="trash-2" style="width:32px; height:32px;"></i>
+              </div>
+            </div>
+            <div style="padding:12px; border-left:1px solid #27272A; font-size:13px; color:#A1A1AA;">
+              <div style="font-weight:700; color:#fff; margin-bottom:8px;">Retention</div>
+              <div style="color:#00A896; font-weight:700;">85% Stayed ✓</div>
+            </div>
+          </div>
+          <div style="padding:16px 18px; background:#18191D; position:relative;">
+            <div style="height:48px; background:#27272A; border-radius:8px; padding:4px; display:flex; gap:8px; align-items:center;">
+              <div id="b4-intro" style="width:34%; height:100%; background:var(--red); border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px;">"In today's fast-paced world..."</div>
+              <div id="b4-hook" style="flex:1; height:100%; background:var(--cyan); border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px;">STRAIGHT TO THE POINT ✓</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEAT 5 (40.0 - 45.0s): CENTERED TWO YOUTUBE STUDIO UIS + HTML/CSS THUMBS + UFO ASTRONAUT PIP -->
+      <div id="scene5" class="scene">
+        <div class="headline">Quality <em>Always Wins</em></div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:28px;">
+          <div class="neo-card" style="width:490px; overflow:hidden; border-color:var(--cyan);">
+            <div style="background:#111827; color:#fff; padding:10px 18px; font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:800; display:flex; justify-content:space-between;">
+              <span>YouTube Studio · Content</span><span style="color:#00A896;">2 Videos / Week ✓</span>
+            </div>
+            <div style="padding:14px 18px; display:flex; flex-direction:column; gap:10px; font-size:15px; font-weight:700;">
+              <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:8px; border-bottom:1px solid #E2E8F0;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <div style="width:68px;height:38px;border-radius:6px;background:#0F172A;border:2px solid var(--ink);display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:5px;"><span style="width:6px;height:10px;background:#00A896;border-radius:2px;"></span><span style="width:6px;height:18px;background:#00A896;border-radius:2px;"></span><span style="width:6px;height:24px;background:#38BDF8;border-radius:2px;"></span></div>
+                  <span>Thoughtful Ep #1</span>
+                </div>
+                <span style="color:#0F766E;">$ On · 142K</span>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <div style="width:68px;height:38px;border-radius:6px;background:#CCFBF1;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:800;color:#0F766E;">▶ CRAFT</div>
+                  <span>Thoughtful Ep #2</span>
+                </div>
+                <span style="color:#0F766E;">$ On · 198K</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:800; color:var(--cyan);">BEATS</div>
+
+          <div class="neo-card" style="width:490px; overflow:hidden; border-color:var(--red);">
+            <div style="background:#111827; color:#fff; padding:10px 18px; font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:800; display:flex; justify-content:space-between;">
+              <span>YouTube Studio · Content</span><span style="color:var(--red);">50 Videos / Day ✕</span>
+            </div>
+            <div style="padding:14px 18px; display:flex; flex-direction:column; gap:10px; font-size:15px; font-weight:700;">
+              <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:8px; border-bottom:1px solid #E2E8F0;">
+                <div style="display:flex; align-items:center; gap:10px;"><img src="thumb_stoic.jpg" style="width:68px;height:38px;border-radius:6px;object-fit:cover;border:2px solid var(--red);"/><span>Automated #1..#25</span></div>
+                <span style="color:var(--red);">$ Off · 0 views</span>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div style="display:flex; align-items:center; gap:10px;"><img src="thumb_stoic.jpg" style="width:68px;height:38px;border-radius:6px;object-fit:cover;border:2px solid var(--red);"/><span>Automated #26..#50</span></div>
+                <span style="color:var(--red);">$ Off · 0 views</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <svg id="pip-b5" viewBox="0 0 260 320" width="180" height="220" style="position:absolute; left:80px; top:120px; z-index:9;">
+          <ellipse cx="130" cy="285" rx="68" ry="14" fill="#111827" opacity="0.14"/>
+          <line x1="130" y1="52" x2="130" y2="26" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="130" cy="20" r="10" fill="#00A896" stroke="#111827" stroke-width="4"/>
+          <rect x="34" y="52" width="192" height="172" rx="44" fill="#FFFFFF" stroke="#111827" stroke-width="7"/>
+          <rect x="52" y="72" width="156" height="114" rx="28" fill="#111827"/>
+          <text x="98" y="130" text-anchor="middle" font-size="34" fill="#00A896">★</text>
+          <text x="162" y="130" text-anchor="middle" font-size="34" fill="#00A896">★</text>
+          <g transform="translate(94, 152)"><rect x="0" y="6" width="8" height="14" rx="4" fill="#F4F6F8"/><rect x="16" y="2" width="8" height="22" rx="4" fill="#F4F6F8"/><rect x="32" y="0" width="8" height="26" rx="4" fill="#00A896"/><rect x="48" y="2" width="8" height="22" rx="4" fill="#F4F6F8"/><rect x="64" y="6" width="8" height="14" rx="4" fill="#F4F6F8"/></g>
+        </svg>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#progress-bar", { width: "100%", duration: 45.0, ease: "none" }, 0);
+
+      // Beat 1 (0 - 9.5s) - reversible for scrubbing
+      tl.to("#scene1", { opacity: 1, duration: 0.3 }, 0)
+        .to("#cursor-b1", { left: 152, top: 18, duration: 1.5, ease: "power2.inOut" }, 2.2)
+        .set("#b1-tab1", { display: "none" }, 4.0)
+        .set("#b1-tab2", { background: "#FFFFFF", color: "#111827" }, 4.0)
+        .set("#b1-bad-ui", { display: "none" }, 4.0)
+        .set("#b1-notion-ui", { display: "grid" }, 4.0)
+        .to("#n-r1", { opacity: 1, duration: 0.35 }, 5.0)
+        .to("#n-r2", { opacity: 1, duration: 0.35 }, 6.2)
+        .to("#n-r3", { opacity: 1, duration: 0.35 }, 7.4)
+        .fromTo("#pip-b1", { y: 0 }, { y: -12, yoyo: true, repeat: 18, duration: 0.48, ease: "sine.inOut" }, 0)
+        .to("#scene1", { opacity: 0, duration: 0.3 }, 9.3);
+
+      // Beat 2 (9.7 - 17.0s)
+      tl.to("#scene2", { opacity: 1, duration: 0.3 }, 9.7)
+        .to("#b2-playhead", { left: 920, duration: 6.5, ease: "none" }, 10.0)
+        .to(".idea-extra", { opacity: 0.15, scale: 0.9, duration: 0.4 }, 10.6)
+        .to("#promise-seg", { scale: 1.05, yoyo: true, repeat: 1, duration: 0.3 }, 12.6)
+        .to("#fluff-seg", { width: 0, opacity: 0, padding: 0, duration: 0.5, ease: "power2.in" }, 14.5)
+        .to("#scene2", { opacity: 0, duration: 0.3 }, 16.8);
+
+      // Beat 3 (17.2 - 31.5s): 3-way sync (Playhead + Player Visual + Audio)
+      tl.to("#scene3", { opacity: 1, duration: 0.3 }, 17.2)
+        .to("#b3-playhead", { left: 360, duration: 3.65, ease: "none" }, 17.2)
+        .to("#b3-p1", { opacity: 0, duration: 0.15 }, 20.8)
+        .to("#b3-p2", { opacity: 1, duration: 0.15 }, 20.85)
+        .to("#b3-playhead", { left: 680, duration: 4.25, ease: "none" }, 20.85)
+        .to("#b3-drop-line", { strokeDashoffset: 0, duration: 2.2, ease: "power2.out" }, 21.0)
+        .to("#b3-p2", { opacity: 0, duration: 0.15 }, 25.05)
+        .to("#b3-p3", { opacity: 1, duration: 0.15 }, 25.1)
+        .to("#b3-playhead", { left: 1000, duration: 6.2, ease: "none" }, 25.1)
+        .to("#scene3", { opacity: 0, duration: 0.3 }, 31.3);
+
+      // Beat 4 (31.7 - 39.8s): Cursor starts on clip, drags Generic Intro into Trash, Hook fills space
+      tl.to("#scene4", { opacity: 1, duration: 0.3 }, 31.7)
+        .to("#cursor-b4", { left: 645, top: 145, duration: 1.3, ease: "power2.inOut" }, 34.0)
+        .to("#b4-intro", { x: 430, y: -180, scale: 0.35, opacity: 0, duration: 1.3, ease: "power2.inOut" }, 34.0)
+        .to("#b4-intro", { width: 0, margin: 0, padding: 0, duration: 0.35, ease: "power2.out" }, 35.3)
+        .to("#b4-trash", { scale: 1.15, yoyo: true, repeat: 1, duration: 0.2 }, 35.3)
+        .to("#scene4", { opacity: 0, duration: 0.3 }, 39.6);
+
+      // Beat 5 (40.0 - 45.0s): Pip astronaut drifting left->right, wavy path, upside-down flip
+      tl.to("#scene5", { opacity: 1, duration: 0.3 }, 40.0)
+        .to("#pip-b5", { x: 1520, rotation: 210, duration: 5.0, ease: "none" }, 40.0)
+        .to("#pip-b5", { y: -70, duration: 1.4, ease: "sine.inOut" }, 40.0)
+        .to("#pip-b5", { y: 55, duration: 1.8, ease: "sine.inOut" }, 41.4)
+        .to("#pip-b5", { y: -40, duration: 1.8, ease: "sine.inOut" }, 43.2);
+
+      if (window.lucide) lucide.createIcons();
+      
+      const _drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const _prevUpd = tl.eventCallback("onUpdate");
+      tl.eventCallback("onUpdate", () => { _drawBg(tl.time()); if (_prevUpd) _prevUpd(); });
+      _drawBg(0);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

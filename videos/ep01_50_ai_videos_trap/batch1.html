@@ -122,10 +122,18 @@
       <div id="upload-modal">
         <div class="upload-box">
           <div class="upload-head"><span>Upload videos</span><i data-lucide="x" style="width:22px;height:22px;"></i></div>
-          <div class="upload-body">
-            <div class="upload-circle"><i data-lucide="upload" style="width:44px;height:44px;"></i></div>
+          <div class="upload-body" style="position:relative;">
+            <div class="upload-circle" id="upload-circle"><i data-lucide="upload" style="width:44px;height:44px;"></i></div>
+            <div id="upload-rocket" style="position:absolute; top:110px; opacity:0; color:#FFFFFF; display:flex; align-items:center; justify-content:center; transform:rotate(-45deg);">
+              <i data-lucide="rocket" style="width:48px;height:48px;"></i>
+            </div>
             <div style="font-size:18px;font-weight:500;">Drag and drop video files to upload</div>
-            <div class="upload-btn">Select files</div>
+            <div class="upload-btn" id="upload-select-btn">Upload video</div>
+            <div id="cursor-upload" style="position:absolute; left:520px; top:440px; z-index:20; pointer-events:none; opacity:0;">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#111827" stroke-width="2">
+                <polygon points="3,2 20,12 12,14 9,22"/>
+              </svg>
+            </div>
           </div>
         </div>
       </div>
@@ -179,6 +187,15 @@
       }, 3.0);
 
       tl.fromTo("#upload-modal", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)" }, 9.87);
+      tl.to("#cursor-upload", { opacity: 1, duration: 0.2 }, 10.1)
+        .to("#cursor-upload", { left: 405, top: 315, duration: 0.6, ease: "power2.inOut" }, 10.2)
+        .to("#cursor-upload", { scale: 0.85, duration: 0.08 }, 10.8)
+        .to("#cursor-upload", { scale: 1, opacity: 0, duration: 0.2 }, 10.9);
+      tl.to("#upload-select-btn", { scale: 0.92, duration: 0.1 }, 10.8)
+        .to("#upload-select-btn", { scale: 1, duration: 0.1 }, 10.9)
+        .to("#upload-circle", { opacity: 0, scale: 0.85, duration: 0.4 }, 11.0)
+        .fromTo("#upload-rocket", { opacity: 0, y: 20 }, { opacity: 1, y: -160, duration: 1.1, ease: "power2.in" }, 11.0)
+        .to("#upload-rocket", { opacity: 0, duration: 0.25 }, 12.0);
       tl.to("#upload-modal", { opacity: 0, duration: 0.25 }, 13.6);
 
       tl.to("#st1", { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2)" }, 14.1);

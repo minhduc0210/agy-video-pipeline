@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="antigravity_bg.js"></script>
+    <style>
+      :root { --bg: #F4F6F8; --ink: #111827; --cyan: #00A896; --red: #E11D48; --gold: #F59E0B; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; }
+      #root { position: relative; width: 1920px; height: 1080px; }
+      .vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 62%, rgba(17,24,39,0.08) 100%); }
+      .hud-tl, .hud-tr, .hud-bl, .hud-br { position: absolute; width: 44px; height: 44px; border-color: var(--ink); border-style: solid; z-index: 5; }
+      .hud-tl { top: 36px; left: 36px; border-width: 4px 0 0 4px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 4px 4px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 4px 4px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 4px 4px 0; }
+      #hud-tag { position: absolute; top: 44px; left: 96px; z-index: 5; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.12em; color: #008B7B; }
+      #progress-bar { position: absolute; bottom: 0; left: 0; height: 4px; width: 0%; background: var(--cyan); z-index: 10; }
+
+      .scene { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; }
+      .headline { font-family: 'Space Grotesk', sans-serif; font-size: 46px; font-weight: 800; margin-bottom: 28px; letter-spacing: -0.02em; }
+      .headline em { font-style: italic; color: var(--red); }
+      .neo-card { background: #fff; border: 4px solid var(--ink); border-radius: 22px; box-shadow: 10px 10px 0 var(--ink); }
+      .cursor-svg { position: absolute; width: 36px; height: 36px; z-index: 20; pointer-events: none; filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.35)); }
+
+      /* SCENE 1: YOUTUBE STUDIO REVENUE + FULL-COVER POLICY WALL + PIP */
+      #s1-wrap { display: flex; align-items: center; gap: 52px; }
+      #yt-rev-win { width: 920px; height: 460px; padding: 32px; position: relative; }
+      .yt-tabs { display: flex; gap: 32px; border-bottom: 2px solid #E2E8F0; padding-bottom: 12px; margin-bottom: 20px; font-size: 20px; font-weight: 700; color: #64748B; }
+      .yt-tab-active { color: #2563EB; border-bottom: 4px solid #2563EB; padding-bottom: 12px; margin-bottom: -14px; }
+      .rev-metrics { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid #E2E8F0; border-radius: 14px; overflow: hidden; margin-bottom: 18px; }
+      .rev-cell { padding: 16px; text-align: center; border-right: 2px solid #E2E8F0; }
+      .rev-cell:last-child { border-right: none; }
+      #policy-banner {
+        position: absolute; left: 24px; right: 24px; top: 244px; bottom: 24px;
+        background: #FEF2F2; border: 4px solid var(--red); border-radius: 16px; padding: 24px 32px;
+        display: flex; align-items: center; justify-content: space-between; box-shadow: 6px 6px 0 var(--red); opacity: 0; z-index: 6;
+      }
+
+      /* SCENE 2: CHANNEL CONTENT + LASER SCAN + BLUEPRINT NODE DIAGRAM */
+      #s2-wrap { display: flex; align-items: center; gap: 40px; position: relative; }
+      #content-list { width: 460px; padding: 24px; position: relative; overflow: hidden; }
+      #scan-laser { position: absolute; left: 0; right: 0; height: 5px; background: var(--red); box-shadow: 0 0 18px var(--red); top: 56px; opacity: 0; z-index: 6; }
+      .c-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 2px solid #F1F5F9; font-size: 18px; font-weight: 700; }
+      .c-thumb { width: 76px; height: 44px; border-radius: 8px; border: 2px solid var(--ink); object-fit: cover; }
+      #node-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 660px; }
+      .node-card { padding: 22px 24px; opacity: 0; }
+      .node-title { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 800; margin-top: 10px; }
+
+      /* SCENE 3: YOUTUBE FEED (SPAM) VS CONVEYOR BELT (CONTENT FARM) */
+      #s3-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; width: 1380px; }
+      .s3-box { padding: 32px; text-align: center; position: relative; overflow: hidden; }
+      #feed-scroll-box { height: 220px; overflow: hidden; border: 3px solid var(--ink); border-radius: 14px; background: #F8FAFC; margin: 18px 0; position: relative; padding: 12px; }
+      .feed-item { display: flex; align-items: center; gap: 12px; background: #fff; border: 2px solid #CBD5E1; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: 16px; font-weight: 700; }
+      #dont-rec-pill { position: absolute; right: 16px; bottom: 16px; background: #111827; color: #fff; padding: 8px 16px; border-radius: 10px; font-size: 15px; font-weight: 700; opacity: 0; }
+      #conveyor-box { height: 220px; border: 3px solid var(--ink); border-radius: 14px; background: #18181B; margin: 18px 0; position: relative; display: flex; align-items: center; overflow: hidden; }
+      #belt-track { display: flex; gap: 24px; padding-left: 20px; }
+      .farm-pkg { width: 120px; height: 90px; background: #fff; border: 4px solid var(--red); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 800; color: var(--red); flex-shrink: 0; }
+      .red-stamp { display: inline-block; padding: 10px 28px; border: 5px solid var(--red); color: var(--red); border-radius: 12px; font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 800; transform: rotate(-4deg); opacity: 0; }
+
+      /* SCENE 4: PARTNER PROGRAM 0->100% + REJECTED STAMP + PIP HAPPY->SAD */
+      #s4-wrap { display: flex; align-items: center; gap: 56px; }
+      #earn-card { width: 840px; padding: 38px; position: relative; }
+      .req-row { display: flex; justify-content: space-between; font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+      .req-bar { height: 16px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-bottom: 24px; }
+      .req-fill { height: 100%; width: 0%; background: var(--cyan); }
+      #apply-btn { display: inline-block; background: #0F172A; color: #fff; padding: 14px 32px; border-radius: 999px; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; }
+      #reject-stamp-overlay {
+        position: absolute; inset: 0; background: rgba(254,242,242,0.92); border-radius: 18px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="45.0" data-width="1920" data-height="1080">
+      <audio id="voiceover" src="audio_batch3.wav" data-start="0" data-duration="45.0"></audio>
+      <div class="vignette"></div>
+      <div class="hud-tl"></div><div class="hud-tr"></div><div class="hud-bl"></div><div class="hud-br"></div>
+      <div id="hud-tag">03 // POLICY_DETECTION</div>
+      <div id="progress-bar"></div>
+
+      <!-- SCENE 1: YOUTUBE STUDIO REVENUE + FULL-COVER POLICY + PIP HAPPY->SHOCKED (0 - 12.4s) -->
+      <div id="scene1" class="scene">
+        <div class="headline">The Second Wall: <em>Monetization</em></div>
+        <div id="s1-wrap">
+          <div id="yt-rev-win" class="neo-card">
+            <div style="font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:800; margin-bottom:14px;">Channel analytics</div>
+            <div class="yt-tabs">
+              <span>Overview</span><span>Reach</span><span>Engagement</span><span>Audience</span><span class="yt-tab-active">Revenue</span>
+            </div>
+            <div class="rev-metrics">
+              <div class="rev-cell"><div style="font-size:15px;color:#64748B;">Your estimated revenue</div><div id="rev-num" style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:800;">$0.00</div></div>
+              <div class="rev-cell"><div style="font-size:15px;color:#64748B;">RPM</div><div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:800;">$5.66</div></div>
+              <div class="rev-cell"><div style="font-size:15px;color:#64748B;">Playback-based CPM</div><div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:800;">$6.72</div></div>
+            </div>
+            <svg viewBox="0 0 840 160" width="840" height="160">
+              <polyline id="rev-line" fill="none" stroke="#00A896" stroke-width="5" stroke-dasharray="1050" stroke-dashoffset="1050" points="10,140 300,140 340,26 380,140 830,140"/>
+            </svg>
+            <div id="policy-banner">
+              <div>
+                <div style="font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:800; color:var(--red);">POLICY: REPETITIOUS CONTENT</div>
+                <div style="font-size:19px; font-weight:600; color:#475569; margin-top:4px;">Mass-produced content is not eligible for monetization</div>
+              </div>
+              <div style="background:var(--red); color:#fff; padding:10px 22px; border-radius:12px; font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:800;">PAUSED</div>
+            </div>
+          </div>
+          <svg id="pip-s1" viewBox="0 0 260 320" width="260" height="320">
+            <ellipse cx="130" cy="285" rx="68" ry="14" fill="#111827" opacity="0.14"/>
+            <line x1="130" y1="52" x2="130" y2="26" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
+            <circle id="pip-s1-ant" cx="130" cy="20" r="10" fill="#00A896" stroke="#111827" stroke-width="4"/>
+            <rect x="34" y="52" width="192" height="172" rx="44" fill="#FFFFFF" stroke="#111827" stroke-width="7"/>
+            <rect x="52" y="72" width="156" height="114" rx="28" fill="#111827"/>
+            <g id="s1-eyes-happy">
+              <path d="M84 120 Q98 100 112 120" fill="none" stroke="#00A896" stroke-width="7" stroke-linecap="round"/>
+              <path d="M148 120 Q162 100 176 120" fill="none" stroke="#00A896" stroke-width="7" stroke-linecap="round"/>
+            </g>
+            <g id="s1-eyes-shock" style="opacity:0;">
+              <circle cx="98" cy="118" r="14" fill="none" stroke="#E11D48" stroke-width="6"/>
+              <circle cx="162" cy="118" r="14" fill="none" stroke="#E11D48" stroke-width="6"/>
+            </g>
+            <g transform="translate(94, 152)">
+              <rect x="0" y="6" width="8" height="14" rx="4" fill="#F4F6F8"/><rect x="16" y="2" width="8" height="22" rx="4" fill="#F4F6F8"/><rect x="32" y="0" width="8" height="26" rx="4" fill="#00A896"/><rect x="48" y="2" width="8" height="22" rx="4" fill="#F4F6F8"/><rect x="64" y="6" width="8" height="14" rx="4" fill="#F4F6F8"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 2: CHANNEL CONTENT + LASER SCAN + BLUEPRINT NODE DIAGRAM (12.4 - 24.7s) -->
+      <div id="scene2" class="scene">
+        <div class="headline">4 Patterns <em>Detected</em></div>
+        <div id="s2-wrap">
+          <div id="content-list" class="neo-card">
+            <div id="scan-laser"></div>
+            <div style="font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:800; margin-bottom:12px;">Channel content</div>
+            <div class="c-row"><img class="c-thumb" src="thumb_stoic.jpg"/><span>10 Stoic Quotes #1</span></div>
+            <div class="c-row"><img class="c-thumb" src="thumb_stoic.jpg"/><span>10 Stoic Quotes #2</span></div>
+            <div class="c-row"><img class="c-thumb" src="thumb_stoic.jpg"/><span>10 Stoic Quotes #3</span></div>
+            <div class="c-row" style="border:none;"><img class="c-thumb" src="thumb_stoic.jpg"/><span>10 Stoic Quotes #4</span></div>
+          </div>
+          <svg width="90" height="280" viewBox="0 0 90 280">
+            <line id="conn1" x1="0" y1="140" x2="90" y2="50" stroke="#111827" stroke-width="4" stroke-dasharray="8 6"/>
+            <line id="conn2" x1="0" y1="140" x2="90" y2="230" stroke="#111827" stroke-width="4" stroke-dasharray="8 6"/>
+            <circle cx="6" cy="140" r="7" fill="#00A896" stroke="#111827" stroke-width="3"/>
+          </svg>
+          <div id="node-grid">
+            <div class="node-card neo-card"><div style="font-size:15px;font-weight:800;color:var(--red);">PATTERN 01</div><div class="node-title">Identical Templates</div></div>
+            <div class="node-card neo-card"><div style="font-size:15px;font-weight:800;color:var(--red);">PATTERN 02</div><div class="node-title">Recycled Scripts</div></div>
+            <div class="node-card neo-card"><div style="font-size:15px;font-weight:800;color:var(--red);">PATTERN 03</div><div class="node-title">Flat AI Voiceover</div></div>
+            <div class="node-card neo-card"><div style="font-size:15px;font-weight:800;color:var(--red);">PATTERN 04</div><div class="node-title">Repeated Visuals</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 3: YOUTUBE FEED (SPAM) VS CONVEYOR BELT (CONTENT FARM) (24.7 - 31.3s) -->
+      <div id="scene3" class="scene">
+        <div class="headline">How It Looks <em>To Everyone</em></div>
+        <div id="s3-wrap">
+          <div class="s3-box neo-card">
+            <div style="font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:800; color:#64748B;">HUMAN VIEWER</div>
+            <div id="feed-scroll-box">
+              <div id="feed-list">
+                <div class="feed-item"><img src="thumb_stoic.jpg" style="width:54px;height:32px;border-radius:6px;object-fit:cover;"/><span>10 Stoic Quotes #1</span></div>
+                <div class="feed-item"><img src="thumb_stoic.jpg" style="width:54px;height:32px;border-radius:6px;object-fit:cover;"/><span>10 Stoic Quotes #2</span></div>
+                <div class="feed-item"><img src="thumb_stoic.jpg" style="width:54px;height:32px;border-radius:6px;object-fit:cover;"/><span>10 Stoic Quotes #3</span></div>
+                <div class="feed-item"><img src="thumb_stoic.jpg" style="width:54px;height:32px;border-radius:6px;object-fit:cover;"/><span>10 Stoic Quotes #4</span></div>
+              </div>
+              <div id="dont-rec-pill">✕ Don't recommend channel</div>
+            </div>
+            <div id="st-spam" class="red-stamp">FEELS LIKE SPAM</div>
+          </div>
+          <div class="s3-box neo-card">
+            <div style="font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:800; color:#64748B;">YOUTUBE REVIEW SYSTEM</div>
+            <div id="conveyor-box">
+              <div id="belt-track">
+                <div class="farm-pkg"><span>COPY #1</span></div>
+                <div class="farm-pkg"><span>COPY #2</span></div>
+                <div class="farm-pkg"><span>COPY #3</span></div>
+                <div class="farm-pkg"><span>COPY #4</span></div>
+              </div>
+            </div>
+            <div id="st-farm" class="red-stamp">CONTENT FARM</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 4: PARTNER PROGRAM 0->100% + REJECTED STAMP + PIP HAPPY->SAD (31.3 - 45.0s) -->
+      <div id="scene4" class="scene">
+        <div class="headline">Partner Program: <em>Rejected</em></div>
+        <div id="s4-wrap">
+          <div id="earn-card" class="neo-card">
+            <svg id="cursor-s4" class="cursor-svg" viewBox="0 0 24 24" style="left:60px; top:140px;">
+              <path d="M4 2L20 11L13 13L10 20L4 2Z" fill="#FFFFFF" stroke="#111827" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <div class="req-row"><span>Subscribers</span><span id="sub-count" style="color:var(--cyan);">0 / 1,000</span></div>
+            <div class="req-bar"><div id="sub-fill" class="req-fill"></div></div>
+            <div class="req-row"><span>Watch Hours</span><span id="hr-count" style="color:var(--cyan);">0 / 4,000</span></div>
+            <div class="req-bar"><div id="hr-fill" class="req-fill"></div></div>
+            <div id="apply-btn">Apply Now</div>
+            <div id="reject-stamp-overlay">
+              <div style="border:6px solid var(--red); color:var(--red); padding:14px 36px; border-radius:14px; font-family:'Space Grotesk',sans-serif; font-size:40px; font-weight:800; transform:rotate(-5deg); background:#fff;">REJECTED: REPETITIOUS CONTENT</div>
+              <div style="font-family:'Space Grotesk',sans-serif; font-size:52px; font-weight:800; color:var(--red);">$0.00 EARNED</div>
+            </div>
+          </div>
+          <svg id="pip-s4" viewBox="0 0 260 320" width="260" height="320">
+            <ellipse cx="130" cy="285" rx="68" ry="14" fill="#111827" opacity="0.14"/>
+            <line x1="130" y1="52" x2="130" y2="26" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
+            <circle id="pip-s4-ant" cx="130" cy="20" r="10" fill="#00A896" stroke="#111827" stroke-width="4"/>
+            <rect x="34" y="52" width="192" height="172" rx="44" fill="#FFFFFF" stroke="#111827" stroke-width="7"/>
+            <rect x="52" y="72" width="156" height="114" rx="28" fill="#111827"/>
+            <g id="s4-eyes-happy">
+              <path d="M84 120 Q98 100 112 120" fill="none" stroke="#00A896" stroke-width="7" stroke-linecap="round"/>
+              <path d="M148 120 Q162 100 176 120" fill="none" stroke="#00A896" stroke-width="7" stroke-linecap="round"/>
+            </g>
+            <g id="s4-eyes-sad" style="opacity:0;">
+              <path d="M84 112 H112 M98 112 V132" fill="none" stroke="#94A3B8" stroke-width="7" stroke-linecap="round"/>
+              <path d="M148 112 H176 M162 112 V132" fill="none" stroke="#94A3B8" stroke-width="7" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(94, 152)">
+              <rect x="0" y="10" width="8" height="8" rx="4" fill="#94A3B8"/><rect x="16" y="8" width="8" height="12" rx="4" fill="#94A3B8"/><rect x="32" y="6" width="8" height="16" rx="4" fill="#00A896"/><rect x="48" y="8" width="8" height="12" rx="4" fill="#94A3B8"/><rect x="64" y="10" width="8" height="8" rx="4" fill="#94A3B8"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#progress-bar", { width: "100%", duration: 45.0, ease: "none" }, 0);
+
+      // Scene 1 (0 - 12.4s): Draw chart in first 5s + Pip happy -> shocked when policy hits
+      tl.to("#scene1", { opacity: 1, duration: 0.3 }, 0)
+        .to("#s1-wrap", { scale: 1.03, duration: 12.4, ease: "none" }, 0)
+        .to("#rev-line", { strokeDashoffset: 0, duration: 4.5, ease: "power1.inOut" }, 0.3)
+        .call(() => { document.getElementById("rev-num").textContent = "$1.60"; }, null, 2.5)
+        .to("#policy-banner", { opacity: 1, duration: 0.45, ease: "back.out(1.4)" }, 5.5)
+        .to("#s1-eyes-happy", { opacity: 0, duration: 0.15 }, 5.5)
+        .to("#s1-eyes-shock", { opacity: 1, duration: 0.15 }, 5.5)
+        .to("#pip-s1-ant", { attr: { fill: "#E11D48" }, duration: 0.2 }, 5.5)
+        .fromTo("#pip-s1", { y: 0 }, { y: -12, yoyo: true, repeat: 24, duration: 0.48, ease: "sine.inOut" }, 0)
+        .to("#scene1", { opacity: 0, duration: 0.3 }, 12.1);
+
+      // Scene 2 (12.4 - 24.7s): Laser scan + Node cards
+      tl.to("#scene2", { opacity: 1, duration: 0.3 }, 12.4)
+        .to("#s2-wrap", { scale: 1.03, duration: 12.3, ease: "none" }, 12.4)
+        .to("#scan-laser", { opacity: 1, duration: 0.15 }, 12.8)
+        .to("#scan-laser", { top: 290, yoyo: true, repeat: 5, duration: 1.6, ease: "sine.inOut" }, 13.0)
+        .to(".node-card", { opacity: 1, stagger: 2.2, duration: 0.4, ease: "back.out(1.5)" }, 14.2)
+        .to("#scene2", { opacity: 0, duration: 0.3 }, 24.4);
+
+      // Scene 3 (24.7 - 31.3s): Feed scroll + Don't recommend | Conveyor belt Content Farm
+      tl.to("#scene3", { opacity: 1, duration: 0.3 }, 24.7)
+        .to("#s3-wrap", { scale: 1.03, duration: 6.6, ease: "none" }, 24.7)
+        .to("#feed-list", { y: -90, duration: 2.8, ease: "none" }, 25.0)
+        .to("#dont-rec-pill", { opacity: 1, duration: 0.3 }, 26.2)
+        .to("#st-spam", { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.8)" }, 26.8)
+        .to("#belt-track", { x: -160, duration: 4.5, ease: "none" }, 25.0)
+        .to("#st-farm", { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.8)" }, 28.5)
+        .to("#scene3", { opacity: 0, duration: 0.3 }, 31.0);
+
+      // Scene 4 (31.3 - 45.0s): 0->100% bars -> Apply -> Rejected Stamp + Pip happy->sad
+      tl.to("#scene4", { opacity: 1, duration: 0.3 }, 31.3)
+        .to("#s4-wrap", { scale: 1.03, duration: 13.7, ease: "none" }, 31.3)
+        .to("#sub-fill", { width: "100%", duration: 1.8, ease: "power2.out" }, 31.5)
+        .to("#hr-fill", { width: "100%", duration: 1.8, ease: "power2.out" }, 31.5)
+        .call(() => {
+          document.getElementById("sub-count").textContent = "1,000 / 1,000 ✓";
+          document.getElementById("hr-count").textContent = "4,000 / 4,000 ✓";
+        }, null, 33.2)
+        .to("#cursor-s4", { left: 110, top: 205, duration: 1.2, ease: "power2.inOut" }, 32.2)
+        .to("#apply-btn", { scale: 0.92, duration: 0.12, yoyo: true, repeat: 1 }, 33.6)
+        .to("#reject-stamp-overlay", { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)" }, 35.2)
+        .to("#s4-eyes-happy", { opacity: 0, duration: 0.15 }, 35.2)
+        .to("#s4-eyes-sad", { opacity: 1, duration: 0.15 }, 35.2)
+        .to("#pip-s4-ant", { attr: { fill: "#64748B" }, duration: 0.2 }, 35.2)
+        .fromTo("#pip-s4", { rotation: 8, y: 0 }, { rotation: -8, y: -14, yoyo: true, repeat: 28, duration: 0.45, ease: "sine.inOut" }, 31.3);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
