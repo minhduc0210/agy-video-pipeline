@@ -9,6 +9,7 @@ node_modules/
 .hyperframes/
 research/
 output/
+*.mp4
 
 # Cloned reference repos (already merged into root)
 ytb-research-skills/
