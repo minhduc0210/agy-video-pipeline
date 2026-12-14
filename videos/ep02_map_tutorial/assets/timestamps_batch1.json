@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "section": "01 // HOOK & PROOF",
+    "start": 0.0,
+    "end": 3.525,
+    "text": "This simple map Short has nearly 10 million views."
+  },
+  {
+    "id": 2,
+    "section": "01 // HOOK & PROOF",
+    "start": 3.775,
+    "end": 12.05,
+    "text": "And it is not a lucky one-off\u2014this entire channel is packed with million-view map animations using the exact same format."
+  },
+  {
+    "id": 3,
+    "section": "01 // HOOK & PROOF",
+    "start": 12.3,
+    "end": 22.1,
+    "text": "Normally, people tell you to buy After Effects, pay for expensive map plugins, or burn through paid Claude Code credits just to automate edits like this."
+  },
+  {
+    "id": 4,
+    "section": "01 // HOOK & PROOF",
+    "start": 22.35,
+    "end": 31.725,
+    "text": "To be honest, not long ago, everyone treated Claude and ChatGPT as the untouchable kings\u2014while Gemini was written off as the weak option."
+  },
+  {
+    "id": 5,
+    "section": "01 // HOOK & PROOF",
+    "start": 31.975,
+    "end": 45.125,
+    "text": "But things have flipped fast. Inside Google Antigravity, Gemini has caught right up\u2014it handles complex multi-file code, reasons cleanly, and burns way fewer tokens while staying free to start."
+  },
+  {
+    "id": 6,
+    "section": "01 // HOOK & PROOF",
+    "start": 45.375,
+    "end": 53.55,
+    "text": "I wanted to test how far it could go on a real visual challenge\u2014recreating this viral map style 100% in code."
+  },
+  {
+    "id": 7,
+    "section": "01 // HOOK & PROOF",
+    "start": 53.8,
+    "end": 57.025,
+    "text": "Here is a quick look at what we are going to build today."
+  },
+  {
+    "id": 8,
+    "section": "01 // HOOK & PROOF",
+    "start": 57.275,
+    "end": 66.675,
+    "text": "And in the next few minutes, I will walk you through the exact workflow\u2014starting from a blank folder, all the way to the final side-by-side comparison."
+  }
+]

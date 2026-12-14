@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080" />
+  <title>EP02 Batch 1 — Hook, Antigravity Rise &amp; Proof</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root { --bg: #F4F6F8; --ink: #111827; --cyan: #00A896; --red: #E11D48; --amber: #F59E0B; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; }
+    #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+    #bg-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 1; pointer-events: none; }
+    .hud-tag {
+      position: absolute; top: 28px; left: 36px; z-index: 20;
+      font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 800;
+      letter-spacing: 0.1em; color: var(--cyan); background: rgba(255,255,255,0.9);
+      padding: 8px 18px; border-radius: 999px; border: 2px solid #E2E8F0;
+    }
+    .stage-box {
+      position: absolute; left: 50%; top: 50%; z-index: 5;
+      background: #FFFFFF; border: 4px solid var(--ink); border-radius: 26px;
+      box-shadow: 14px 14px 0 var(--ink); overflow: hidden;
+    }
+    .old-cost-card {
+      background: #FFF1F2; border: 3px solid #FECDD3; border-radius: 18px;
+      padding: 22px 24px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .meter-track { width: 100%; height: 22px; background: #E2E8F0; border-radius: 999px; overflow: hidden; border: 2px solid var(--ink); }
+    .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00A896, #10B981); border-radius: 999px; }
+    .rm-item {
+      background: #FFFFFF; border: 3px solid var(--ink); border-radius: 16px;
+      padding: 18px 22px; box-shadow: 6px 6px 0 var(--ink);
+      display: flex; align-items: center; gap: 16px; opacity: 0; transform: translateX(24px);
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="66.92" data-width="1920" data-height="1080">
+    <audio id="voiceover" src="./assets/audio_batch1.wav" data-start="0" data-duration="66.92" preload="auto"></audio>
+    <canvas id="bg-canvas" width="1920" height="1080"></canvas>
+    <div class="hud-tag">01 // HOOK_&amp;_PROOF</div>
+
+    <!-- Stage 1: Real YouTube Channel Screen Recording -->
+    <div id="yt-stage" class="stage-box" style="width:1520px; height:780px; display:flex; flex-direction:column;">
+      <div style="height:46px; background:#F8FAFC; border-bottom:3px solid var(--ink); display:flex; align-items:center; justify-content:space-between; padding:0 20px;">
+        <div style="display:flex; gap:8px;">
+          <span style="width:14px;height:14px;border-radius:50%;background:#EF4444;border:2px solid var(--ink);"></span>
+          <span style="width:14px;height:14px;border-radius:50%;background:#F59E0B;border:2px solid var(--ink);"></span>
+          <span style="width:14px;height:14px;border-radius:50%;background:#10B981;border:2px solid var(--ink);"></span>
+        </div>
+        <div style="font-size:14px; font-weight:700; color:#475569;">youtube.com/@MAPFUSIONYT/shorts</div>
+        <div id="yt-badge" style="background:#E11D48; color:#FFFFFF; font-size:13px; font-weight:800; padding:4px 12px; border-radius:999px; opacity:0; transform:scale(0.8);">~10M VIEWS</div>
+      </div>
+      <div style="flex:1; background:#FFFFFF; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative;">
+        <video id="vid-yt-channel" src="./footage_processed/clip00_yt_channel.mp4" data-start="0" data-duration="12.0" muted playsinline style="width:100%; height:100%; object-fit:cover; transform-origin:center center;"></video>
+        <!-- Crisp Floating Callout Pills (No Video Scaling = Zero Jitter) -->
+        <div id="yt-pill-1" style="position:absolute; right:28px; top:24px; background:#111827; color:#FFFFFF; font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:800; padding:8px 18px; border-radius:999px; border:3px solid #FFFFFF; box-shadow:0 8px 24px rgba(0,0,0,0.35); opacity:0; transform:translateY(-12px);">@MAPFUSIONYT &bull; 146K SUBS</div>
+        <div id="yt-pill-3" style="position:absolute; right:28px; bottom:28px; background:#00A896; color:#FFFFFF; font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:800; padding:10px 22px; border-radius:999px; border:3px solid #FFFFFF; box-shadow:0 10px 26px rgba(0,168,150,0.45); opacity:0; transform:scale(0.75);">100% MAP ANIMATIONS</div>
+        <svg id="yt-red-rings" viewBox="0 0 1520 734" width="1520" height="734" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:0;">
+          <ellipse id="ring-13m" cx="342" cy="542" rx="58" ry="22" fill="none" stroke="#E11D48" stroke-width="5" stroke-linecap="round" stroke-dasharray="300" stroke-dashoffset="300" style="filter:drop-shadow(0 3px 8px rgba(225,29,72,0.55));" />
+          <ellipse id="ring-99m" cx="962" cy="542" rx="62" ry="22" fill="none" stroke="#E11D48" stroke-width="5" stroke-linecap="round" stroke-dasharray="300" stroke-dashoffset="300" style="filter:drop-shadow(0 3px 8px rgba(225,29,72,0.55));" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Stage 2: "Then" — Live Billing Counter + Claude/ChatGPT vs Gemini -->
+    <div id="then-stage" class="stage-box" style="width:1460px; padding:40px 48px; display:flex; flex-direction:column; gap:24px;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div style="font-family:'Space Grotesk',sans-serif; font-size:40px; font-weight:800;">THE OLD PLAYBOOK</div>
+        <span id="limit-badge" style="background:#FFE4E6; color:var(--red); border:2px solid var(--red); padding:6px 16px; border-radius:999px; font-weight:800; font-size:15px; opacity:0;">ERROR 429: CREDIT LIMIT EXCEEDED</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.1fr 1fr; gap:24px;">
+        <!-- Left: Live Cost Counter & Token Burn -->
+        <div style="background:#111827; color:#FFFFFF; border-radius:20px; padding:26px 30px; display:flex; flex-direction:column; gap:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:14px; font-weight:700; color:#94A3B8; letter-spacing:0.08em;">MONTHLY BURN</span>
+            <span id="cost-counter" style="font-family:'Space Grotesk',sans-serif; font-size:52px; font-weight:800; color:#FB7185;">-$0</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px; font-size:16px; font-weight:600; color:#CBD5E1;">
+            <div id="cost-1" class="old-cost-card" style="background:#1E293B; border-color:#334155; padding:12px 16px; flex-direction:row; justify-content:space-between; align-items:center;">
+              <span>After Effects Subscription</span><span style="color:#FB7185; font-weight:800;">-$23/mo</span>
+            </div>
+            <div id="cost-2" class="old-cost-card" style="background:#1E293B; border-color:#334155; padding:12px 16px; flex-direction:row; justify-content:space-between; align-items:center;">
+              <span>GEOlayers Map Plugin</span><span style="color:#FB7185; font-weight:800;">-$300</span>
+            </div>
+            <div id="cost-3" class="old-cost-card" style="background:#1E293B; border-color:#334155; padding:12px 16px; flex-direction:row; justify-content:space-between; align-items:center;">
+              <span>Paid Claude Code Credits</span><span style="color:#FB7185; font-weight:800;">-$200/mo</span>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; color:#94A3B8; margin-bottom:6px;"><span>TOKEN QUOTA REMAINING</span><span style="color:#FB7185;">DEPLETED</span></div>
+            <div style="width:100%; height:14px; background:#334155; border-radius:999px; overflow:hidden;">
+              <div id="burn-bar" style="width:100%; height:100%; background:#E11D48; border-radius:999px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: AI Tier List (Then) with Real Logos -->
+        <div id="then-kings" style="background:#F8FAFC; border:3px solid var(--ink); border-radius:20px; padding:26px 28px; display:flex; flex-direction:column; justify-content:space-between; gap:16px; opacity:0; transform:translateY(16px);">
+          <div style="font-size:14px; font-weight:800; color:#64748B; letter-spacing:0.08em;">AI REPUTATION (BEFORE)</div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div style="background:#FFFFFF; border:2px solid var(--ink); border-radius:14px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <img src="./assets/claude.svg" style="width:32px; height:32px;" />
+                <img src="./assets/openai-chatgpt.svg" style="width:32px; height:32px;" />
+                <span style="font-weight:800; font-size:19px;">Claude &amp; ChatGPT</span>
+              </div>
+              <span style="background:#FEF3C7; color:#B45309; padding:4px 12px; border-radius:999px; font-size:13px; font-weight:800;">&#128081; KINGS ($$$)</span>
+            </div>
+            <div style="background:#F1F5F9; border:2px dashed #94A3B8; border-radius:14px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; opacity:0.78;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <img src="./assets/gemini.svg" style="width:32px; height:32px; filter:grayscale(60%);" />
+                <span style="font-weight:700; font-size:19px; color:#64748B;">Gemini</span>
+              </div>
+              <span style="background:#E2E8F0; color:#475569; padding:4px 12px; border-radius:999px; font-size:13px; font-weight:800;">UNDERESTIMATED</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 3: "Now" — Google Antigravity + Gemini Multi-File Engine -->
+    <div id="now-stage" class="stage-box" style="width:1420px; padding:42px 48px; display:flex; flex-direction:column; gap:24px;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:16px;">
+          <img src="./assets/gemini.svg" style="width:46px; height:46px;" />
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:42px; font-weight:800; color:var(--ink);">GOOGLE ANTIGRAVITY + <span style="color:var(--cyan);">GEMINI</span></div>
+        </div>
+        <span style="background:#CCFBF1; color:#0F766E; border:2px solid var(--cyan); padding:8px 18px; border-radius:999px; font-weight:800; font-size:16px;">$0 TO START</span>
+      </div>
+      <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:24px;">
+        <!-- Multi-file Code Engine -->
+        <div style="background:#0F172A; color:#E2E8F0; border-radius:18px; padding:24px 28px; display:flex; flex-direction:column; gap:14px;">
+          <div style="font-size:13px; font-weight:800; color:#38BDF8; letter-spacing:0.08em;">MULTI-FILE CODE ENGINE</div>
+          <div id="mf-1" style="background:#1E293B; padding:12px 16px; border-radius:10px; display:flex; justify-content:space-between; font-family:monospace; font-size:16px; opacity:0.4;">
+            <span>map_engine.js</span><span style="color:#10B981; font-weight:800;">&#10003; READY</span>
+          </div>
+          <div id="mf-2" style="background:#1E293B; padding:12px 16px; border-radius:10px; display:flex; justify-content:space-between; font-family:monospace; font-size:16px; opacity:0.4;">
+            <span>flags_clip.js</span><span style="color:#10B981; font-weight:800;">&#10003; READY</span>
+          </div>
+          <div id="mf-3" style="background:#1E293B; padding:12px 16px; border-radius:10px; display:flex; justify-content:space-between; font-family:monospace; font-size:16px; opacity:0.4;">
+            <span>timeline.js</span><span style="color:#10B981; font-weight:800;">&#10003; SYNCED</span>
+          </div>
+        </div>
+        <!-- Token Efficiency -->
+        <div style="background:#F0FDFA; border:3px solid var(--cyan); border-radius:18px; padding:26px 28px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div style="font-size:14px; font-weight:800; color:#0F766E; letter-spacing:0.08em;">TOKEN EFFICIENCY</div>
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:56px; font-weight:800; color:#059669; line-height:1;">12% <span style="font-size:22px; color:#0F766E;">TOKENS USED</span></div>
+          <div style="width:100%; height:18px; background:#CCFBF1; border-radius:999px; overflow:hidden; border:2px solid #0F766E;">
+            <div id="bar-3" style="width:0%; height:100%; background:#00A896; border-radius:999px;"></div>
+          </div>
+          <div style="font-size:16px; font-weight:700; color:#0F766E;">Smart reasoning &bull; Way fewer tokens</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 4: Side-by-Side Teaser (Original vs Antigravity V2) -->
+    <div id="teaser-stage" style="position:absolute; left:50%; top:50%; z-index:5; display:flex; gap:36px; align-items:center;">
+      <div style="width:390px; background:#FFFFFF; border:4px solid var(--ink); border-radius:22px; padding:14px; box-shadow:10px 10px 0 var(--ink);">
+        <div style="font-size:15px; font-weight:800; color:#64748B; text-align:center; margin-bottom:10px;">ORIGINAL (10M VIEWS)</div>
+        <video id="vid-teaser-orig" src="./assets/original_short.mp4" data-start="45.35" data-duration="21.5" muted playsinline style="width:100%; aspect-ratio:9/16; border-radius:12px; object-fit:cover;"></video>
+      </div>
+      <div style="width:390px; background:#FFFFFF; border:4px solid var(--cyan); border-radius:22px; padding:14px; box-shadow:10px 10px 0 var(--cyan);">
+        <div style="font-size:15px; font-weight:800; color:var(--cyan); text-align:center; margin-bottom:10px;">ANTIGRAVITY CODE ($0)</div>
+        <video id="vid-teaser-demo" src="./assets/draft.mp4" data-start="45.35" data-duration="21.5" muted playsinline style="width:100%; aspect-ratio:9/16; border-radius:12px; object-fit:cover;"></video>
+      </div>
+    </div>
+
+    <!-- 4-Step Roadmap Panel -->
+    <div id="roadmap-panel" style="position:absolute; right:110px; top:50%; transform:translateY(-50%); width:540px; z-index:6; display:flex; flex-direction:column; gap:16px;">
+      <div style="font-family:'Space Grotesk',sans-serif; font-size:32px; font-weight:800; margin-bottom:6px;">TODAY'S WORKFLOW</div>
+      <div id="rm-1" class="rm-item"><span style="font-weight:900; color:var(--cyan); font-size:22px;">01</span><span style="font-weight:700; font-size:20px;">Blank Project Folder</span></div>
+      <div id="rm-2" class="rm-item"><span style="font-weight:900; color:var(--cyan); font-size:22px;">02</span><span style="font-weight:700; font-size:20px;">Drop One Map Skill</span></div>
+      <div id="rm-3" class="rm-item"><span style="font-weight:900; color:var(--cyan); font-size:22px;">03</span><span style="font-weight:700; font-size:20px;">Iterate Draft V1 &rarr; V2</span></div>
+      <div id="rm-4" class="rm-item"><span style="font-weight:900; color:var(--cyan); font-size:22px;">04</span><span style="font-weight:700; font-size:20px;">Side-by-Side + ElevenLabs</span></div>
+    </div>
+
+    <!-- Pip Mascot with Skeptical & Excited Eyes -->
+    <div id="pip-mascot" style="position:absolute; width:112px; height:auto;">
+      <img src="./assets/pip_transparent.png" alt="Pip Mascot" style="width:100%; height:auto; display:block;" />
+      <div id="pip-skeptical-eyes" style="position:absolute; top:38%; left:25%; width:50%; height:22%; background:#1A1A1A; border-radius:8px; display:flex; align-items:center; justify-content:space-around; color:#F59E0B; font-size:22px; font-weight:900; opacity:0;">
+        <span>-</span><span>-</span>
+      </div>
+      <div id="pip-excited-eyes" style="position:absolute; top:38%; left:25%; width:50%; height:22%; background:#1A1A1A; border-radius:8px; display:flex; align-items:center; justify-content:space-around; color:#F59E0B; font-size:18px; font-weight:900; opacity:0;">
+        <span>&#9733;</span><span>&#9733;</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="./antigravity_bg.js"></script>
+  <script src="./pip_float.js"></script>
+  <script src="./batches/batch1.js"></script>
+</body>
+</html>

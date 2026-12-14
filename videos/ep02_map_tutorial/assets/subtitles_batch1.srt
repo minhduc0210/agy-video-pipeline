@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:03,525
+This simple map Short has nearly 10 million views.
+
+2
+00:00:03,775 --> 00:00:12,050
+And it is not a lucky one-off—this entire channel is packed with million-view map animations using the exact same format.
+
+3
+00:00:12,300 --> 00:00:22,100
+Normally, people tell you to buy After Effects, pay for expensive map plugins, or burn through paid Claude Code credits just to automate edits like this.
+
+4
+00:00:22,350 --> 00:00:31,725
+To be honest, not long ago, everyone treated Claude and ChatGPT as the untouchable kings—while Gemini was written off as the weak option.
+
+5
+00:00:31,975 --> 00:00:45,125
+But things have flipped fast. Inside Google Antigravity, Gemini has caught right up—it handles complex multi-file code, reasons cleanly, and burns way fewer tokens while staying free to start.
+
+6
+00:00:45,375 --> 00:00:53,550
+I wanted to test how far it could go on a real visual challenge—recreating this viral map style 100% in code.
+
+7
+00:00:53,800 --> 00:00:57,025
+Here is a quick look at what we are going to build today.
+
+8
+00:00:57,275 --> 00:01:06,675
+And in the next few minutes, I will walk you through the exact workflow—starting from a blank folder, all the way to the final side-by-side comparison.
