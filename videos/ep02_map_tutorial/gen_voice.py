@@ -29,7 +29,7 @@ idx = 1
 current_section = "01 // THE_TRAP"
 
 for line in raw_lines:
-    if not line or line.startswith("# "):
+    if not line or line.startswith("# ") or line.startswith("---") or line.startswith("["):
         continue
     if line.startswith("## "):
         current_section = line.replace("## ", "").strip()
