@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>EP02 Thumbnail — 1920x1080</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800;900&family=JetBrains+Mono:wght@800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #F4F6F8;
+      font-family: 'Inter', sans-serif;
+      color: #111827;
+      position: relative;
+    }
+    #bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 0;
+    }
+
+    /* HUGE FREE Badge */
+    .free-badge {
+      position: absolute;
+      left: 62px;
+      top: 46px;
+      background: linear-gradient(135deg, #FF2E54 0%, #E11D48 100%);
+      color: #FFFFFF;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 86px;
+      font-weight: 800;
+      padding: 14px 52px;
+      border-radius: 26px;
+      border: 7px solid #FFFFFF;
+      transform: rotate(-7deg);
+      box-shadow: 0 22px 48px rgba(225, 29, 72, 0.48), 0 8px 0 rgba(15, 23, 42, 0.25);
+      z-index: 25;
+      letter-spacing: 0.03em;
+    }
+
+    /* 3 Fanned 9:16 Cards from Original Video */
+    .cards-cluster {
+      position: absolute;
+      left: 96px;
+      top: 205px;
+      width: 1030px;
+      height: 820px;
+      z-index: 10;
+    }
+    .short-card {
+      position: absolute;
+      width: 385px;
+      height: 685px;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 8px solid #111827;
+      box-shadow: 0 28px 65px rgba(15, 23, 42, 0.34);
+      background: #0B0D13;
+    }
+    .short-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .card-1 {
+      left: 0px;
+      top: 88px;
+      transform: rotate(-6deg);
+      z-index: 11;
+    }
+    .card-2 {
+      left: 295px;
+      top: 10px;
+      transform: rotate(0deg) scale(1.05);
+      border-color: #00A896;
+      box-shadow: 0 0 55px rgba(0, 168, 150, 0.42), 0 34px 78px rgba(15, 23, 42, 0.42);
+      z-index: 13;
+    }
+    .card-3 {
+      left: 595px;
+      top: 96px;
+      transform: rotate(5.5deg);
+      z-index: 12;
+    }
+    .center-view-pill {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #E11D48;
+      color: #FFFFFF;
+      border: 4px solid #FFFFFF;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 40px;
+      font-weight: 800;
+      padding: 8px 26px;
+      border-radius: 16px;
+      white-space: nowrap;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+    }
+
+    /* Clean Curved Arrow pointing from cards to right focal */
+    .arrow-svg {
+      position: absolute;
+      left: 880px;
+      top: 48px;
+      width: 340px;
+      height: 210px;
+      z-index: 22;
+      filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.22));
+    }
+
+    /* Right Focal Point: HUGE 9.8M VIEWS + Pip + Antigravity */
+    .right-focal {
+      position: absolute;
+      right: 58px;
+      top: 92px;
+      width: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      z-index: 20;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      margin-bottom: 8px;
+    }
+    .pip-badge {
+      width: 165px;
+      height: auto;
+      filter: drop-shadow(0 16px 28px rgba(15, 23, 42, 0.25));
+      transform: rotate(-4deg);
+    }
+    .ag-icon-wrap {
+      width: 165px;
+      height: 165px;
+      background: #FFFFFF;
+      border-radius: 40px;
+      border: 4px solid #CBD5E1;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 26px;
+    }
+    .ag-icon-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .views-big {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 250px;
+      font-weight: 800;
+      line-height: 0.86;
+      letter-spacing: -0.045em;
+      color: #111827;
+      -webkit-text-stroke: 8px #FFFFFF;
+      paint-order: stroke fill;
+      filter: drop-shadow(0 14px 22px rgba(15, 23, 42, 0.22));
+      margin-top: 6px;
+    }
+    .views-word {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 138px;
+      font-weight: 800;
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+      color: #00A896;
+      -webkit-text-stroke: 7px #FFFFFF;
+      paint-order: stroke fill;
+      filter: drop-shadow(0 10px 18px rgba(0, 168, 150, 0.25));
+      margin-bottom: 24px;
+    }
+    .code-pill {
+      background: #111827;
+      color: #FFFFFF;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 48px;
+      font-weight: 800;
+      padding: 16px 44px;
+      border-radius: 22px;
+      border: 5px solid #00E5CC;
+      box-shadow: 0 22px 46px rgba(17, 24, 39, 0.32);
+    }
+    .code-pill span { color: #00E5CC; }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas" width="1920" height="1080"></canvas>
+
+  <div class="free-badge">FREE</div>
+
+  <div class="cards-cluster">
+    <div class="short-card card-1">
+      <img src="./assets/orig_f1.png" alt="Original Frame 1" />
+    </div>
+    <div class="short-card card-2">
+      <img src="./assets/orig_f2.png" alt="Original Frame 2" />
+      <div class="center-view-pill">13M VIEWS</div>
+    </div>
+    <div class="short-card card-3">
+      <img src="./assets/orig_f3.png" alt="Original Frame 3" />
+    </div>
+  </div>
+
+  <!-- Crisp single-layer SVG arrow with clean black outline + yellow fill -->
+  <svg class="arrow-svg" viewBox="0 0 340 210" fill="none">
+    <path d="M24 148 C 110 26, 225 26, 294 108" stroke="#111827" stroke-width="26" stroke-linecap="round"/>
+    <path d="M250 112 L304 120 L292 66" stroke="#111827" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 148 C 110 26, 225 26, 294 108" stroke="#FACC15" stroke-width="14" stroke-linecap="round"/>
+    <path d="M250 112 L304 120 L292 66" stroke="#FACC15" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+
+  <div class="right-focal">
+    <div class="brand-row">
+      <img class="pip-badge" src="./assets/pip_transparent.png" alt="Pip" />
+      <div class="ag-icon-wrap">
+        <img src="./assets/gemini.svg" alt="Antigravity" />
+      </div>
+    </div>
+    <div class="views-big">13M</div>
+    <div class="views-word">VIEWS</div>
+    <div class="code-pill">100% <span>FREE SKILL</span></div>
+  </div>
+
+  <script>
+    // Exact EP01 Signature Antigravity 4-Color Ripple Particle Field (boosted for static thumbnail)
+    const canvas = document.getElementById("bg-canvas");
+    const ctx = canvas.getContext("2d");
+    const W = 1920, H = 1080, STEP = 42;
+    const COLORS = [
+      "rgba(66, 133, 244, 0.72)",  // Google Blue #4285F4
+      "rgba(234, 67, 53, 0.72)",   // Google Red #EA4335
+      "rgba(251, 188, 5, 0.78)",   // Google Yellow #FBBC05
+      "rgba(52, 168, 83, 0.72)"    // Google Green #34A853
+    ];
+
+    ctx.fillStyle = "#F4F6F8";
+    ctx.fillRect(0, 0, W, H);
+
+    // Ripple centered right behind 13M VIEWS with tight spread
+    const cx = 1480, cy = 530, t = 2.4;
+    for (let x = STEP / 2; x < W; x += STEP) {
+      for (let y = STEP / 2; y < H; y += STEP) {
+        const dx = x - cx, dy = y - cy;
+        const dist = Math.hypot(dx, dy);
+        const angle = Math.atan2(dy, dx);
+        const wave = Math.sin(dist * 0.018 - t * 2.8) * Math.exp(-dist * 0.0014);
+        const push = Math.max(0, 1 - dist / 540) * 16 + wave * 12;
+        const px = x + Math.cos(angle) * push;
+        const py = y + Math.sin(angle) * push;
+        const isLit = dist < 430;
+        const len = isLit ? 6 + (1 - dist / 430) * 14 : 4;
+        const color = COLORS[(Math.floor(x / STEP) + Math.floor(y / STEP)) % 4];
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(angle);
+        ctx.fillStyle = isLit ? color : "rgba(17, 24, 39, 0.20)";
+        ctx.beginPath();
+        ctx.roundRect(-len / 2, -2.4, len, 4.8, 2.4);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  </script>
+</body>
+</html>
