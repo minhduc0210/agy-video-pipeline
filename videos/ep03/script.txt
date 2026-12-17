@@ -1,0 +1,47 @@
+These "What If" animated videos are pulling millions of views on YouTube right now.
+Most people assume you need After Effects, a team of animators, or expensive AI video subscriptions to make them.
+You don't.
+I built an entire animation system using 100% code—completely free.
+All you need is any AI coding agent, like Google Antigravity, Claude Code, or Cursor, and it can generate videos like this from a single sentence.
+Look at this 55-second video right here: zero AI video credits, zero drawing skills, and you're going to see the exact workflow to build it yourself.
+
+If you've ever tried making a "What If" story with standard AI video generators, you already know the trap.
+You burn through credits in minutes.
+Your character's face and outfit morph every five seconds.
+And when you try to line up the visuals with your voiceover, the timing never fits.
+My code kit works like a real 2D animation studio instead.
+Every character, room, and prop is built with clean vector code, so your character stays 100% consistent from the first second to the last—and you can change any camera angle or expression in seconds.
+
+Let's walk through how to set this up and build a brand-new video from scratch.
+First, grab the free whatif-2d-kit folder from the link in the description and unzip it anywhere on your computer.
+Next, open that folder inside Antigravity—or whichever AI agent you prefer—and start a fresh chat.
+Inside the folder, there is a SKILL.md file.
+That file already contains the entire production workflow, our visual style rules, and an automatic setup check, so if your computer is missing anything like Node or FFmpeg, the AI handles it for you.
+All you have to do is tag SKILL.md and type one simple idea.
+For this demo, I asked it:
+"What if nobody knew AI existed, except you, with unlimited tokens on the strongest model?"
+Because the kit already comes with a full character rig and preset rooms—like a 3 AM bedroom, an office boardroom, and a growth chart backdrop—you don't have to explain how to draw anything.
+The AI plans the scenes, writes the animation code, and opens a live preview right in your browser.
+
+Now, the first draft won't be perfect right away—and that's completely normal when working with AI.
+When I checked the first preview, it felt too slow, almost like a slideshow, and the office room was missing the coworkers mentioned in the story.
+So I told the AI to strip out the big text boxes, add two shocked coworkers and two investigators, and cut to a new angle every one to two seconds.
+One prompt later, the characters were actually interacting on screen.
+From there, I kept refining the details—adding physical actions like picking up a coffee mug, slamming the Enter key, replacing a slow couch scene with a fast walk past houses and cash, and cleaning up small visual bugs.
+After a few rounds of tweaks, the video already hit about 80% of what I had in mind—and if you want it even closer to perfection, you just keep telling the AI what to adjust.
+
+Right now, the animation moves fast and tells the story visually—but a "What If" video really comes alive when you pair it with a great narrator.
+For the voiceover, I use ElevenLabs, and I've left my link in the description so you can follow along.
+First, ask your AI agent to export the timed voiceover script from your scenes.
+Then head over to ElevenLabs using the link below, sign in with Google, and click Text to Speech on the left sidebar.
+Paste your script straight into the text box.
+On the right panel, pick a crisp, dramatic narrator voice that fits a "What If" story, and hit Generate Speech.
+In a few seconds, you get studio-quality audio ready to download as an MP3.
+Drop that MP3 straight into the kit's audio folder, and tell your AI agent to sync the cuts to the voiceover and render the final video.
+
+And here is the finished 55-second video—built with free code and synced with ElevenLabs.
+
+You don't need to build any of this from scratch.
+You can download the complete whatif-2d-kit for free down in the description, along with the ElevenLabs link to generate your voiceover.
+Drop it into your AI agent, test your own "What If" idea, and let me know in the comments what topic you want to build first.
+Hit subscribe if you want more $0 code systems for viral YouTube formats, and I'll see you in the next one.

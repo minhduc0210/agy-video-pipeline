@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --ground: #f8fafc;
+        --ink: #0f172a;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: var(--font-display);
+        color: var(--ink);
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+
+      /* Channel Signature 4-Corner HUD Frame & Batch Label */
+      .hud-corner {
+        position: absolute; width: 36px; height: 36px;
+        border-color: rgba(15, 23, 42, 0.72); border-style: solid;
+        z-index: 40; pointer-events: none;
+      }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px;
+        display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700;
+        letter-spacing: 0.14em; color: #0d9488; z-index: 40; pointer-events: none;
+      }
+      .hud-dot {
+        width: 9px; height: 9px; border-radius: 50%;
+        background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65);
+      }
+
+      /* PART 1: Google Flow Clips Trap (0s - 19.2s) */
+      #flow-trap {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center; gap: 38px;
+        z-index: 2;
+      }
+      .flow-card {
+        width: 500px; height: 580px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.94);
+        border: 2px solid #fca5a5;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+        padding: 18px;
+        display: flex; flex-direction: column; gap: 14px;
+        opacity: 0;
+      }
+      .flow-head { display: flex; align-items: center; justify-content: space-between; }
+      .flow-name { font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: #0f172a; }
+      .err-badge {
+        padding: 5px 12px; border-radius: 999px;
+        background: #fee2e2; border: 1px solid #ef4444; color: #b91c1c;
+        font-size: 13px; font-weight: 800; letter-spacing: 0.04em;
+      }
+      .flow-vid-wrap {
+        flex: 1; border-radius: 14px; overflow: hidden;
+        background: #0f172a; border: 2px solid #e2e8f0;
+        position: relative;
+      }
+      .flow-vid-wrap video { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+      #wm-vid { object-fit: contain; transform-origin: 96.5% 72%; }
+
+      /* PART 2: Code Kit Solution (19.2s - 32.6s) */
+      #kit-solution {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center; gap: 64px;
+        opacity: 0; z-index: 3;
+      }
+      .sol-left { width: 560px; display: flex; flex-direction: column; gap: 22px; }
+      .sol-badge {
+        display: inline-block; width: fit-content;
+        padding: 9px 20px; border-radius: 999px;
+        background: #ccfbf1; border: 1.5px solid #0d9488; color: #0f766e;
+        font-size: 17px; font-weight: 800; letter-spacing: 0.06em;
+      }
+      .sol-title { font-size: 54px; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: #0f172a; }
+      .sol-list { display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
+      .sol-item {
+        padding: 14px 20px; border-radius: 14px;
+        background: #ffffff; border: 2px solid #cbd5e1;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+        font-size: 20px; font-weight: 700; color: #0f172a;
+        display: flex; align-items: center; gap: 12px;
+      }
+      .sol-check { color: #0d9488; font-weight: 900; }
+      .sol-frame {
+        width: 820px; height: 462px;
+        border-radius: 22px; overflow: hidden;
+        border: 3px solid #0f172a;
+        box-shadow: 0 30px 70px rgba(15, 23, 42, 0.22);
+        background: #0f172a;
+      }
+      .sol-frame video { width: 100%; height: 100%; object-fit: cover; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="34.8" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>AGY // 02_THE_AI_TRAP</span></div>
+      <audio id="vo-batch2" src="assets/audio_batch2.wav" data-start="0" data-duration="34.73"></audio>
+
+      <!-- PART 1: Google Flow Clips -->
+      <div id="flow-trap" data-track-index="1">
+        <div id="fc-1" class="flow-card">
+          <div class="flow-head"><span class="flow-name">CLIP 01 (WAIT)</span><span class="err-badge">5s LIMIT</span></div>
+          <div class="flow-vid-wrap"><video class="clip" src="assets/clip1_wait_37185cd3.mp4" data-start="0.3" data-duration="20.3" muted></video></div>
+        </div>
+        <div id="fc-2" class="flow-card">
+          <div class="flow-head"><span class="flow-name">CLIP 02 (SPRINTER)</span><span class="err-badge">INCONSISTENT</span></div>
+          <div class="flow-vid-wrap"><video class="clip" src="assets/Sprinter_running_on_stadium_track_16e16f12.mp4" data-start="7.2" data-duration="13.4" muted></video></div>
+        </div>
+        <div id="fc-3" class="flow-card">
+          <div class="flow-head"><span class="flow-name">CLIP 03 (WATERMARK)</span><span class="err-badge">GEMINI LOGO</span></div>
+          <div class="flow-vid-wrap"><video id="wm-vid" class="clip" src="assets/clip3_sprint_fc0f9c64.mp4" data-start="14.0" data-duration="6.6" muted></video></div>
+        </div>
+      </div>
+
+      <!-- PART 2: Code Kit Solution -->
+      <div id="kit-solution" data-track-index="2">
+        <div class="sol-left">
+          <span class="sol-badge">WHATIF-2D-KIT</span>
+          <h2 class="sol-title">Built like a real 2D studio.</h2>
+          <div class="sol-list">
+            <div class="sol-item"><span class="sol-check">✓</span><span>100% Consistent Vector Rig</span></div>
+            <div class="sol-item"><span class="sol-check">✓</span><span>$0 Credits • No Watermark</span></div>
+            <div class="sol-item"><span class="sol-check">✓</span><span>Frame-Exact Audio Sync</span></div>
+          </div>
+        </div>
+        <div class="sol-frame">
+          <video class="clip" src="assets/demo_55s.mp4" data-start="20.9" data-duration="13.9" muted></video>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const pip = window.createPipFloater ? window.createPipFloater({ parent: "#root" }) : null;
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          if (pip && pip.update) pip.update(t);
+        },
+      });
+
+      // Part 1 (0s - 20.7s): Synced to Line 1 (0s), Line 2 (7.2s Sprinter inconsistent), Line 3 (14.0s Gemini watermark zoom)
+      tl.fromTo("#fc-1", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.3);
+      tl.fromTo("#fc-2", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 7.2);
+      tl.fromTo("#fc-3", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 14.0);
+      // Zoom right into the bottom-right Gemini watermark when audio mentions "Gemini watermark" (~15.2s)
+      tl.to("#wm-vid", { scale: 6.0, duration: 0.8, ease: "power2.out" }, 15.2);
+      tl.to("#flow-trap", { opacity: 0, y: -30, duration: 0.4, ease: "power2.in" }, 20.4);
+
+      // Part 2 (20.9s - 34.8s): Code Kit Solution synced to Line 4 & 5
+      tl.fromTo("#kit-solution", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 20.9);
+      tl.fromTo(".sol-item", { opacity: 0, x: -20 }, { opacity: 1, x: 0, stagger: 0.35, duration: 0.4, ease: "power2.out" }, 22.0);
+
+      drawBg(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

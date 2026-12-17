@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --ground: #f8fafc;
+        --ink: #0f172a;
+        --muted: #475569;
+        --accent: #2563eb;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: var(--font-display);
+        color: var(--ink);
+      }
+      #agy-ripple {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        z-index: 0;
+      }
+
+      /* PART 1: 3-Channel Viral Showcase (0s - 13.5s) */
+      #showcase-3d {
+        position: absolute;
+        inset: 0;
+        perspective: 1400px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 44px;
+        z-index: 2;
+      }
+      .channel-card {
+        width: 470px;
+        height: 590px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 2px solid rgba(37, 99, 235, 0.2);
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        transform-style: preserve-3d;
+        opacity: 0;
+      }
+      .card-header { display: flex; align-items: center; justify-content: space-between; }
+      .card-ch { font-size: 20px; font-weight: 800; color: #0f172a; }
+      .card-views {
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: #fee2e2;
+        border: 1px solid #ef4444;
+        color: #b91c1c;
+        font-size: 15px;
+        font-weight: 800;
+      }
+      .video-placeholder {
+        flex: 1;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
+        border: 2px dashed #94a3b8;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: #475569;
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .play-dot {
+        width: 56px; height: 56px; border-radius: 50%;
+        background: rgba(37, 99, 235, 0.12);
+        border: 2px solid #2563eb;
+        display: flex; align-items: center; justify-content: center;
+        color: #2563eb; font-size: 22px;
+      }
+
+      /* PART 2: Code & Folder Tree Flex (13.5s - 30.2s) */
+      #kit-flex {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 70px;
+        opacity: 0;
+        z-index: 3;
+      }
+      .tree-panel {
+        width: 720px;
+        background: #0f172a;
+        border: 2px solid #334155;
+        border-radius: 22px;
+        padding: 22px 30px 28px;
+        box-shadow: 0 32px 80px rgba(15, 23, 42, 0.28), 0 0 40px rgba(56, 189, 248, 0.14);
+        font-family: var(--font-mono);
+        font-size: 20px;
+        line-height: 1.7;
+        color: #cbd5e1;
+        position: relative;
+        overflow: hidden;
+      }
+      .tree-topbar {
+        display: flex; align-items: center; gap: 8px;
+        padding-bottom: 14px; margin-bottom: 14px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      }
+      .tb-dot { width: 12px; height: 12px; border-radius: 50%; }
+      .tree-title {
+        font-family: var(--font-display);
+        font-size: 14px; font-weight: 800; letter-spacing: 0.1em;
+        color: #38bdf8; margin-left: 10px;
+      }
+      .tree-line {
+        opacity: 0.18;
+        transform: translateX(-14px);
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 2px 10px; border-radius: 8px;
+      }
+      .tree-line.hl { color: #38bdf8; font-weight: 700; }
+      .tree-tag {
+        font-family: var(--font-display);
+        font-size: 12px; font-weight: 700;
+        padding: 2px 10px; border-radius: 999px;
+        background: rgba(56, 189, 248, 0.14); color: #7dd3fc;
+      }
+      .flex-right { width: 620px; display: flex; flex-direction: column; gap: 30px; }
+      .big-badge {
+        display: inline-block; width: fit-content;
+        padding: 10px 22px; border-radius: 999px;
+        background: #dcfce7; border: 1.5px solid #16a34a; color: #15803d;
+        font-size: 20px; font-weight: 800; letter-spacing: 0.05em;
+      }
+      .flex-headline { font-size: 58px; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: #0f172a; }
+      .agent-pills { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; }
+      .pill {
+        padding: 12px 22px; border-radius: 12px;
+        background: #ffffff; border: 2px solid #cbd5e1;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+        font-size: 20px; font-weight: 700; color: #0f172a;
+      }
+
+      /* PART 3: Finished Demo Showcase (30.2s - 38.3s) */
+      #demo-showcase {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        z-index: 4;
+      }
+      .demo-frame {
+        width: 1320px; height: 742px;
+        border-radius: 24px; overflow: hidden;
+        border: 3px solid #1e293b;
+        box-shadow: 0 35px 80px rgba(15, 23, 42, 0.25);
+        position: relative;
+        background: #0f172a;
+      }
+      .demo-float-badge {
+        position: absolute;
+        padding: 10px 18px;
+        border-radius: 14px;
+        background: rgba(15, 23, 42, 0.92);
+        border: 1.5px solid rgba(20, 184, 166, 0.55);
+        color: #5eead4;
+        font-family: var(--font-mono);
+        font-size: 16px;
+        font-weight: 700;
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22);
+        z-index: 6;
+      }
+      .demo-frame video { width: 100%; height: 100%; object-fit: cover; }
+      .demo-tag {
+        position: absolute; top: 24px; left: 24px;
+        padding: 8px 18px; border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9); border: 1.5px solid #38bdf8;
+        font-size: 17px; font-weight: 800; color: #38bdf8;
+      }
+
+      /* Channel Signature 4-Corner HUD Frame & Batch Label */
+      .hud-corner {
+        position: absolute;
+        width: 36px;
+        height: 36px;
+        border-color: rgba(15, 23, 42, 0.72);
+        border-style: solid;
+        z-index: 40;
+        pointer-events: none;
+      }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute;
+        top: 52px;
+        left: 96px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--font-mono);
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: #0d9488;
+        z-index: 40;
+        pointer-events: none;
+      }
+      .hud-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #14b8a6;
+        box-shadow: 0 0 10px rgba(20, 184, 166, 0.65);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="38.7" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>AGY // 01_THE_OPPORTUNITY</span></div>
+      <audio id="vo-batch1" src="assets/audio_batch1.wav" data-start="0" data-duration="38.65"></audio>
+
+      <!-- PART 1: 3-Channel Viral Showcase -->
+      <div id="showcase-3d" class="clip" data-start="0" data-duration="13.8" data-track-index="1">
+        <div id="card-1" class="channel-card">
+          <div class="card-header"><span class="card-ch">@toi-histoire</span><span class="card-views">11M VIEWS</span></div>
+          <div class="video-placeholder"><div class="play-dot">▶</div><span>VIDEO_SLOT_1.mp4</span></div>
+        </div>
+        <div id="card-2" class="channel-card">
+          <div class="card-header"><span class="card-ch">@mikoif</span><span class="card-views">7.9M VIEWS</span></div>
+          <div class="video-placeholder"><div class="play-dot">▶</div><span>VIDEO_SLOT_2.mp4</span></div>
+        </div>
+        <div id="card-3" class="channel-card">
+          <div class="card-header"><span class="card-ch">@ifnation</span><span class="card-views">3.1M VIEWS</span></div>
+          <div class="video-placeholder"><div class="play-dot">▶</div><span>VIDEO_SLOT_3.mp4</span></div>
+        </div>
+      </div>
+
+      <!-- PART 2: Code & Folder Tree Flex -->
+      <div id="kit-flex" class="clip" data-start="13.5" data-duration="17.5" data-track-index="2">
+        <div class="tree-panel">
+          <div class="tree-topbar">
+            <span class="tb-dot" style="background:#ef4444"></span>
+            <span class="tb-dot" style="background:#f59e0b"></span>
+            <span class="tb-dot" style="background:#22c55e"></span>
+            <span class="tree-title">WHATIF-2D-KIT — ARCHITECTURE</span>
+          </div>
+          <div class="tree-line hl"><span>whatif-2d-kit/</span><span class="tree-tag">ROOT</span></div>
+          <div class="tree-line"><span>├── SKILL.md</span><span class="tree-tag">WORKFLOW</span></div>
+          <div class="tree-line"><span>├── engine/</span></div>
+          <div class="tree-line"><span>│   ├── IK.js</span><span class="tree-tag">2-BONE IK</span></div>
+          <div class="tree-line"><span>│   ├── Character.js</span><span class="tree-tag">HUMAN RIG</span></div>
+          <div class="tree-line"><span>│   └── CameraRig.js</span><span class="tree-tag">DOF BLUR</span></div>
+          <div class="tree-line"><span>├── assets/environments/</span><span class="tree-tag">5-LAYER</span></div>
+          <div class="tree-line"><span>│   ├── BedroomDeskEnv.js</span></div>
+          <div class="tree-line"><span>│   ├── OfficeBoardroomEnv.js</span></div>
+          <div class="tree-line"><span>│   └── GrowthChartEnv.js</span></div>
+          <div class="tree-line hl"><span>└── scenes/Scene01..04.js</span><span class="tree-tag">CHOREO</span></div>
+        </div>
+        <div class="flex-right">
+          <span class="big-badge">100% CODE • $0 AI VIDEO</span>
+          <h1 class="flex-headline">Built with any AI coding agent.</h1>
+          <div class="agent-pills">
+            <span id="pill-agy" class="pill">Google Antigravity</span>
+            <span id="pill-claude" class="pill">Claude Code</span>
+            <span id="pill-gpt" class="pill">ChatGPT</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART 3: Finished Demo Showcase -->
+      <div id="demo-showcase" data-track-index="3">
+        <div class="demo-frame">
+          <video id="demo-vid" class="clip" src="assets/demo_55s.mp4" data-start="30.7" data-duration="8.0" muted></video>
+          <div class="demo-tag">55s RESULT • $0 CREDITS</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const pip = window.createPipFloater ? window.createPipFloater({ parent: "#root" }) : null;
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          if (pip && pip.update) pip.update(t);
+        },
+      });
+
+      // Part 1 (0s - 13.5s): 3D fan-out + sequential spotlight synced to Line 1 & 2
+      tl.fromTo("#card-1", { opacity: 0, y: 120, rotateY: -22, scale: 0.85 }, { opacity: 1, y: 0, rotateY: 14, scale: 0.96, duration: 0.9, ease: "power3.out" }, 0.2);
+      tl.fromTo("#card-2", { opacity: 0, y: 120, scale: 0.85 }, { opacity: 1, y: -12, rotateY: 0, scale: 1.04, duration: 0.9, ease: "power3.out" }, 0.45);
+      tl.fromTo("#card-3", { opacity: 0, y: 120, rotateY: 22, scale: 0.85 }, { opacity: 1, y: 0, rotateY: -14, scale: 0.96, duration: 0.9, ease: "power3.out" }, 0.7);
+
+      tl.to("#card-1", { scale: 1.08, rotateY: 4, duration: 0.5, ease: "power2.out" }, 3.2)
+        .to("#card-2", { scale: 0.9, opacity: 0.55, duration: 0.5 }, 3.2)
+        .to("#card-3", { scale: 0.9, opacity: 0.55, duration: 0.5 }, 3.2);
+
+      tl.to("#card-1", { scale: 0.9, opacity: 0.55, duration: 0.5 }, 6.4)
+        .to("#card-2", { scale: 1.08, opacity: 1, rotateY: 0, duration: 0.5, ease: "power2.out" }, 6.4);
+
+      tl.to("#card-2", { scale: 0.9, opacity: 0.55, duration: 0.5 }, 9.8)
+        .to("#card-3", { scale: 1.08, opacity: 1, rotateY: -4, duration: 0.5, ease: "power2.out" }, 9.8);
+
+      tl.to("#showcase-3d", { opacity: 0, scale: 0.92, duration: 0.4, ease: "power2.in" }, 13.2);
+
+      // Part 2 (13.5s - 30.7s): Kit Flex Tree + Agent Pill Spotlight synced to voiceover
+      tl.to("#kit-flex", { opacity: 1, duration: 0.45, ease: "power2.out" }, 13.6);
+      tl.fromTo(".tree-panel", { rotateY: -8, scale: 0.94 }, { rotateY: 0, scale: 1, duration: 0.7, ease: "power3.out" }, 13.6);
+      tl.to(".tree-line", { opacity: 1, x: 0, backgroundColor: "rgba(56, 189, 248, 0.08)", stagger: 0.16, duration: 0.3, ease: "power2.out" }, 13.9)
+        .to(".tree-line", { backgroundColor: "transparent", stagger: 0.16, duration: 0.25 }, 14.2);
+
+      // Synced Agent Pill Highlights ("Google Antigravity" ~23.5s, "Claude Code" ~25.0s, "ChatGPT" ~26.2s)
+      tl.to("#pill-agy", { scale: 1.07, backgroundColor: "#0f172a", color: "#5eead4", borderColor: "#0d9488", boxShadow: "0 12px 24px rgba(15,23,42,0.22)", duration: 0.22, ease: "back.out(1.7)" }, 23.5)
+        .to("#pill-agy", { scale: 1, backgroundColor: "#ffffff", color: "#0f172a", borderColor: "#cbd5e1", duration: 0.22 }, 24.8);
+      tl.to("#pill-claude", { scale: 1.07, backgroundColor: "#0f172a", color: "#5eead4", borderColor: "#0d9488", boxShadow: "0 12px 24px rgba(15,23,42,0.22)", duration: 0.22, ease: "back.out(1.7)" }, 25.0)
+        .to("#pill-claude", { scale: 1, backgroundColor: "#ffffff", color: "#0f172a", borderColor: "#cbd5e1", duration: 0.22 }, 26.0);
+      tl.to("#pill-gpt", { scale: 1.07, backgroundColor: "#0f172a", color: "#5eead4", borderColor: "#0d9488", boxShadow: "0 12px 24px rgba(15,23,42,0.22)", duration: 0.22, ease: "back.out(1.7)" }, 26.2)
+        .to("#pill-gpt", { scale: 1, backgroundColor: "#ffffff", color: "#0f172a", borderColor: "#cbd5e1", duration: 0.22 }, 27.3);
+
+      tl.to("#kit-flex", { opacity: 0, y: -30, duration: 0.35, ease: "power2.in" }, 30.3);
+
+      // Part 3 (30.7s - 38.7s): Demo Video Showcase synced to Line 5
+      tl.fromTo("#demo-showcase", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 30.7);
+
+      drawBg(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

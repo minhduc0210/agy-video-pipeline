@@ -1,0 +1,10 @@
+{
+  "name": "ep03-batch-03",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.46 preview --foreground",
+    "check": "npx --yes hyperframes@0.10.46 check --json",
+    "render": "npx --yes hyperframes@0.10.46 render --output out/batch_03.mp4"
+  }
+}

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --ground: #f8fafc;
+        --ink: #0f172a;
+        --font-display: "Segoe UI", "Inter", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--ground);
+        font-family: var(--font-display); color: var(--ink);
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+
+      .hud-corner {
+        position: absolute; width: 36px; height: 36px;
+        border-color: rgba(15, 23, 42, 0.72); border-style: solid;
+        z-index: 40; pointer-events: none;
+      }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px;
+        display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700;
+        letter-spacing: 0.14em; color: #0d9488; z-index: 40; pointer-events: none;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+
+      /* PART 1: Windows 11 File Explorer UI (0s - 12.6s) */
+      #win-explorer-wrap {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        z-index: 2; opacity: 0;
+      }
+      .win11-window {
+        width: 1280px; height: 740px;
+        background: #ffffff; border-radius: 14px;
+        border: 1.5px solid #cbd5e1;
+        box-shadow: 0 32px 80px rgba(15, 23, 42, 0.2);
+        overflow: hidden; display: flex; flex-direction: column;
+        position: relative;
+      }
+      .win11-tabs {
+        height: 44px; background: #e8eef5;
+        display: flex; align-items: flex-end; justify-content: space-between;
+        padding: 0 16px 0 12px;
+      }
+      .win11-tab {
+        height: 36px; width: 240px; background: #ffffff; border-radius: 8px 8px 0 0;
+        display: flex; align-items: center; gap: 10px; padding: 0 14px;
+        font-size: 14px; font-weight: 600; color: #0f172a;
+      }
+      .win11-controls { display: flex; gap: 22px; align-items: center; height: 44px; color: #475569; font-size: 15px; }
+      .win11-nav {
+        height: 52px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+        display: flex; align-items: center; gap: 16px; padding: 0 20px;
+      }
+      .win11-address {
+        flex: 1; height: 34px; background: #ffffff; border: 1px solid #cbd5e1;
+        border-radius: 6px; display: flex; align-items: center; padding: 0 14px;
+        font-size: 14px; color: #334155; gap: 8px;
+      }
+      .win11-body { flex: 1; display: flex; position: relative; }
+      .win11-sidebar {
+        width: 240px; background: #f8fafc; border-right: 1px solid #e2e8f0;
+        padding: 16px 12px; display: flex; flex-direction: column; gap: 8px;
+        font-size: 14px; color: #334155;
+      }
+      .sb-item { padding: 8px 12px; border-radius: 6px; display: flex; align-items: center; gap: 10px; }
+      .sb-item.active { background: #e2e8f0; font-weight: 700; }
+      .win11-list { flex: 1; padding: 18px 24px; position: relative; }
+      .list-view { position: absolute; inset: 18px 24px; display: flex; flex-direction: column; gap: 6px; }
+      .list-head {
+        display: grid; grid-template-columns: 1fr 220px 180px;
+        font-size: 13px; color: #64748b; padding: 6px 12px; border-bottom: 1px solid #e2e8f0;
+      }
+      .list-row {
+        display: grid; grid-template-columns: 1fr 220px 180px;
+        align-items: center; padding: 9px 12px; border-radius: 6px;
+        font-size: 15px; color: #0f172a;
+      }
+      .folder-ico { display: inline-block; width: 18px; height: 14px; background: #f59e0b; border-radius: 3px; margin-right: 10px; }
+      .zip-svg { width: 18px; height: 18px; margin-right: 10px; vertical-align: middle; flex-shrink: 0; }
+      .file-ico { display: inline-block; width: 14px; height: 16px; background: #64748b; border-radius: 2px; margin-right: 12px; }
+
+      /* Chrome Recent Download History Popup (0s - 4.2s) */
+      #chrome-dl-wrap {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        z-index: 3; opacity: 0;
+      }
+      .chrome-win {
+        width: 1280px; height: 740px;
+        background: #202124; border-radius: 14px;
+        border: 1.5px solid #3c4043;
+        box-shadow: 0 32px 80px rgba(15, 23, 42, 0.28);
+        overflow: hidden; position: relative;
+        color: #e8eaed;
+      }
+      .chrome-bar {
+        height: 48px; background: #292a2d; border-bottom: 1px solid #3c4043;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0 18px; font-size: 14px; color: #9aa0a6;
+      }
+      .chrome-url {
+        flex: 1; margin: 0 24px; height: 30px; border-radius: 999px;
+        background: #202124; display: flex; align-items: center; padding: 0 16px;
+        font-size: 13px; color: #bdc1c6;
+      }
+      .chrome-popup {
+        position: absolute; top: 56px; right: 24px; width: 340px;
+        background: #292a2d; border: 1px solid #3c4043; border-radius: 12px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      }
+      .chrome-pop-title { font-size: 15px; font-weight: 600; color: #e8eaed; }
+      .chrome-dl-item {
+        display: flex; align-items: center; gap: 12px;
+        padding: 10px 12px; border-radius: 8px; background: #35363a;
+      }
+      .chrome-dl-meta { display: flex; flex-direction: column; gap: 2px; }
+      .chrome-dl-name { font-size: 14px; font-weight: 600; color: #ffffff; }
+      .chrome-dl-sub { font-size: 12px; color: #9aa0a6; }
+      #chrome-cursor {
+        position: absolute; top: 220px; left: 780px; width: 24px; height: 24px;
+        z-index: 25; pointer-events: none;
+      }
+
+      /* Context Menu & Cursor */
+      #ctx-menu {
+        position: absolute; top: 118px; left: 430px; width: 250px;
+        background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px;
+        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
+        padding: 6px; z-index: 15; opacity: 0; font-size: 14px;
+      }
+      .ctx-item { padding: 8px 12px; border-radius: 6px; color: #334155; }
+      .ctx-item.active { background: #e0f2fe; color: #0369a1; font-weight: 700; }
+      #win-cursor {
+        position: absolute; top: 260px; left: 720px; width: 24px; height: 24px;
+        z-index: 25; pointer-events: none;
+      }
+
+      /* PART 2: Screen Recording (12.6s - 38.8s) */
+      #rec-showcase {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 16px; opacity: 0; z-index: 3; padding-top: 32px;
+      }
+      .step-pill {
+        padding: 10px 24px; border-radius: 999px;
+        background: #0f172a; border: 2px solid #0d9488;
+        color: #5eead4; font-family: var(--font-mono); font-size: 18px; font-weight: 800;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+      }
+      .rec-frame {
+        width: 1280px; height: 720px;
+        border-radius: 20px; overflow: hidden;
+        border: 3px solid #0f172a;
+        box-shadow: 0 32px 80px rgba(15, 23, 42, 0.24);
+        background: #0f172a;
+        position: relative;
+      }
+      #rec-vid { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 65%; }
+      /* Privacy mask matching Antigravity dark background to hide "Good to see you, Minh. What's next?" */
+      #privacy-mask {
+        position: absolute;
+        top: 312px; left: 580px;
+        width: 320px; height: 34px;
+        background: #1e1e20;
+        border-radius: 4px;
+        z-index: 5;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="38.8" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>AGY // 03_HOW_IT_WORKS</span></div>
+      <audio id="vo-batch3" src="assets/audio_batch3.wav" data-start="0" data-duration="38.80"></audio>
+
+      <!-- PART 1A: Chrome Recent Download History (0s - 4.2s) -->
+      <div id="chrome-dl-wrap" data-track-index="1">
+        <div class="chrome-win">
+          <div class="chrome-bar">
+            <span>← &nbsp; → &nbsp; ↻</span>
+            <div class="chrome-url">https://youtube.com/@PipsAITips/description</div>
+            <span>⬇</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;height:520px;font-size:56px;font-weight:700;color:#5f6368;letter-spacing:-0.02em;">Google</div>
+          <div class="chrome-popup">
+            <div class="chrome-pop-title">Recent download history</div>
+            <div id="chrome-dl-row" class="chrome-dl-item">
+              <!-- Lucide file-archive (B&W) -->
+              <svg class="zip-svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 12v-1"/><path d="M10 18v-2"/><path d="M10 7V6"/>
+                <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+                <path d="M15.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v16a2 2 0 0 0 .274 1.01"/>
+                <circle cx="10" cy="20" r="2"/>
+              </svg>
+              <div class="chrome-dl-meta">
+                <span class="chrome-dl-name">whatif-2d-kit.zip</span>
+                <span class="chrome-dl-sub">4.2 MB • Just now</span>
+              </div>
+            </div>
+          </div>
+          <svg id="chrome-cursor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="2,2 2,20 7,15 11,22 14,20 10,13 17,13" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- PART 1B: Windows 11 File Explorer (4.2s - 12.6s) -->
+      <div id="win-explorer-wrap" data-track-index="1">
+        <div class="win11-window">
+          <div class="win11-tabs">
+            <div class="win11-tab"><span class="folder-ico"></span><span id="tab-title">Downloads</span></div>
+            <div class="win11-controls"><span>—</span><span>▢</span><span>✕</span></div>
+          </div>
+          <div class="win11-nav">
+            <div class="win11-address" id="addr-bar"><span>This PC</span><span>›</span><strong>Downloads</strong></div>
+          </div>
+          <div class="win11-body">
+            <div class="win11-sidebar">
+              <div id="sb-dl" class="sb-item active">Downloads</div>
+              <div class="sb-item">Pictures</div>
+              <div class="sb-item">Videos</div>
+              <div id="sb-d" class="sb-item">Local Disk (D:)</div>
+            </div>
+            <div class="win11-list">
+              <!-- Downloads View -->
+              <div id="view-downloads" class="list-view">
+                <div class="list-head"><span>Name</span><span>Type</span><span>Size</span></div>
+                <div id="row-zip" class="list-row">
+                  <span style="display:flex;align-items:center;">
+                    <svg class="zip-svg" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M10 12v-1"/><path d="M10 18v-2"/><path d="M10 7V6"/>
+                      <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+                      <path d="M15.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v16a2 2 0 0 0 .274 1.01"/>
+                      <circle cx="10" cy="20" r="2"/>
+                    </svg>
+                    whatif-2d-kit.zip
+                  </span>
+                  <span>Compressed (zipped) Folder</span><span>4.2 MB</span>
+                </div>
+              </div>
+              <!-- Extracted D:\whatif-2d-kit View -->
+              <div id="view-diskd" class="list-view" style="opacity:0;">
+                <div class="list-head"><span>Name</span><span>Type</span><span>Size</span></div>
+                <div class="list-row"><span><span class="folder-ico"></span>assets</span><span>File folder</span><span></span></div>
+                <div class="list-row"><span><span class="folder-ico"></span>engine</span><span>File folder</span><span></span></div>
+                <div class="list-row"><span><span class="folder-ico"></span>scenes</span><span>File folder</span><span></span></div>
+                <div class="list-row"><span><span class="file-ico"></span>index.html</span><span>HTML Document</span><span>5 KB</span></div>
+                <div class="list-row"><span><span class="file-ico"></span>package.json</span><span>JSON File</span><span>1 KB</span></div>
+                <div id="row-skill" class="list-row"><span><span class="file-ico"></span>SKILL.md</span><span>Markdown Source</span><span>11 KB</span></div>
+              </div>
+            </div>
+          </div>
+          <div id="ctx-menu">
+            <div class="ctx-item">Open</div>
+            <div class="ctx-item active">Extract All to D:\whatif-2d-kit</div>
+            <div class="ctx-item">Copy</div>
+          </div>
+          <svg id="win-cursor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="2,2 2,20 7,15 11,22 14,20 10,13 17,13" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- PART 2: Screen Recording 01_first_prompt_fast.mp4 -->
+      <div id="rec-showcase" data-track-index="2">
+        <div id="step-badge" class="step-pill">STEP 1: OPEN IN ANTIGRAVITY</div>
+        <div class="rec-frame">
+          <video id="rec-vid" class="clip" src="assets/01_first_prompt_fast.mp4" data-start="12.6" data-duration="26.1" muted></video>
+          <div id="privacy-mask"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const pip = window.createPipFloater ? window.createPipFloater({ parent: "#root" }) : null;
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          if (pip && pip.update) pip.update(t);
+        },
+      });
+
+      // Part 1A (0s - 4.2s): Chrome Recent Download History -> click whatif-2d-kit.zip
+      tl.fromTo("#chrome-dl-wrap", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 0.2);
+      tl.to("#chrome-cursor", { x: 260, y: -95, duration: 1.1, ease: "power2.inOut" }, 1.2);
+      tl.to("#chrome-dl-row", { backgroundColor: "#4a4d52", duration: 0.2 }, 2.4);
+      tl.to("#chrome-dl-wrap", { opacity: 0, scale: 0.96, duration: 0.3, ease: "power2.in" }, 3.9);
+
+      // Part 1B (4.2s - 12.6s): Windows 11 Explorer -> Extract at "and unzip it" (~8.9s) -> Local Disk (D:)
+      tl.fromTo("#win-explorer-wrap", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.4, ease: "power3.out" }, 4.2);
+      tl.to("#win-cursor", { x: -340, y: -94, duration: 0.8, ease: "power2.inOut" }, 5.0);
+      tl.to("#row-zip", { backgroundColor: "#e0f2fe", duration: 0.2 }, 5.9);
+      tl.to("#ctx-menu", { opacity: 1, duration: 0.2 }, 6.3);
+      tl.to("#win-cursor", { x: -180, y: -74, duration: 0.7, ease: "power2.inOut" }, 7.0);
+      // Click Extract right at "and unzip it" (~8.9s) -> switch to Local Disk (D:)
+      tl.to("#ctx-menu", { opacity: 0, duration: 0.15 }, 8.9);
+      tl.to("#win-cursor", { x: -610, y: 15, duration: 0.6, ease: "power2.inOut" }, 9.1);
+      tl.set("#sb-dl", { className: "sb-item" }, 9.8);
+      tl.set("#sb-d", { className: "sb-item active" }, 9.8);
+      tl.set("#tab-title", { textContent: "whatif-2d-kit" }, 9.8);
+      tl.set("#addr-bar", { innerHTML: "<span>This PC</span><span>›</span><span>Local Disk (D:)</span><span>›</span><strong>whatif-2d-kit</strong>" }, 9.8);
+      tl.to("#view-downloads", { opacity: 0, duration: 0.2 }, 9.8);
+      tl.to("#view-diskd", { opacity: 1, duration: 0.25 }, 9.9);
+      tl.to("#row-skill", { backgroundColor: "#e0f2fe", borderColor: "#0284c7", fontWeight: 700, duration: 0.35 }, 10.6);
+      tl.to("#win-explorer-wrap", { opacity: 0, scale: 0.94, duration: 0.4, ease: "power2.in" }, 12.2);
+
+      // Part 2 (12.6s - 38.8s): Sped-up recording + external centered badge + privacy mask + dynamic zooms
+      tl.fromTo("#rec-showcase", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 12.6);
+      // Hide privacy mask once chat scrolls past greeting (~18.5s)
+      tl.to("#privacy-mask", { opacity: 0, duration: 0.3 }, 18.5);
+      // Zoom in when typing @SKILL.md (20.0s)
+      tl.set("#step-badge", { textContent: "STEP 2: TAG @SKILL.MD + 1-LINE IDEA" }, 20.0);
+      tl.to("#rec-vid", { scale: 1.42, duration: 0.7, ease: "power2.out" }, 20.0)
+        .to("#rec-vid", { scale: 1.0, duration: 0.6, ease: "power2.inOut" }, 25.5);
+      // Zoom in on live browser preview (28.6s)
+      tl.set("#step-badge", { textContent: "STEP 3: AUTO-BUILD & LIVE PREVIEW" }, 28.6);
+      tl.to("#rec-vid", { scale: 1.25, duration: 0.7, ease: "power2.out" }, 28.6);
+
+      drawBg(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
