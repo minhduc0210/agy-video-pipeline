@@ -1,72 +1,79 @@
 <!DOCTYPE html>
-<html lang="en" data-resolution="landscape">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Batch 5 — Flag Overlays &amp; V2</title>
+  <title>EP02 Batch 5 — Reality Check: Bug 2 &amp; V2 Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { width: 1920px; height: 1080px; overflow: hidden; background: #0f172a; font-family: 'Inter', system-ui, sans-serif; color: #f8fafc; }
-    #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
-    #bg-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
-    #stage-window {
-      position: absolute; left: 100px; top: 90px; width: 1220px; height: 760px;
-      border-radius: 20px; overflow: hidden; border: 2px solid rgba(148,163,184,0.35);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.5); background: #020617; z-index: 2;
-    }
-    #clip05a, #clip05p, #clip05b { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .viewport-pill {
-      position: absolute; left: 120px; top: 110px; padding: 12px 24px;
-      border-radius: 999px; font-size: 22px; font-weight: 700; z-index: 7;
-    }
-    #ok-pill { background: rgba(16, 185, 129, 0.25); border: 1px solid #10b981; color: #34d399; }
-    #bug2-pill { background: rgba(245, 158, 11, 0.25); border: 1px solid #f59e0b; color: #fcd34d; top: 170px; }
-    #prompt-callout {
-      position: absolute; left: 120px; bottom: 80px; padding: 14px 26px;
-      background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8;
-      border-radius: 14px; font-size: 22px; font-weight: 700; color: #bae6fd; z-index: 7;
-    }
-    #diff-panel {
-      position: absolute; right: 80px; top: 140px; width: 460px; z-index: 6;
-    }
-    #diff-card {
-      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 14px; padding: 20px 24px; font-size: 22px; font-weight: 600;
-    }
-    #speed-hud {
-      position: absolute; right: 80px; top: 36px; padding: 10px 20px;
-      background: rgba(15,23,42,0.85); border: 1px solid rgba(148,163,184,0.4);
-      border-radius: 999px; font-size: 20px; font-weight: 700; z-index: 8;
-    }
-    #rebake-pill, #v2-pill {
-      position: absolute; right: 80px; padding: 12px 24px;
-      border-radius: 999px; font-size: 22px; font-weight: 700; z-index: 7;
-    }
-    #rebake-pill { top: 280px; background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8; color: #bae6fd; }
-    #v2-pill { top: 350px; background: rgba(16, 185, 129, 0.25); border: 1px solid #10b981; color: #34d399; }
+    html, body { width: 1920px; height: 1080px; overflow: hidden; background: #F4F6F8; font-family: 'Inter', sans-serif; color: #111827; }
+    #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #F4F6F8; }
+    #bg-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; pointer-events: none; }
+    .top-bar { position: absolute; top: 38px; left: 64px; right: 64px; display: flex; justify-content: space-between; align-items: center; z-index: 20; pointer-events: none; }
+    .chapter-pill { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.94); border: 1.5px solid #E2E8F0; box-shadow: 0 8px 24px rgba(15,23,42,0.08); padding: 10px 20px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; color: #0F172A; }
+    .chapter-dot { width: 10px; height: 10px; border-radius: 50%; background: #008B7C; box-shadow: 0 0 10px rgba(0,139,124,0.6); }
+    #speed-hud { display: inline-flex; align-items: center; gap: 10px; background: #111827; color: #FFFFFF; padding: 10px 20px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700; box-shadow: 0 10px 26px rgba(17,24,39,0.25); opacity: 0; }
+    .speed-accent { color: #00E5CC; }
+    #stage-window { position: absolute; left: 50%; top: 53%; width: 1520px; height: 855px; border-radius: 22px; background: #0B0D13; border: 2px solid rgba(17,24,39,0.14); box-shadow: 0 35px 90px rgba(15,23,42,0.24), 0 0 0 1px rgba(255,255,255,0.6) inset; overflow: hidden; z-index: 10; }
+    .win-chrome { height: 42px; background: #141822; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; padding: 0 18px; }
+    .win-dots { display: flex; gap: 8px; }
+    .win-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #FF5F56; } .dot-y { background: #FFBD2E; } .dot-g { background: #27C93F; }
+    .win-title { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #94A3B8; letter-spacing: 0.03em; }
+    .video-viewport { position: relative; width: 100%; height: calc(100% - 42px); overflow: hidden; background: #030305; }
+    .clip-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: center center; will-change: transform, opacity; }
+    #clip05b { opacity: 0; }
+    .viewport-pill { position: absolute; top: 30px; left: 36px; color: #FFFFFF; padding: 12px 24px; border-radius: 14px; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 800; display: inline-flex; align-items: center; gap: 10px; opacity: 0; z-index: 16; }
+    #ok-pill { background: #008B7C; box-shadow: 0 14px 32px rgba(0,139,124,0.45); }
+    #bug2-pill { background: #E11D48; box-shadow: 0 14px 32px rgba(225,29,72,0.45); }
+    #v2-pill { background: #008B7C; box-shadow: 0 14px 32px rgba(0,139,124,0.45); }
+    #prompt-callout { position: absolute; bottom: 44px; left: 50%; background: rgba(17,24,39,0.94); color: #FFFFFF; border: 1.5px solid rgba(255,255,255,0.16); padding: 14px 28px; border-radius: 16px; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; display: inline-flex; align-items: center; gap: 12px; box-shadow: 0 18px 40px rgba(0,0,0,0.45); white-space: nowrap; opacity: 0; z-index: 16; }
+    .quote-icon { color: #00E5CC; display: inline-flex; }
+    #diff-panel { position: absolute; right: 76px; top: 324px; width: 660px; display: flex; flex-direction: column; gap: 20px; z-index: 15; pointer-events: none; }
+    .diff-card { background: rgba(255,255,255,0.96); border: 1.5px solid #E2E8F0; border-left: 6px solid #008B7C; border-radius: 20px; padding: 24px 28px; box-shadow: 0 18px 42px rgba(15,23,42,0.12); opacity: 0; }
+    .diff-tag { display: inline-flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; color: #007A6D; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 10px; }
+    .diff-title { font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 800; color: #111827; margin-bottom: 14px; }
+    .code-box { background: #0F172A; border-radius: 14px; padding: 16px 20px; font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; line-height: 1.6; }
+    .code-del { color: #FB7185; } .code-add { color: #34D399; }
+    #rebake-pill { background: #111827; color: #FFFFFF; border-radius: 16px; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 800; box-shadow: 0 18px 40px rgba(17,24,39,0.22); opacity: 0; }
+    .rebake-accent { color: #00E5CC; font-family: 'JetBrains Mono', monospace; font-size: 22px; }
+    #pip-mascot { position: absolute; left: 0; top: 0; width: 112px; height: auto; z-index: 25; filter: drop-shadow(0 12px 20px rgba(15,23,42,0.22)); opacity: 0; pointer-events: none; }
   </style>
 </head>
 <body>
   <div id="root" data-composition-id="main" data-start="0" data-duration="42.53" data-width="1920" data-height="1080">
-    <audio id="voiceover" src="./assets/audio_batch5.wav" data-start="0" data-duration="42.53" preload="auto"></audio>
     <canvas id="bg-canvas" width="1920" height="1080"></canvas>
+    <audio id="voiceover" src="./assets/audio_batch5.wav" data-start="0" data-duration="42.53" preload="auto"></audio>
+    <div class="top-bar">
+      <div class="chapter-pill" data-layout-ignore><span class="chapter-dot"></span><span>05 // REALITY CHECK: BUG 2 &amp; V2</span></div>
+      <div id="speed-hud" data-layout-ignore><span id="speed-icon"><i data-lucide="zap" width="18" height="18"></i></span><span>RE-BAKING V2 · <span class="speed-accent">20X SPEED</span></span></div>
+    </div>
     <div id="stage-window">
-      <video id="clip05a" src="./footage_processed/clip05_fix_flags_v2.mp4" muted playsinline preload="auto"></video>
-      <video id="clip05p" src="./footage_processed/clip05_prompt.mp4" muted playsinline preload="auto" style="opacity:0;"></video>
-      <video id="clip05b" src="./footage_processed/clip05_v2_preview.mp4" muted playsinline preload="auto" style="opacity:0;"></video>
+      <div class="win-chrome" data-layout-ignore><div class="win-dots"><span class="win-dot dot-r"></span><span class="win-dot dot-y"></span><span class="win-dot dot-g"></span></div><div class="win-title">Google Antigravity — D:\map-shorts</div><div style="width: 56px;"></div></div>
+      <div class="video-viewport">
+        <video id="clip05a" class="clip-vid" src="./footage_processed/clip05_fix_flags_v2.mp4" data-start="0" data-duration="13.4" data-layout-allow-overflow muted playsinline preload="auto"></video>
+        <video id="clip05p" class="clip-vid" src="./footage_processed/clip05_prompt.mp4" data-start="13.4" data-duration="21.1" data-layout-allow-overflow muted playsinline preload="auto" style="opacity:0;"></video>
+        <video id="clip05b" class="clip-vid" src="./footage_processed/clip05_v2_preview.mp4" data-start="34.5" data-duration="8.03" data-layout-allow-overflow muted playsinline preload="auto"></video>
+        <div id="ok-pill" class="viewport-pill"><span><i data-lucide="check-circle-2" width="24" height="24"></i></span><span>MAP: ZERO FLICKER</span></div>
+        <div id="bug2-pill" class="viewport-pill"><span><i data-lucide="alert-triangle" width="24" height="24"></i></span><span>BUG 2: FLAGS STUCK</span></div>
+        <div id="v2-pill" class="viewport-pill"><span><i data-lucide="sparkles" width="24" height="24"></i></span><span>VERSION 2 · LOCKED</span></div>
+        <div id="prompt-callout"><span class="quote-icon"><i data-lucide="message-square" width="24" height="24"></i></span><span>"the flags are stuck in the center..."</span></div>
+      </div>
     </div>
-    <div id="ok-pill" class="viewport-pill">✓ Borders Fixed</div>
-    <div id="bug2-pill" class="viewport-pill">⚠ Flag Alignment</div>
-    <div id="prompt-callout">Adding Historical Flags</div>
     <div id="diff-panel">
-      <div id="diff-card">SVG Flag Clipping + Aura Shake</div>
+      <div id="diff-card" class="diff-card">
+        <div class="diff-tag" data-layout-ignore><i data-lucide="code-2" width="16" height="16"></i> 1-LINE GSAP FIX</div>
+        <div class="diff-title">Trigger Update Events While Seeking</div>
+        <div class="code-box" data-layout-ignore><div class="code-del">- tl.seek(time);</div><div class="code-add">+ tl.seek(time, false);</div></div>
+      </div>
+      <div id="rebake-pill"><span>RE-BAKE &amp; RENDER</span><span class="rebake-accent" data-layout-ignore>V2 READY</span></div>
     </div>
-    <div id="speed-hud">1.0x</div>
-    <div id="rebake-pill">Rebaking V2...</div>
-    <div id="v2-pill">V2 Ready!</div>
-    <img id="pip-mascot" src="./assets/pip_transparent.png" alt="Pip Mascot" style="position:absolute; right:40px; bottom:24px; width:112px; height:auto; z-index:20;" />
+    <img id="pip-mascot" src="./assets/pip_transparent.png" alt="Pip Mascot" />
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
   <script src="./antigravity_bg.js"></script>
   <script src="./pip_float.js"></script>
   <script src="./batches/batch5.js"></script>

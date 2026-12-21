@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>EP03 Demo — IFOLOGY Style 3D in Three.js + HyperFrames</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #000000;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #000000;
+    }
+    #gl-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 1;
+    }
+    /* Cinematic Letterbox Bars (exact IFOLOGY look) */
+    .bar-top, .bar-bot {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 92px;
+      background: #000000;
+      z-index: 10;
+    }
+    .bar-top { top: 0; }
+    .bar-bot { bottom: 0; }
+
+    /* Warm subtle vignette */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,0.52) 100%);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Title Reveal (appears mid-scene like IFOLOGY) */
+    #title-overlay {
+      position: absolute;
+      right: 120px;
+      top: 190px;
+      text-align: right;
+      z-index: 12;
+      opacity: 0;
+    }
+    .t-sub {
+      font-size: 36px;
+      font-weight: 800;
+      color: #FDE047;
+      letter-spacing: 0.04em;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.85);
+    }
+    .t-main {
+      font-size: 74px;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.02;
+      text-shadow: 0 8px 28px rgba(0,0,0,0.9);
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="15.0" data-width="1920" data-height="1080">
+    <canvas id="gl-canvas" width="1920" height="1080"></canvas>
+    <div class="vignette"></div>
+    <div class="bar-top"></div>
+    <div class="bar-bot"></div>
+
+    <div id="title-overlay">
+      <div class="t-sub">WHAT IF YOU NEVER</div>
+      <div class="t-main">HAD TO SLEEP?</div>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+
+    (function () {
+      const canvas = document.getElementById("gl-canvas");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setSize(1920, 1080, false);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.1;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x181c2e);
+      const camera = new THREE.PerspectiveCamera(36, 1920 / 1080, 0.1, 100);
+      const cam = { x: 0.4, y: 1.85, z: 5.6, lx: 0, ly: 1.35, lz: 0 };
+
+      // Warm + Rim Lighting (exact IFOLOGY contrast)
+      scene.add(new THREE.AmbientLight(0x94a3b8, 0.75));
+      const moonLight = new THREE.DirectionalLight(0x93c5fd, 1.35);
+      moonLight.position.set(-4, 5, 4);
+      moonLight.castShadow = true;
+      scene.add(moonLight);
+
+      const lampLight = new THREE.PointLight(0xfbbf24, 2.4, 9);
+      lampLight.position.set(1.8, 1.8, 0.6);
+      scene.add(lampLight);
+
+      // Room (warm muted walls + wood floor)
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xc2a88d, roughness: 0.85 });
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0x6b4f3b, roughness: 0.8 });
+
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(8, 0.2, 6), floorMat);
+      floor.position.y = -0.1;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(8, 4.5, 0.2), wallMat);
+      backWall.position.set(0, 2.25, -2.2);
+      backWall.receiveShadow = true;
+      scene.add(backWall);
+
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 4.5, 6), wallMat);
+      leftWall.position.set(-3.8, 2.25, 0.5);
+      scene.add(leftWall);
+
+      // Bed + Nightstand + Lamp + Wall Clock
+      const bedBase = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.45, 2.6), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 }));
+      bedBase.position.set(-1.5, 0.22, -0.7);
+      bedBase.castShadow = true;
+      scene.add(bedBase);
+
+      const blanket = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.22, 1.8), new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.85 }));
+      blanket.position.set(-1.5, 0.52, -0.3);
+      scene.add(blanket);
+
+      const pillow = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.16, 0.55), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.9 }));
+      pillow.position.set(-1.5, 0.52, -1.65);
+      scene.add(pillow);
+
+      // Nightstand + Warm Lamp
+      const stand = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.6, 0.7), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+      stand.position.set(1.8, 0.3, -1.5);
+      scene.add(stand);
+      const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.35, 16), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.9 }));
+      lampShade.position.set(1.8, 1.0, -1.5);
+      scene.add(lampShade);
+
+      // Wall Clock (3:00 AM)
+      const clockFrame = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.08, 32), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      clockFrame.rotation.x = Math.PI / 2;
+      clockFrame.position.set(-2.2, 2.45, -2.06);
+      scene.add(clockFrame);
+      const clockFace = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.09, 32), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
+      clockFace.rotation.x = Math.PI / 2;
+      clockFace.position.set(-2.2, 2.45, -2.05);
+      scene.add(clockFace);
+      const hourHand = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.02), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+      hourHand.position.set(-2.12, 2.45, -1.99);
+      scene.add(hourHand);
+      const minHand = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.24, 0.02), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+      minHand.position.set(-2.2, 2.55, -1.99);
+      scene.add(minHand);
+
+      // IFOLOGY Character: Black Sphere Head + Glowing White Rim + Expressive Eyes + Bright Hoodie
+      const char = new THREE.Group();
+      char.position.set(0.15, 0, -0.4);
+      scene.add(char);
+
+      const blackMat = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.45 });
+      const hoodieMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.7 }); // Bright amber/yellow hoodie
+
+      // Thin dark legs
+      const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.75, 10), blackMat);
+      legL.position.set(-0.12, 0.375, 0);
+      const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.75, 10), blackMat);
+      legR.position.set(0.12, 0.375, 0);
+      char.add(legL, legR);
+
+      // Hoodie Torso
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.72, 16), hoodieMat);
+      torso.position.y = 1.08;
+      torso.castShadow = true;
+      char.add(torso);
+
+      // Arms
+      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.58, 10), hoodieMat);
+      armL.position.set(-0.31, 1.05, 0);
+      armL.rotation.z = 0.22;
+      const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.58, 10), hoodieMat);
+      armR.position.set(0.31, 1.05, 0);
+      armR.rotation.z = -0.22;
+      char.add(armL, armR);
+
+      // Black Sphere Head + Subtle White Rim Halo (key IFOLOGY detail!)
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 1.82, 0);
+      char.add(headGroup);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 32, 32), new THREE.MeshStandardMaterial({ color: 0x050507, roughness: 0.35 }));
+      head.castShadow = true;
+      headGroup.add(head);
+
+      // Backside rim glow sphere
+      const rim = new THREE.Mesh(
+        new THREE.SphereGeometry(0.438, 32, 32),
+        new THREE.MeshBasicMaterial({ color: 0xfef9c3, side: THREE.BackSide, transparent: true, opacity: 0.75 })
+      );
+      headGroup.add(rim);
+
+      // Crisp White Eyes + Mouth (swap states for wide-awake -> grin)
+      const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 16), whiteMat);
+      eyeL.scale.set(0.85, 1.15, 0.3);
+      eyeL.position.set(-0.13, 0.04, 0.39);
+      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 16), whiteMat);
+      eyeR.scale.set(0.85, 1.15, 0.3);
+      eyeR.position.set(0.13, 0.04, 0.39);
+      const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 8, 20, Math.PI), whiteMat);
+      mouth.position.set(0, -0.09, 0.39);
+      mouth.rotation.z = Math.PI; // smile
+      headGroup.add(eyeL, eyeR, mouth);
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: function () {
+          const t = tl.time();
+          // Subtle breathing on character
+          headGroup.position.y = 1.82 + Math.sin(t * 2.2) * 0.015;
+          camera.position.set(cam.x, cam.y, cam.z);
+          camera.lookAt(cam.lx, cam.ly, cam.lz);
+          renderer.render(scene, camera);
+        }
+      });
+
+      // Cut 1 (0s - 3s): Wide bedroom at 3 AM (slow push-in)
+      tl.to(cam, { x: 0.25, y: 1.75, z: 4.4, duration: 2.8, ease: "sine.inOut" }, 0.0);
+
+      // Cut 2 (3s - 5.8s): Close-up on Wall Clock (3:00 AM)
+      tl.set(cam, { x: -2.0, y: 2.45, z: -0.35, lx: -2.2, ly: 2.45, lz: -2.05 }, 3.0)
+        .to(cam, { z: -0.65, duration: 2.6, ease: "power1.out" }, 3.0);
+
+      // Cut 3 (5.8s - 9.2s): Extreme Close-up on Face (wide awake, not tired)
+      tl.set(cam, { x: 0.15, y: 1.84, z: 1.15, lx: 0.15, ly: 1.82, lz: -0.4 }, 5.8)
+        .to(eyeL.scale, { y: 1.45, duration: 0.25 }, 6.4)
+        .to(eyeR.scale, { y: 1.45, duration: 0.25 }, 6.4)
+        .to(cam, { z: 0.95, duration: 3.0, ease: "sine.inOut" }, 5.8);
+
+      // Cut 4 (9.2s - 15.0s): Mid-wide three-quarter shot + Title Reveal ("WHAT IF YOU NEVER HAD TO SLEEP?")
+      tl.set(cam, { x: -1.4, y: 1.65, z: 3.4, lx: 0.35, ly: 1.5, lz: -0.5 }, 9.2)
+        .to(cam, { x: -1.1, z: 3.8, duration: 5.5, ease: "sine.inOut" }, 9.2)
+        .to("#title-overlay", { opacity: 1, duration: 0.5, ease: "power2.out" }, 10.2);
+
+      tl.seek(0);
+      window.__timelines["main"] = tl;
+    })();
+  </script>
+</body>
+</html>

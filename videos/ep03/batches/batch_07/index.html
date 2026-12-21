@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --ground: #f8fafc;
+        --ink: #0f172a;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--ground);
+        font-family: var(--font-display); color: var(--ink);
+      }
+      #agy-ripple, #three-canvas {
+        position: absolute; inset: 0; width: 1920px; height: 1080px;
+      }
+      #agy-ripple { z-index: 0; }
+      #three-canvas { z-index: 2; pointer-events: none; }
+
+      .hud-corner {
+        position: absolute; width: 36px; height: 36px;
+        border-color: rgba(15, 23, 42, 0.72); border-style: solid;
+        z-index: 40; pointer-events: none;
+      }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px;
+        display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700;
+        letter-spacing: 0.14em; color: #0d9488; z-index: 40; pointer-events: none;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+
+      #pip-mascot {
+        position: absolute; width: 132px; height: 132px;
+        z-index: 45; pointer-events: none;
+        filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.25));
+      }
+      #pip-mascot img { width: 100%; height: 100%; object-fit: contain; }
+
+      /* YouTube Description UI Mockup (0s - 18.4s) - Exact YouTube Dark UI Clone */
+      #yt-desc-wrap {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        z-index: 10; opacity: 0;
+      }
+      .yt-card {
+        width: 1320px; background: #0f0f0f; border: 1px solid #272727;
+        border-radius: 16px; padding: 22px 26px 14px; color: #f1f1f1;
+        box-shadow: 0 32px 80px rgba(15, 23, 42, 0.35);
+        display: flex; flex-direction: column; gap: 14px; position: relative;
+        font-family: "Roboto", "Inter", "Segoe UI", system-ui, sans-serif;
+      }
+      .yt-title { font-size: 20px; font-weight: 700; color: #f1f1f1; letter-spacing: -0.01em; }
+      .yt-ch-row { display: flex; align-items: center; justify-content: space-between; }
+      .yt-ch-left { display: flex; align-items: center; gap: 12px; }
+      .yt-avatar {
+        width: 38px; height: 38px; border-radius: 50%; background: #18181b;
+        border: 1px solid #3f3f46; display: flex; align-items: center; justify-content: center;
+        overflow: hidden; padding: 4px;
+      }
+      .yt-avatar img { width: 100%; height: 100%; object-fit: contain; }
+      .yt-ch-name { font-size: 15px; font-weight: 600; color: #f1f1f1; margin-right: 4px; }
+      .yt-pill-btn {
+        padding: 7px 14px; border-radius: 999px; background: #272727; color: #f1f1f1;
+        font-size: 13px; font-weight: 500;
+      }
+      .yt-sub-mini {
+        padding: 8px 16px; border-radius: 999px; background: #f1f1f1; color: #0f0f0f;
+        font-weight: 600; font-size: 13px;
+      }
+      .yt-actions-right { display: flex; align-items: center; gap: 8px; }
+      .yt-action-pill {
+        height: 36px; padding: 0 14px; border-radius: 999px; background: #272727;
+        display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #f1f1f1;
+      }
+      .yt-action-circle {
+        width: 36px; height: 36px; border-radius: 50%; background: #272727;
+        display: flex; align-items: center; justify-content: center; color: #f1f1f1;
+      }
+      .yt-desc-box {
+        background: #272727; border-radius: 12px; padding: 14px 16px;
+        display: flex; flex-direction: column; gap: 10px;
+        font-size: 13.5px; line-height: 1.42; color: #f1f1f1;
+      }
+      .yt-stats { font-weight: 600; color: #f1f1f1; font-size: 13.5px; }
+      .yt-link-line {
+        display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+        padding: 3px 8px; margin-left: -8px; border-radius: 6px;
+        border: 1px solid transparent; transition: none;
+      }
+      .yt-blue { color: #3ea6ff; }
+      .yt-ts-list { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+      .yt-ts-row { font-size: 13px; line-height: 1.45; }
+      .yt-ask-block { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+      .yt-ask-btn {
+        display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+        padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2);
+        font-size: 13px; font-weight: 500; color: #f1f1f1; margin-top: 2px;
+      }
+      .yt-chapters-head { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+      .yt-chapters-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+      .yt-ch-item { display: flex; flex-direction: column; gap: 6px; }
+      .yt-ch-thumb {
+        height: 76px; border-radius: 8px; background: #141417; border: 1px solid #3f3f46;
+        display: flex; align-items: center; justify-content: center;
+        font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: #94a3b8;
+        position: relative; overflow: hidden;
+      }
+      .yt-ch-thumb::after {
+        content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: #3ea6ff;
+      }
+      .yt-ch-badge {
+        display: inline-block; width: fit-content; padding: 1px 6px; border-radius: 4px;
+        background: #263850; color: #3ea6ff; font-size: 11.5px; font-weight: 600;
+      }
+      .yt-ch-label { font-size: 12.5px; font-weight: 500; color: #f1f1f1; line-height: 1.3; }
+      .yt-transcript-peek {
+        font-size: 16px; font-weight: 700; color: #f1f1f1; padding-top: 4px;
+        border-top: 1px solid #3a3a3a; opacity: 0.9;
+      }
+      .yt-comment-hint {
+        margin-top: 2px; padding: 8px 12px; border-radius: 8px; background: #1a1a1d;
+        border: 1px solid #383838; font-size: 13.5px; color: #a1a1aa;
+      }
+      #yt-cursor { position: absolute; top: 135px; left: 720px; width: 24px; height: 24px; z-index: 25; pointer-events: none; }
+
+      /* 3D-Styled Subscribe Button + Shockwave Ring (18.6s - 24.0s) */
+      #sub-wrap {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 18px; z-index: 20; opacity: 0; pointer-events: none;
+      }
+      #shockwave-ring {
+        position: absolute; width: 220px; height: 220px; border-radius: 50%;
+        border: 6px solid #4285F4;
+        box-shadow: 0 0 40px rgba(66, 133, 244, 0.6);
+        opacity: 0;
+      }
+      #sub-btn {
+        padding: 24px 56px; border-radius: 999px;
+        background: linear-gradient(135deg, #dc2626, #ef4444);
+        border: 4px solid #ffffff;
+        color: #ffffff; font-size: 42px; font-weight: 900; letter-spacing: 0.06em;
+        box-shadow: 0 24px 60px rgba(220, 38, 38, 0.45);
+      }
+      #sub-ch {
+        font-family: var(--font-mono); font-size: 20px; font-weight: 800;
+        color: #0f172a; letter-spacing: 0.08em;
+      }
+
+      #disclosure-banner {
+        position: absolute; bottom: 42px; left: 50%; transform: translateX(-50%);
+        padding: 10px 24px; border-radius: 999px;
+        background: rgba(15, 23, 42, 0.92); border: 1.5px solid #f59e0b; color: #fde68a;
+        font-size: 15px; font-weight: 700; z-index: 45; opacity: 0; white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="24.0" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+      <canvas id="three-canvas" width="1920" height="1080"></canvas>
+
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>AGY // 07_GET_THE_KIT</span></div>
+
+      <div id="pip-mascot"><img src="assets/pip_transparent.svg" alt="Pip" /></div>
+      <audio id="vo-batch7" src="assets/audio_batch7.wav" data-start="0" data-duration="24.00"></audio>
+
+      <div id="yt-desc-wrap" data-track-index="1">
+        <div class="yt-card">
+          <div class="yt-title">I Built a Million-View "What If" Animation System for $0 (100% Code)</div>
+          <div class="yt-ch-row">
+            <div class="yt-ch-left">
+              <div class="yt-avatar"><img src="assets/pip_transparent.svg" alt="Pip" /></div>
+              <span class="yt-ch-name">Pip's AI Tips</span>
+              <span class="yt-pill-btn">Analytics</span>
+              <span class="yt-pill-btn">Edit video</span>
+              <span class="yt-sub-mini">Subscribe</span>
+            </div>
+            <div class="yt-actions-right">
+              <div class="yt-action-pill">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+                <span>1.4K</span>
+              </div>
+              <div class="yt-action-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></div>
+              <div class="yt-action-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></div>
+              <div class="yt-action-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><path d="m19 9-7 7-7-7"/></svg></div>
+              <div class="yt-action-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg></div>
+              <div class="yt-action-circle">•••</div>
+            </div>
+          </div>
+
+          <div class="yt-desc-box">
+            <div class="yt-stats">1,420 views &nbsp;Dec 21, 2026</div>
+            <div>I packaged the entire code-based 2D "What If" animation engine into a 100% free kit—no paid AI video subscriptions, no watermarks, and full frame-by-frame control.</div>
+
+            <div id="link-drive" class="yt-link-line">
+              <span>📦 Free 2D Kit (Google Drive):</span>
+              <span class="yt-blue">https://drive.google.com/drive/folders/whatif-2d-kit</span>
+            </div>
+            <div id="link-el" class="yt-link-line">
+              <span>🎙️ ElevenLabs Voiceover:</span>
+              <span class="yt-blue">https://elevenlabs.io/?via=pipsaitips</span>
+            </div>
+
+            <div class="yt-ts-list">
+              <div class="yt-ts-row">⏱️ Timestamps:</div>
+              <div class="yt-ts-row"><span class="yt-blue">00:00</span> The "1-Click AI Video" Trap</div>
+              <div class="yt-ts-row"><span class="yt-blue">01:12</span> Why AI Video Generators Fail</div>
+              <div class="yt-ts-row"><span class="yt-blue">02:05</span> Setting Up the Free 2D Kit</div>
+              <div class="yt-ts-row"><span class="yt-blue">03:20</span> Steering &amp; Polishing with AI</div>
+              <div class="yt-ts-row"><span class="yt-blue">04:40</span> ElevenLabs Voiceover &amp; Final Result</div>
+            </div>
+
+            <div class="yt-ask-block">
+              <div style="font-size:16px;font-weight:700;">Ask</div>
+              <div style="font-size:13px;color:#aaaaaa;">Get answers, explore topics, and more</div>
+              <div class="yt-ask-btn">✦ Ask questions</div>
+            </div>
+
+            <div class="yt-chapters-head">
+              <span style="font-size:16px;font-weight:700;">Chapters</span>
+              <span class="yt-ask-btn" style="padding:5px 12px;margin:0;">View all</span>
+            </div>
+            <div class="yt-chapters-row">
+              <div class="yt-ch-item"><div class="yt-ch-thumb">01 // THE TRAP</div><span class="yt-ch-badge">0:00</span><div class="yt-ch-label">The "1-Click AI Video" Trap</div></div>
+              <div class="yt-ch-item"><div class="yt-ch-thumb">02 // AI LIMITS</div><span class="yt-ch-badge">1:12</span><div class="yt-ch-label">Why AI Video Generators Fail</div></div>
+              <div class="yt-ch-item"><div class="yt-ch-thumb">03 // FREE KIT</div><span class="yt-ch-badge">2:05</span><div class="yt-ch-label">Setting Up the Free 2D Kit</div></div>
+              <div class="yt-ch-item"><div class="yt-ch-thumb">04 // STEERING</div><span class="yt-ch-badge">3:20</span><div class="yt-ch-label">Steering &amp; Polishing with AI</div></div>
+              <div class="yt-ch-item"><div class="yt-ch-thumb">05 // RESULT</div><span class="yt-ch-badge">4:40</span><div class="yt-ch-label">ElevenLabs &amp; Final Result</div></div>
+            </div>
+
+            <div id="yt-comment" class="yt-comment-hint">💬 Comment below: What "What If" topic should we build next?</div>
+            <div class="yt-transcript-peek">Transcript</div>
+          </div>
+
+          <svg id="yt-cursor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="2,2 2,20 7,15 11,22 14,20 10,13 17,13" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+          </svg>
+        </div>
+      </div>
+
+      <div id="sub-wrap" data-track-index="2">
+        <div id="shockwave-ring"></div>
+        <div id="sub-btn">SUBSCRIBE</div>
+        <div id="sub-ch">PIP'S AI TIPS • $0 CODE SYSTEMS</div>
+      </div>
+
+      <div id="disclosure-banner">Affiliate Disclosure: The ElevenLabs link in the description may earn me a commission at no extra cost to you.</div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const updatePip = window.createPipFloater ? window.createPipFloater("#pip-mascot", { pipSize: 132 }) : () => {};
+
+      // Three.js Cosmic Planet + Dual Orbital Rings + Deterministic 4-Color Starfield (inspired by planet3d.js)
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // Crisp procedural Star Texture for Three.js Points
+      function createStarTexture() {
+        const c = document.createElement("canvas");
+        c.width = 64; c.height = 64;
+        const ctx = c.getContext("2d");
+        ctx.translate(32, 32);
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? 28 : 9;
+          const a = (i * Math.PI) / 4;
+          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        const tex = new THREE.CanvasTexture(c);
+        return tex;
+      }
+
+      const canvas3d = document.getElementById("three-canvas");
+      const renderer = new THREE.WebGLRenderer({ canvas: canvas3d, alpha: true, antialias: true, preserveDrawingBuffer: true });
+      renderer.setSize(1920, 1080, false);
+      renderer.setPixelRatio(1);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 1920 / 1080, 0.1, 100);
+      camera.position.set(0, 0.25, 7.8);
+
+      // Deterministic 4-color Antigravity Starfield (Star-shaped sprites)
+      const rand = mulberry32(8122026);
+      const starCount = 280;
+      const positions = new Float32Array(starCount * 3);
+      const colors = new Float32Array(starCount * 3);
+      const palette = [new THREE.Color(0x4285f4), new THREE.Color(0xea4335), new THREE.Color(0xfbbc05), new THREE.Color(0x34a853)];
+      for (let i = 0; i < starCount; i++) {
+        positions[i * 3] = (rand() - 0.5) * 18;
+        positions[i * 3 + 1] = (rand() - 0.5) * 10;
+        positions[i * 3 + 2] = (rand() - 0.5) * 10 - 2;
+        const c = palette[i % 4];
+        colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      starGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      const stars = new THREE.Points(
+        starGeo,
+        new THREE.PointsMaterial({ size: 0.26, map: createStarTexture(), vertexColors: true, transparent: true, alphaTest: 0.05, opacity: 0.9 })
+      );
+      scene.add(stars);
+
+      const anim3d = { burst: 0, converge: 0, coreScale: 1 };
+
+      function render3d(t) {
+        stars.rotation.y = t * 0.12;
+        stars.rotation.z = t * 0.04;
+        stars.scale.setScalar(0.75 + anim3d.burst * 0.45 * (1 - anim3d.converge * 0.85));
+        renderer.render(scene, camera);
+      }
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          updatePip(t);
+          render3d(t);
+        },
+      });
+
+      // 0s - 2.9s (Line 1): YouTube Description UI enters
+      tl.fromTo("#yt-desc-wrap", { opacity: 0, y: 36, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 0.15);
+
+      // 2.9s - 11.5s (Line 2): Cursor moves to Google Drive link -> highlights Drive & ElevenLabs
+      tl.to(anim3d, { burst: 1, duration: 1.0, ease: "power2.out" }, 2.95);
+      tl.to("#yt-cursor", { x: -340, y: 78, duration: 0.9, ease: "power2.inOut" }, 3.2);
+      tl.to("#link-drive", { borderColor: "rgba(62, 166, 255, 0.7)", backgroundColor: "rgba(62, 166, 255, 0.16)", duration: 0.35 }, 4.2);
+      tl.to("#yt-cursor", { x: -340, y: 112, duration: 0.7, ease: "power2.inOut" }, 6.8);
+      tl.to("#link-el", { borderColor: "rgba(62, 166, 255, 0.7)", backgroundColor: "rgba(62, 166, 255, 0.16)", duration: 0.35 }, 7.5);
+      tl.to("#disclosure-banner", { opacity: 1, duration: 0.4, ease: "power2.out" }, 7.5);
+
+      // 11.7s - 18.4s (Line 3): Highlight comment prompt
+      tl.to("#yt-comment", { color: "#ffffff", borderColor: "#3ea6ff", backgroundColor: "#1f2937", duration: 0.35 }, 14.2);
+
+      // 18.6s - 24.0s (Line 4): Converge stars into 3D SUBSCRIBE + 4-color shockwave
+      tl.to("#yt-desc-wrap", { opacity: 0, scale: 0.92, duration: 0.4, ease: "power2.in" }, 18.2);
+      tl.to(anim3d, { converge: 1, duration: 0.65, ease: "power3.in" }, 18.5);
+      tl.fromTo("#sub-wrap", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.8)" }, 19.05);
+      tl.fromTo("#shockwave-ring", { opacity: 0.9, scale: 0.4 }, { opacity: 0, scale: 3.4, duration: 1.1, ease: "power2.out" }, 19.1);
+
+      drawBg(0);
+      updatePip(0);
+      render3d(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "start": 0.0,
+    "end": 5.45,
+    "text": "These simple What If animations are pulling millions of views across YouTube right now."
+  },
+  {
+    "id": 2,
+    "start": 5.67,
+    "end": 13.37,
+    "text": "Most creators think you need After Effects, a team of animators, or expensive AI video subscriptions to make them."
+  },
+  {
+    "id": 3,
+    "start": 13.59,
+    "end": 19.915,
+    "text": "You don't. I built an entire animation system using 100% code, completely free."
+  },
+  {
+    "id": 4,
+    "start": 20.135,
+    "end": 30.535,
+    "text": "All you need is any AI coding agent\u2014like Google Antigravity, Claude Code, or ChatGPT\u2014and it can generate videos like this from a single sentence."
+  },
+  {
+    "id": 5,
+    "start": 30.755,
+    "end": 38.43,
+    "text": "Here is a quick look at the 55-second video we're building today\u2014zero AI video credits, zero drawing skills."
+  }
+]

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --ground: #f8fafc;
+        --ink: #0f172a;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--ground);
+        font-family: var(--font-display); color: var(--ink);
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+
+      .hud-corner {
+        position: absolute; width: 36px; height: 36px;
+        border-color: rgba(15, 23, 42, 0.72); border-style: solid;
+        z-index: 40; pointer-events: none;
+      }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px;
+        display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700;
+        letter-spacing: 0.14em; color: #0d9488; z-index: 40; pointer-events: none;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+
+      #stage-main {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center; gap: 32px;
+        padding-top: 12px; z-index: 2;
+      }
+      .vid-col {
+        display: flex; flex-direction: column; align-items: center; gap: 14px;
+      }
+      .top-pill {
+        padding: 9px 24px; border-radius: 999px;
+        background: #0f172a; border: 2px solid #0d9488;
+        color: #5eead4; font-family: var(--font-mono); font-size: 17px; font-weight: 800;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+      }
+      .vid-frame {
+        width: 1160px; height: 652px;
+        border-radius: 22px; overflow: hidden;
+        border: 3px solid #0f172a;
+        box-shadow: 0 32px 80px rgba(15, 23, 42, 0.24);
+        background: #0f172a; position: relative;
+      }
+      .vid-slot { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+      .vid-slot video { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+
+      /* Side Voice Settings Card */
+      #settings-card {
+        width: 390px;
+        background: #0f172a; border: 2px solid #334155; border-radius: 18px;
+        padding: 18px 20px; color: #e2e8f0;
+        box-shadow: 0 22px 50px rgba(15, 23, 42, 0.24);
+        display: flex; flex-direction: column; gap: 14px;
+        opacity: 0; transform: translateX(24px);
+      }
+      .sc-title {
+        font-family: var(--font-mono); font-size: 13px; font-weight: 800;
+        letter-spacing: 0.1em; color: #38bdf8;
+      }
+      .sc-row {
+        background: rgba(30, 41, 59, 0.85); border: 1px solid #334155;
+        border-radius: 12px; padding: 11px 14px;
+        display: flex; flex-direction: column; gap: 4px;
+      }
+      .sc-head { display: flex; justify-content: space-between; font-weight: 800; font-size: 16px; color: #f8fafc; }
+      .sc-val { color: #5eead4; font-family: var(--font-mono); }
+      .sc-desc { font-size: 13px; color: #94a3b8; line-height: 1.35; }
+
+      /* Affiliate Disclosure Banner (Mandatory per brand/about_me/how_you_work.md) */
+      #disclosure-banner {
+        position: absolute;
+        bottom: 42px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 10px 24px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.92);
+        border: 1.5px solid #f59e0b;
+        color: #fde68a;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        z-index: 45;
+        opacity: 0;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="75.6" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>AGY // 05_ADD_VOICEOVER</span></div>
+      <audio id="vo-batch5" src="assets/audio_batch5.wav" data-start="0" data-duration="75.56"></audio>
+
+      <div id="stage-main" data-track-index="1">
+        <div class="vid-col">
+          <div id="step-pill" class="top-pill">MISSING PIECE: DRAMATIC NARRATION</div>
+          <div class="vid-frame">
+            <div id="slot-demo" class="vid-slot"><video id="v-demo" class="clip" src="assets/demo_55s.mp4" data-start="0" data-duration="8.7" muted></video></div>
+            <div id="slot-el" class="vid-slot"><video id="v-el" class="clip" src="assets/el_exact.mp4" data-start="8.7" data-duration="66.9" muted></video></div>
+          </div>
+        </div>
+        <div id="settings-card">
+          <div class="sc-title">ELEVENLABS VOICE SETTINGS</div>
+          <div class="sc-row">
+            <div class="sc-head"><span>Stability</span><span id="val-stab" class="sc-val">45%</span></div>
+            <div class="sc-desc">Creative / expressive vs. consistent &amp; predictable.</div>
+          </div>
+          <div class="sc-row">
+            <div class="sc-head"><span>Similarity</span><span id="val-sim" class="sc-val">75%</span></div>
+            <div class="sc-desc">How closely the model follows the original voice.</div>
+          </div>
+          <div class="sc-row">
+            <div class="sc-head"><span>Clone Strength</span><span class="sc-val">0%</span></div>
+            <div class="sc-desc">Only for Professional Voice Clones.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="disclosure-banner">Affiliate Disclosure: The ElevenLabs link in the description may earn me a commission at no extra cost to you.</div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const pip = window.createPipFloater ? window.createPipFloater({ parent: "#root" }) : null;
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          if (pip && pip.update) pip.update(t);
+        },
+      });
+
+      // 0.0s - 8.7s (Line 1): Silent animation preview
+      tl.set("#slot-demo", { opacity: 1 }, 0);
+
+      // 8.7s - 15.46s (Line 2): Transition to ElevenLabs + Affiliate Disclosure
+      tl.set("#slot-demo", { opacity: 0 }, 8.7);
+      tl.set("#slot-el", { opacity: 1 }, 8.7);
+      tl.set("#step-pill", { textContent: "STEP 1: OPEN ELEVENLABS (LINK IN DESCRIPTION)" }, 8.7);
+      tl.to("#disclosure-banner", { opacity: 1, duration: 0.4, ease: "power2.out" }, 9.0);
+
+      // 15.46s - 25.16s (Line 3): Filter Voice Library (Language & Gender) & Audition
+      tl.set("#step-pill", { textContent: "STEP 2: FILTER LANGUAGE & GENDER" }, 15.46);
+      tl.to("#v-el", { scale: 1.38, xPercent: 10, yPercent: 8, duration: 0.7, ease: "power2.out" }, 16.0)
+        .to("#v-el", { scale: 1.0, xPercent: 0, yPercent: 0, duration: 0.5, ease: "power2.inOut" }, 24.4);
+
+      // 25.16s - 44.68s (Line 4): Tune Sliders (45% / 75% / 0%) + Settings Card
+      tl.set("#step-pill", { textContent: "STEP 3: TUNE STABILITY, SIMILARITY & CLONE" }, 25.16);
+      tl.to("#settings-card", { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 25.3);
+      tl.to("#v-el", { scale: 1.85, xPercent: -42, yPercent: -6, duration: 0.75, ease: "power2.out" }, 26.2)
+        .to("#v-el", { scale: 1.0, xPercent: 0, yPercent: 0, duration: 0.5, ease: "power2.inOut" }, 43.9);
+
+      // 44.68s - 50.25s (Line 5): Emotion Tags ONLY (before pasting/generating)
+      tl.set("#step-pill", { textContent: "STEP 4: ADD EMOTION TAGS" }, 44.68);
+      tl.to("#v-el", { scale: 1.55, xPercent: 18, yPercent: 10, duration: 0.65, ease: "power2.out" }, 45.0)
+        .to("#v-el", { scale: 1.0, xPercent: 0, yPercent: 0, duration: 0.45, ease: "power2.inOut" }, 49.6);
+
+      // 50.25s - 54.27s (Line 6): Paste script & hit Generate
+      tl.set("#step-pill", { textContent: "STEP 5: PASTE SCRIPT & GENERATE" }, 50.25);
+
+      // 54.27s - 67.41s (Line 7): Retune Stability 50% / Similarity 85% & Regenerate
+      tl.set("#step-pill", { textContent: "STEP 6: RETUNE 50% / 85% FOR CONSISTENCY" }, 54.27);
+      tl.to("#v-el", { scale: 1.85, xPercent: -42, yPercent: -6, duration: 0.75, ease: "power2.out" }, 57.5)
+        .to("#v-el", { scale: 1.0, xPercent: 0, yPercent: 0, duration: 0.5, ease: "power2.inOut" }, 66.7);
+      tl.set("#val-stab", { textContent: "45% → 50%", color: "#fde047" }, 60.0);
+      tl.set("#val-sim", { textContent: "75% → 85%", color: "#fde047" }, 61.2);
+
+      // 67.41s - 75.56s (Line 8): Download MP3 & sync final render
+      tl.set("#step-pill", { textContent: "STEP 7: DOWNLOAD MP3 & SYNC RENDER" }, 67.41);
+
+      drawBg(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

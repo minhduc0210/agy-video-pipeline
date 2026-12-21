@@ -172,15 +172,15 @@
         background: #0f172a;
         position: relative;
       }
-      #rec-vid { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 65%; }
-      /* Privacy mask matching Antigravity dark background to hide "Good to see you, Minh. What's next?" */
+      #rec-vid { width: 100%; height: 100%; object-fit: cover; transform-origin: 57% 12%; }
+      /* Privacy mask covering the upper Antigravity workspace above the chat box */
       #privacy-mask {
         position: absolute;
-        top: 312px; left: 580px;
-        width: 320px; height: 34px;
-        background: #1e1e20;
-        border-radius: 4px;
+        top: 6%; left: 18%;
+        width: 76%; height: 64%;
+        background: #070708;
         z-index: 5;
+        opacity: 0;
       }
     </style>
   </head>
@@ -286,7 +286,7 @@
       <div id="rec-showcase" data-track-index="2">
         <div id="step-badge" class="step-pill">STEP 1: OPEN IN ANTIGRAVITY</div>
         <div class="rec-frame">
-          <video id="rec-vid" class="clip" src="assets/01_first_prompt_fast.mp4" data-start="12.6" data-duration="26.1" muted></video>
+          <video id="rec-vid" class="clip" src="assets/01_first_prompt_fast.mp4" data-start="12.6" data-duration="26.1" data-playback-rate="1.13" muted></video>
           <div id="privacy-mask"></div>
         </div>
       </div>
@@ -331,15 +331,16 @@
 
       // Part 2 (12.6s - 38.8s): Sped-up recording + external centered badge + privacy mask + dynamic zooms
       tl.fromTo("#rec-showcase", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 12.6);
-      // Hide privacy mask once chat scrolls past greeting (~18.5s)
-      tl.to("#privacy-mask", { opacity: 0, duration: 0.3 }, 18.5);
-      // Zoom in when typing @SKILL.md (20.0s)
-      tl.set("#step-badge", { textContent: "STEP 2: TAG @SKILL.MD + 1-LINE IDEA" }, 20.0);
-      tl.to("#rec-vid", { scale: 1.42, duration: 0.7, ease: "power2.out" }, 20.0)
-        .to("#rec-vid", { scale: 1.0, duration: 0.6, ease: "power2.inOut" }, 25.5);
-      // Zoom in on live browser preview (28.6s)
-      tl.set("#step-badge", { textContent: "STEP 3: AUTO-BUILD & LIVE PREVIEW" }, 28.6);
-      tl.to("#rec-vid", { scale: 1.25, duration: 0.7, ease: "power2.out" }, 28.6);
+      // Show privacy mask from 12.5s until prompt is submitted (Enter pressed ~33.5s)
+      tl.to("#privacy-mask", { opacity: 1, duration: 0.25 }, 12.5);
+      // Zoom in on chat input box when typing @SKILL.md ("All you have to do..." at 29.0s)
+      tl.set("#step-badge", { textContent: "STEP 2: TAG @SKILL.MD + 1-LINE IDEA" }, 29.0);
+      tl.to("#rec-vid", { scale: 1.55, duration: 0.7, ease: "power2.out" }, 29.0);
+      // Hide privacy mask at 25.0s
+      tl.to("#privacy-mask", { opacity: 0, duration: 0.3 }, 25.0);
+      // Stay zoomed in on HyperFrames preview canvas (cropping out top browser tabs) at 34.0s
+      tl.set("#step-badge", { textContent: "STEP 3: AUTO-BUILD & LIVE PREVIEW" }, 34.0);
+      tl.to("#rec-vid", { transformOrigin: "48% 38%", scale: 1.65, duration: 0.7, ease: "power2.inOut" }, 33.5);
 
       drawBg(0);
       window.__timelines = window.__timelines || {};

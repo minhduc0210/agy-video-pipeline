@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --ground: #f8fafc;
+        --ink: #0f172a;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--ground);
+        font-family: var(--font-display); color: var(--ink);
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+
+      .hud-corner {
+        position: absolute; width: 36px; height: 36px;
+        border-color: rgba(15, 23, 42, 0.72); border-style: solid;
+        z-index: 40; pointer-events: none;
+      }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px;
+        display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700;
+        letter-spacing: 0.14em; color: #0d9488; z-index: 40; pointer-events: none;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+
+      #pip-mascot {
+        position: absolute;
+        width: 224px;
+        height: 224px;
+        z-index: 45;
+        pointer-events: none;
+        filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.25));
+      }
+      #pip-mascot img { width: 100%; height: 100%; object-fit: contain; }
+
+      /* Intro Card (0s - 8.2s) */
+      #intro-card {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 24px; z-index: 3;
+      }
+      .intro-badge {
+        padding: 10px 24px; border-radius: 999px;
+        background: #ccfbf1; border: 2px solid #0d9488; color: #0f766e;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 800; letter-spacing: 0.08em;
+      }
+      .intro-title {
+        font-size: 68px; font-weight: 800; letter-spacing: -0.03em;
+        color: #0f172a; text-align: center; line-height: 1.1;
+      }
+      .intro-pills { display: flex; gap: 16px; }
+      .intro-pill {
+        padding: 12px 24px; border-radius: 14px;
+        background: #0f172a; color: #5eead4;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      }
+
+      /* Final Result Showcase (8.2s - 52.3s) */
+      #final-showcase {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; opacity: 0; z-index: 4; padding-top: 16px;
+      }
+      .top-pill {
+        padding: 9px 24px; border-radius: 999px;
+        background: #0f172a; border: 2px solid #0d9488;
+        color: #5eead4; font-family: var(--font-mono); font-size: 17px; font-weight: 800;
+      }
+      .demo-frame {
+        width: 1440px; height: 810px;
+        border-radius: 24px; overflow: hidden;
+        border: 3px solid #0f172a;
+        box-shadow: 0 35px 80px rgba(15, 23, 42, 0.28);
+        background: #0f172a;
+      }
+      .demo-frame video { width: 100%; height: 100%; object-fit: cover; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="52.3" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>AGY // 06_THE_FINAL_RESULT</span></div>
+
+      <div id="pip-mascot"><img src="assets/pip_transparent.svg" alt="Pip" /></div>
+
+      <audio id="vo-intro" src="assets/audio_batch6_intro.wav" data-start="0" data-duration="8.18"></audio>
+      <audio id="vo-elevenlabs" src="assets/elevenlabs_audio.mp3" data-start="8.2" data-duration="44.04"></audio>
+
+      <!-- Intro Card (0s - 8.2s) -->
+      <div id="intro-card" data-track-index="1">
+        <span class="intro-badge">FREE TOOL KIT • ELEVENLABS VOICEOVER</span>
+        <h1 class="intro-title">The Finished Result</h1>
+        <div class="intro-pills">
+          <span class="intro-pill">$0 AI Video</span>
+          <span class="intro-pill">HyperFrames Render</span>
+          <span class="intro-pill">ElevenLabs Voice</span>
+        </div>
+      </div>
+
+      <!-- Final Result Video (8.2s - 52.3s) -->
+      <div id="final-showcase" data-track-index="2">
+        <div class="top-pill">FINAL OUTPUT • 44s SYNCED WITH ELEVENLABS</div>
+        <div class="demo-frame">
+          <video class="clip" src="assets/demo_44s.mp4" data-start="8.2" data-duration="44.04" muted></video>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const updatePip = window.createPipFloater ? window.createPipFloater("#pip-mascot", { pipSize: 224 }) : () => {};
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          updatePip(t);
+        },
+      });
+
+      // 0s - 8.2s: Intro card pops in
+      tl.fromTo(".intro-title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0.2);
+      tl.fromTo(".intro-pill", { opacity: 0, y: 16 }, { opacity: 1, y: 0, stagger: 0.2, duration: 0.4, ease: "back.out(1.6)" }, 1.2);
+      tl.to("#intro-card", { opacity: 0, scale: 0.94, duration: 0.4, ease: "power2.in" }, 7.75);
+
+      // 8.2s - 52.3s: Final 44s Demo Video + ElevenLabs Audio
+      tl.fromTo("#final-showcase", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 8.2);
+
+      drawBg(0);
+      updatePip(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

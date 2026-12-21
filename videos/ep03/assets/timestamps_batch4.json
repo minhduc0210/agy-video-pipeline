@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "start": 0.0,
+    "end": 6.425,
+    "text": "Now, the first draft won't be perfect right away\u2014and that's completely normal when working with AI."
+  },
+  {
+    "id": 2,
+    "start": 6.645,
+    "end": 15.645,
+    "text": "When I checked the first preview, it felt too slow, almost like a slideshow, and the office room was missing the coworkers mentioned in the story."
+  },
+  {
+    "id": 3,
+    "start": 15.865,
+    "end": 25.79,
+    "text": "So I told the AI to strip out the big text boxes, add two shocked coworkers and two investigators, and cut to a new angle every one to two seconds."
+  },
+  {
+    "id": 4,
+    "start": 26.01,
+    "end": 33.31,
+    "text": "While the agent edits the character classes and rebuilds the scenes, it takes a couple of minutes to update the timeline."
+  },
+  {
+    "id": 5,
+    "start": 33.53,
+    "end": 41.655,
+    "text": "Once it finished, the coworkers were finally interacting on screen\u2014but the pacing between shots still needed to move way faster."
+  },
+  {
+    "id": 6,
+    "start": 41.875,
+    "end": 48.5,
+    "text": "So I sent a second prompt telling it to speed up every cut under two seconds and animate the backgrounds."
+  },
+  {
+    "id": 7,
+    "start": 48.72,
+    "end": 57.02,
+    "text": "Again, the agent updates the camera cuts and background animations automatically, and in a few seconds the new preview is ready."
+  },
+  {
+    "id": 8,
+    "start": 57.24,
+    "end": 63.665,
+    "text": "Now every beat snaps much faster, with scrolling code and rising charts keeping the screen alive."
+  },
+  {
+    "id": 9,
+    "start": 63.885,
+    "end": 78.11,
+    "text": "From there, I kept refining the details\u2014adding physical actions like picking up a coffee mug, slamming the Enter key, replacing a slow couch scene with a fast walk past houses and cash, and cleaning up small visual bugs."
+  },
+  {
+    "id": 10,
+    "start": 78.33,
+    "end": 89.155,
+    "text": "After a few rounds of tweaks, the video already hit about 80% of what I had in mind\u2014and if you want it even closer to perfection, you just keep telling the AI what to adjust."
+  }
+]

@@ -33,62 +33,89 @@
         z-index: 0;
       }
 
-      /* PART 1: 3-Channel Viral Showcase (0s - 13.5s) */
+      /* PART 1: Large Sequential Channel Showcase with Zoom & Circle (0s - 13.5s) */
       #showcase-3d {
         position: absolute;
         inset: 0;
-        perspective: 1400px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 44px;
-        z-index: 2;
-      }
-      .channel-card {
-        width: 470px;
-        height: 590px;
-        border-radius: 24px;
-        background: rgba(255, 255, 255, 0.92);
-        border: 2px solid rgba(37, 99, 235, 0.2);
-        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
-        padding: 20px;
         display: flex;
         flex-direction: column;
+        align-items: center;
+        justify-content: center;
         gap: 16px;
-        transform-style: preserve-3d;
-        opacity: 0;
+        padding-top: 24px;
+        z-index: 2;
       }
-      .card-header { display: flex; align-items: center; justify-content: space-between; }
-      .card-ch { font-size: 20px; font-weight: 800; color: #0f172a; }
-      .card-views {
-        padding: 6px 14px;
+      .ch-topbar {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        padding: 10px 24px;
         border-radius: 999px;
-        background: #fee2e2;
-        border: 1px solid #ef4444;
-        color: #b91c1c;
+        background: #0f172a;
+        border: 2px solid #0d9488;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      }
+      .ch-name { font-family: var(--font-mono); font-size: 24px; font-weight: 800; color: #f8fafc; }
+      .ch-views {
+        padding: 4px 14px;
+        border-radius: 999px;
+        background: #dc2626;
+        color: #ffffff;
         font-size: 15px;
         font-weight: 800;
       }
-      .video-placeholder {
-        flex: 1;
-        border-radius: 16px;
-        background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
-        border: 2px dashed #94a3b8;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        color: #475569;
-        font-size: 18px;
-        font-weight: 700;
+      .ch-stage {
+        width: 1360px;
+        height: 765px;
+        border-radius: 22px;
+        overflow: hidden;
+        border: 3px solid #0f172a;
+        box-shadow: 0 32px 80px rgba(15, 23, 42, 0.24);
+        background: #0f172a;
+        position: relative;
       }
-      .play-dot {
-        width: 56px; height: 56px; border-radius: 50%;
-        background: rgba(37, 99, 235, 0.12);
-        border: 2px solid #2563eb;
-        display: flex; align-items: center; justify-content: center;
-        color: #2563eb; font-size: 22px;
+      .ch-slide {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+      }
+      .ch-zoom-wrap {
+        width: 100%;
+        height: 100%;
+        position: relative;
+      }
+      .ch-zoom-wrap video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .view-circle-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .view-ring {
+        fill: rgba(239, 68, 68, 0.14);
+        stroke: #ef4444;
+        stroke-width: 5;
+        stroke-dasharray: 420;
+        stroke-dashoffset: 420;
+        stroke-linecap: round;
+        filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.85));
+      }
+      .vn-mask {
+        position: absolute;
+        top: 15px;
+        left: 30px;
+        width: 150px;
+        height: 150px;
+        background: #0f0f0f;
+        z-index: 5;
+        pointer-events: none;
       }
 
       /* PART 2: Code & Folder Tree Flex (13.5s - 30.2s) */
@@ -243,19 +270,43 @@
       <div class="hud-label"><span class="hud-dot"></span><span>AGY // 01_THE_OPPORTUNITY</span></div>
       <audio id="vo-batch1" src="assets/audio_batch1.wav" data-start="0" data-duration="38.65"></audio>
 
-      <!-- PART 1: 3-Channel Viral Showcase -->
-      <div id="showcase-3d" class="clip" data-start="0" data-duration="13.8" data-track-index="1">
-        <div id="card-1" class="channel-card">
-          <div class="card-header"><span class="card-ch">@toi-histoire</span><span class="card-views">11M VIEWS</span></div>
-          <div class="video-placeholder"><div class="play-dot">▶</div><span>VIDEO_SLOT_1.mp4</span></div>
+      <!-- PART 1: Large Sequential Channel Showcase with Zoom & View Circles -->
+      <div id="showcase-3d" data-track-index="1">
+        <div class="ch-topbar">
+          <span id="ch-label" class="ch-name">@iflord</span>
+          <span id="ch-badge" class="ch-views">1.7M VIEWS</span>
         </div>
-        <div id="card-2" class="channel-card">
-          <div class="card-header"><span class="card-ch">@mikoif</span><span class="card-views">7.9M VIEWS</span></div>
-          <div class="video-placeholder"><div class="play-dot">▶</div><span>VIDEO_SLOT_2.mp4</span></div>
-        </div>
-        <div id="card-3" class="channel-card">
-          <div class="card-header"><span class="card-ch">@ifnation</span><span class="card-views">3.1M VIEWS</span></div>
-          <div class="video-placeholder"><div class="play-dot">▶</div><span>VIDEO_SLOT_3.mp4</span></div>
+        <div class="ch-stage">
+          <!-- Channel 1: Iflord (1.7M at cx=316, cy=606) -->
+          <div id="slide-1" class="ch-slide">
+            <div id="zoom-1" class="ch-zoom-wrap" style="transform-origin: 23% 79%;">
+              <video class="clip" src="assets/ch1_popular.mp4" data-start="0" data-duration="4.5" muted></video>
+              <div class="vn-mask"></div>
+              <svg class="view-circle-svg" viewBox="0 0 1360 765">
+                <ellipse id="ring-1" class="view-ring" cx="260" cy="606" rx="30" ry="17" />
+              </svg>
+            </div>
+          </div>
+          <!-- Channel 2: IF Nation (3.3M at cx=316, cy=446) -->
+          <div id="slide-2" class="ch-slide">
+            <div id="zoom-2" class="ch-zoom-wrap" style="transform-origin: 23% 58%;">
+              <video class="clip" src="assets/ch2_popular.mp4" data-start="4.5" data-duration="4.5" muted></video>
+              <div class="vn-mask"></div>
+              <svg class="view-circle-svg" viewBox="0 0 1360 765">
+                <ellipse id="ring-2" class="view-ring" cx="260" cy="446" rx="30" ry="17" />
+              </svg>
+            </div>
+          </div>
+          <!-- Channel 3: IFOLOGY (1.1M at cx=316, cy=285 after initial scroll) -->
+          <div id="slide-3" class="ch-slide">
+            <div id="zoom-3" class="ch-zoom-wrap" style="transform-origin: 23% 37%;">
+              <video class="clip" src="assets/ch3_popular.mp4" data-start="9.0" data-duration="4.6" muted></video>
+              <div class="vn-mask"></div>
+              <svg class="view-circle-svg" viewBox="0 0 1360 765">
+                <ellipse id="ring-3" class="view-ring" cx="260" cy="285" rx="30" ry="17" />
+              </svg>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -313,20 +364,34 @@
         },
       });
 
-      // Part 1 (0s - 13.5s): 3D fan-out + sequential spotlight synced to Line 1 & 2
-      tl.fromTo("#card-1", { opacity: 0, y: 120, rotateY: -22, scale: 0.85 }, { opacity: 1, y: 0, rotateY: 14, scale: 0.96, duration: 0.9, ease: "power3.out" }, 0.2);
-      tl.fromTo("#card-2", { opacity: 0, y: 120, scale: 0.85 }, { opacity: 1, y: -12, rotateY: 0, scale: 1.04, duration: 0.9, ease: "power3.out" }, 0.45);
-      tl.fromTo("#card-3", { opacity: 0, y: 120, rotateY: 22, scale: 0.85 }, { opacity: 1, y: 0, rotateY: -14, scale: 0.96, duration: 0.9, ease: "power3.out" }, 0.7);
+      // Part 1 (0s - 13.5s): Full-size sequential channel showcase + zoom into million-view numbers + hide circle before scroll
+      // Slide 1: @iflord (0.0s - 4.5s, scrolls at ~3.5s)
+      tl.fromTo("#showcase-3d", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 0.0);
+      tl.set("#slide-1", { opacity: 1 }, 0.0);
+      tl.to("#zoom-1", { scale: 2.05, duration: 0.75, ease: "power2.out" }, 0.85);
+      tl.to("#ring-1", { strokeDashoffset: 0, duration: 0.45, ease: "power2.out" }, 1.45);
+      tl.to("#ring-1", { opacity: 0, duration: 0.15 }, 3.35);
+      tl.to("#zoom-1", { scale: 1.0, duration: 0.55, ease: "power2.inOut" }, 3.4);
 
-      tl.to("#card-1", { scale: 1.08, rotateY: 4, duration: 0.5, ease: "power2.out" }, 3.2)
-        .to("#card-2", { scale: 0.9, opacity: 0.55, duration: 0.5 }, 3.2)
-        .to("#card-3", { scale: 0.9, opacity: 0.55, duration: 0.5 }, 3.2);
+      // Slide 2: @ifnation (4.5s - 9.0s, scrolls at ~7.0s)
+      tl.set("#slide-1", { opacity: 0 }, 4.5);
+      tl.set("#slide-2", { opacity: 1 }, 4.5);
+      tl.set("#ch-label", { textContent: "@ifnation" }, 4.5);
+      tl.set("#ch-badge", { textContent: "3.3M • 3M • 2.5M VIEWS" }, 4.5);
+      tl.to("#zoom-2", { scale: 2.0, duration: 0.7, ease: "power2.out" }, 4.95);
+      tl.to("#ring-2", { strokeDashoffset: 0, duration: 0.45, ease: "power2.out" }, 5.5);
+      tl.to("#ring-2", { opacity: 0, duration: 0.15 }, 6.85);
+      tl.to("#zoom-2", { scale: 1.0, duration: 0.55, ease: "power2.inOut" }, 6.9);
 
-      tl.to("#card-1", { scale: 0.9, opacity: 0.55, duration: 0.5 }, 6.4)
-        .to("#card-2", { scale: 1.08, opacity: 1, rotateY: 0, duration: 0.5, ease: "power2.out" }, 6.4);
-
-      tl.to("#card-2", { scale: 0.9, opacity: 0.55, duration: 0.5 }, 9.8)
-        .to("#card-3", { scale: 1.08, opacity: 1, rotateY: -4, duration: 0.5, ease: "power2.out" }, 9.8);
+      // Slide 3: @ifology (9.0s - 13.5s, settles from initial scroll at 10.0s, scrolls again at ~12.5s)
+      tl.set("#slide-2", { opacity: 0 }, 9.0);
+      tl.set("#slide-3", { opacity: 1 }, 9.0);
+      tl.set("#ch-label", { textContent: "@ifology" }, 9.0);
+      tl.set("#ch-badge", { textContent: "1.1M VIEWS" }, 9.0);
+      tl.to("#zoom-3", { scale: 2.05, duration: 0.7, ease: "power2.out" }, 10.0);
+      tl.to("#ring-3", { strokeDashoffset: 0, duration: 0.45, ease: "power2.out" }, 10.55);
+      tl.to("#ring-3", { opacity: 0, duration: 0.15 }, 12.4);
+      tl.to("#zoom-3", { scale: 1.0, duration: 0.5, ease: "power2.inOut" }, 12.45);
 
       tl.to("#showcase-3d", { opacity: 0, scale: 0.92, duration: 0.4, ease: "power2.in" }, 13.2);
 

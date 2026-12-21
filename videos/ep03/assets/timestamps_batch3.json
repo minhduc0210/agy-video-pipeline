@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "start": 0.0,
+    "end": 4.7,
+    "text": "Let's walk through how to set this up and build a brand-new video from scratch."
+  },
+  {
+    "id": 2,
+    "start": 4.92,
+    "end": 12.47,
+    "text": "First, grab the free whatif-2d-kit folder from the link in the description and unzip it anywhere on your computer."
+  },
+  {
+    "id": 3,
+    "start": 12.69,
+    "end": 19.815,
+    "text": "Next, open that folder inside Antigravity, or whichever AI agent you prefer, and start a fresh chat."
+  },
+  {
+    "id": 4,
+    "start": 20.035,
+    "end": 28.36,
+    "text": "Inside the folder, there is a SKILL.md file that handles the setup check, visual rules, and scene workflow automatically."
+  },
+  {
+    "id": 5,
+    "start": 28.58,
+    "end": 38.58,
+    "text": "All you have to do is tag SKILL.md and type one simple What If idea\u2014and the AI builds the scenes and opens a live preview right in your browser."
+  }
+]

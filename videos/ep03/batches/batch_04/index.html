@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --ground: #f8fafc;
+        --ink: #0f172a;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--ground);
+        font-family: var(--font-display); color: var(--ink);
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+
+      .hud-corner {
+        position: absolute; width: 36px; height: 36px;
+        border-color: rgba(15, 23, 42, 0.72); border-style: solid;
+        z-index: 40; pointer-events: none;
+      }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px;
+        display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700;
+        letter-spacing: 0.14em; color: #0d9488; z-index: 40; pointer-events: none;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+
+      /* Main Split Stage: Video Frame + Animated Side/Top HUD */
+      #stage-main {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center; gap: 36px;
+        z-index: 2; padding-top: 20px;
+      }
+      .vid-col {
+        display: flex; flex-direction: column; align-items: center; gap: 14px;
+      }
+      .top-status-bar {
+        display: flex; align-items: center; gap: 14px;
+        padding: 9px 22px; border-radius: 999px;
+        background: #0f172a; border: 2px solid #0d9488;
+        color: #5eead4; font-family: var(--font-mono); font-size: 17px; font-weight: 800;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+      }
+      .rec-dot {
+        width: 10px; height: 10px; border-radius: 50%; background: #ef4444;
+        opacity: 0;
+      }
+      .vid-frame {
+        width: 1120px; height: 630px;
+        border-radius: 20px; overflow: hidden;
+        border: 3px solid #0f172a;
+        box-shadow: 0 30px 75px rgba(15, 23, 42, 0.22);
+        background: #0f172a; position: relative;
+      }
+      .vid-slot { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+      .vid-slot video { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+
+      /* Side Live Prompt Terminal + Animated Diff + Progress */
+      .side-panel {
+        width: 440px;
+        display: flex; flex-direction: column; gap: 16px;
+      }
+      .term-card {
+        background: #0f172a;
+        border: 2px solid #334155;
+        border-radius: 18px;
+        padding: 16px 18px 18px;
+        box-shadow: 0 22px 50px rgba(15, 23, 42, 0.25);
+        display: flex; flex-direction: column; gap: 12px;
+        color: #e2e8f0;
+      }
+      .term-top {
+        display: flex; align-items: center; justify-content: space-between;
+        padding-bottom: 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      }
+      .term-dots { display: flex; gap: 7px; }
+      .term-dot { width: 10px; height: 10px; border-radius: 50%; }
+      .term-title {
+        font-family: var(--font-mono); font-size: 12px; font-weight: 800;
+        letter-spacing: 0.1em; color: #38bdf8;
+      }
+      .diff-list { display: flex; flex-direction: column; gap: 8px; font-family: var(--font-mono); font-size: 14px; }
+      .diff-line {
+        display: flex; align-items: center; gap: 8px;
+        padding: 8px 10px; border-radius: 8px;
+        opacity: 0; transform: translateX(18px);
+      }
+      .diff-line.del { background: rgba(239, 68, 68, 0.15); border-left: 3px solid #ef4444; color: #fca5a5; }
+      .diff-line.add { background: rgba(34, 197, 94, 0.15); border-left: 3px solid #22c55e; color: #86efac; }
+      .apply-btn {
+        margin-top: 4px; align-self: flex-end;
+        padding: 8px 16px; border-radius: 8px;
+        background: #0d9488; color: #ffffff;
+        font-family: var(--font-mono); font-size: 13px; font-weight: 800;
+        box-shadow: 0 6px 16px rgba(13, 148, 136, 0.35);
+      }
+
+      .panel-card {
+        background: rgba(255, 255, 255, 0.94);
+        border: 2px solid #cbd5e1;
+        border-radius: 18px;
+        padding: 16px 20px;
+        box-shadow: 0 16px 38px rgba(15, 23, 42, 0.1);
+        display: flex; flex-direction: column; gap: 10px;
+      }
+      .meter-wrap { display: flex; flex-direction: column; gap: 8px; opacity: 1; }
+      .meter-head { display: flex; justify-content: space-between; font-weight: 800; font-size: 18px; color: #0f172a; }
+      .meter-track { width: 100%; height: 18px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+      .meter-fill { width: 20%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0d9488, #22c55e); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="89.4" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>AGY // 04_ITERATE_AND_POLISH</span></div>
+      <audio id="vo-batch4" src="assets/audio_batch4.wav" data-start="0" data-duration="89.38"></audio>
+
+      <div id="stage-main" data-track-index="1">
+        <div class="vid-col">
+          <div class="top-status-bar">
+            <span id="rec-dot" class="rec-dot"></span>
+            <span id="status-text">FIRST DRAFT REVIEW</span>
+          </div>
+          <div class="vid-frame">
+            <div id="slot-1" class="vid-slot"><video id="v1" class="clip" src="assets/fix1_exact.mp4" data-start="0" data-duration="41.7" muted></video></div>
+            <div id="slot-2" class="vid-slot"><video id="v2" class="clip" src="assets/fix2_exact.mp4" data-start="41.7" data-duration="22.1" muted></video></div>
+            <div id="slot-3" class="vid-slot"><video id="v3" class="clip" src="assets/timelapse_exact.mp4" data-start="63.8" data-duration="25.6" muted></video></div>
+          </div>
+        </div>
+
+        <div class="side-panel">
+          <div class="term-card">
+            <div class="term-top">
+              <div class="term-dots">
+                <span class="term-dot" style="background:#ef4444"></span>
+                <span class="term-dot" style="background:#f59e0b"></span>
+                <span class="term-dot" style="background:#22c55e"></span>
+              </div>
+              <span class="term-title">LIVE PROMPT TERMINAL</span>
+            </div>
+            <div class="diff-list">
+              <div id="d1" class="diff-line del"><span>-</span><span>Slow slideshow pace</span></div>
+              <div id="d2" class="diff-line del"><span>-</span><span>Empty office room</span></div>
+              <div id="d3" class="diff-line add"><span>+</span><span>2 Coworkers &amp; Investigators</span></div>
+              <div id="d4" class="diff-line add"><span>+</span><span>Punch-in cuts (&lt;= 2s)</span></div>
+              <div id="d5" class="diff-line del"><span>-</span><span>Static couch scene</span></div>
+              <div id="d6" class="diff-line add"><span>+</span><span>Mug, Enter, Houses &amp; $</span></div>
+            </div>
+            <div id="apply-btn" class="apply-btn">▶ APPLY PROMPT</div>
+          </div>
+          <div id="meter-card" class="panel-card meter-wrap">
+            <div class="meter-head"><span>VIDEO MATCH</span><span id="pct-label">20%</span></div>
+            <div class="meter-track"><div id="meter-fill" class="meter-fill"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const pip = window.createPipFloater ? window.createPipFloater({ parent: "#root" }) : null;
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          if (pip && pip.update) pip.update(t);
+        },
+      });
+
+      const pctObj = { val: 20 };
+      const pctLabel = document.getElementById("pct-label");
+      function animatePct(target, atTime, dur = 1.0) {
+        tl.to(pctObj, {
+          val: target,
+          duration: dur,
+          ease: "power2.out",
+          onUpdate: () => { pctLabel.textContent = `${Math.round(pctObj.val)}%`; },
+        }, atTime);
+        tl.to("#meter-fill", { width: `${target}%`, duration: dur, ease: "power2.out" }, atTime);
+      }
+
+      // 0.0s - 15.65s (Lines 1-2): 00:00-00:36 preview; zoom preview into center during Line 2
+      tl.set("#slot-1", { opacity: 1 }, 0);
+      tl.to("#v1", { scale: 1.68, xPercent: -30, yPercent: 14, duration: 0.75, ease: "power2.out" }, 6.65);
+      tl.to("#d1", { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.6)" }, 7.2);
+      tl.to("#d2", { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.6)" }, 11.4);
+      tl.to("#v1", { scale: 1.0, xPercent: 0, yPercent: 0, duration: 0.55, ease: "power2.inOut" }, 15.1);
+
+      // 15.86s - 33.31s (Lines 3-4): Paste Fix 1 prompt -> APPLY button click -> AI works
+      tl.set("#status-text", { textContent: "FIX 1: ADD CHARACTERS & <= 2s CUTS" }, 15.86);
+      tl.to("#d3", { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.8)" }, 16.6);
+      tl.to("#apply-btn", { scale: 0.9, backgroundColor: "#22c55e", duration: 0.14 }, 25.0)
+        .to("#apply-btn", { scale: 1, backgroundColor: "#0d9488", duration: 0.2 }, 25.18);
+      animatePct(45, 26.0, 1.2);
+      tl.set("#status-text", { textContent: "AI REBUILDING SCENES..." }, 26.01);
+
+      // 33.53s - 41.65s (Line 5): 05:37+ Fix 1 preview opens -> zoom preview further right into center
+      tl.set("#status-text", { textContent: "FIX 1 PREVIEW: CHARACTERS INTERACTING" }, 33.53);
+      tl.to("#v1", { scale: 1.72, xPercent: -35, yPercent: 14, duration: 0.7, ease: "power2.out" }, 34.2)
+        .to("#v1", { scale: 1.0, xPercent: 0, yPercent: 0, duration: 0.45, ease: "power2.in" }, 41.2);
+
+      // 41.7s - 63.8s (Lines 6-8): Fix 2 paste+Enter -> APPLY -> Fix 2 preview zoom further right into center
+      tl.set("#slot-1", { opacity: 0 }, 41.7);
+      tl.set("#slot-2", { opacity: 1 }, 41.7);
+      tl.set("#status-text", { textContent: "FIX 2: SPEED UP PACING <= 2s" }, 41.7);
+      tl.to("#d4", { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.8)" }, 43.0);
+      tl.to("#apply-btn", { scale: 0.9, backgroundColor: "#22c55e", duration: 0.14 }, 48.0)
+        .to("#apply-btn", { scale: 1, backgroundColor: "#0d9488", duration: 0.2 }, 48.18);
+      animatePct(65, 48.7, 1.2);
+      tl.set("#status-text", { textContent: "AI UPDATING CUTS & ANIMATIONS..." }, 48.72);
+      tl.set("#status-text", { textContent: "FIX 2 PREVIEW: FASTER BEATS" }, 57.24);
+      tl.to("#v2", { scale: 1.72, xPercent: -35, yPercent: 14, duration: 0.7, ease: "power2.out" }, 57.6)
+        .to("#v2", { scale: 1.0, xPercent: 0, yPercent: 0, duration: 0.45, ease: "power2.in" }, 63.3);
+
+      // 63.8s - 89.4s (Lines 9-10): Timelapse 04-06 + Diff (- couch, + houses & cash) + 80% Counter
+      tl.set("#slot-2", { opacity: 0 }, 63.8);
+      tl.set("#slot-3", { opacity: 1 }, 63.8);
+      tl.set("#status-text", { textContent: "TIMELAPSE • POLISHING DETAILS" }, 63.8);
+      tl.set("#rec-dot", { opacity: 1 }, 63.8);
+      tl.to("#d5", { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.8)" }, 65.5);
+      tl.to("#d6", { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.8)" }, 69.5);
+
+      animatePct(80, 78.33, 1.4);
+      tl.set("#status-text", { textContent: "80% MATCH • KEEP STEERING AI" }, 79.5);
+      tl.set("#rec-dot", { opacity: 0 }, 88.5);
+
+      drawBg(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "start": 0.0,
+    "end": 8.45,
+    "text": "Right now, the animation moves fast and tells the story visually\u2014but a What If video really comes alive with a dramatic narrator."
+  },
+  {
+    "id": 2,
+    "start": 8.67,
+    "end": 15.245,
+    "text": "For the voiceover, I use ElevenLabs, and I've left my link in the description so you can follow along."
+  },
+  {
+    "id": 3,
+    "start": 15.465,
+    "end": 24.94,
+    "text": "Head into Text to Speech, open the Voice Library, and filter by language and gender to audition voices until you find one that fits your channel."
+  },
+  {
+    "id": 4,
+    "start": 25.16,
+    "end": 44.46,
+    "text": "Next, tune the voice settings: Stability controls how expressive or consistent the delivery is, Similarity keeps it close to the original voice, and Clone Strength only applies to professional voice clones\u2014so I start at 45% stability, 75% similarity, and 0% clone strength."
+  },
+  {
+    "id": 5,
+    "start": 44.68,
+    "end": 50.03,
+    "text": "Then, add emotion tags like curious, excited, or tense to guide the pacing."
+  },
+  {
+    "id": 6,
+    "start": 50.25,
+    "end": 54.05,
+    "text": "Once the tags are set, paste your script in and hit Generate."
+  },
+  {
+    "id": 7,
+    "start": 54.27,
+    "end": 67.195,
+    "text": "When I listened back, the tone shifted a bit too much on the building excitement line\u2014so I bumped Stability up to 50%, Similarity to 85%, and hit Regenerate for a much more consistent read."
+  },
+  {
+    "id": 8,
+    "start": 67.415,
+    "end": 75.34,
+    "text": "Download that final MP3, drop it into your kit's audio folder, and let your AI agent sync the final render."
+  }
+]
