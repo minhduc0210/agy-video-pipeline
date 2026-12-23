@@ -1,0 +1,29 @@
+{
+  "duration": 24.985,
+  "lines": [
+    {
+      "index": 0,
+      "start": 0.0,
+      "end": 4.775,
+      "text": "Three AI models. One prompt. One 36-second voiceover."
+    },
+    {
+      "index": 1,
+      "start": 4.995,
+      "end": 10.17,
+      "text": "One of these ran on a completely free account, and the other two burned Pro quota."
+    },
+    {
+      "index": 2,
+      "start": 10.39,
+      "end": 13.34,
+      "text": "Look closely\u2014can you spot which one is free?"
+    },
+    {
+      "index": 3,
+      "start": 13.56,
+      "end": 24.985,
+      "text": "Stick around, because the gap between them reveals why Google Antigravity might be the best AI platform right now\u2014delivering pro-grade animations while burning shockingly little quota."
+    }
+  ]
+}

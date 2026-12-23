@@ -1,1 +1,302 @@
-﻿<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" /></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="10.0" data-width="1920" data-height="1080"></div></body></html>
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>EP04 Batch 7 — Final Verdict &amp; CTA</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --ink: #0f172a;
+        --muted: #475569;
+        --teal: #14b8a6;
+        --amber: #f59e0b;
+        --sky: #38bdf8;
+        --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); font-family: var(--font-sans); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+
+      /* HUD Frame */
+      .hud-corner { position: absolute; width: 34px; height: 34px; border-color: rgba(15, 23, 42, 0.72); border-style: solid; z-index: 40; pointer-events: none; }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px; display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: 0.14em; color: #0d9488; z-index: 40;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+      #pip-mascot { position: absolute; width: 110px; height: 110px; z-index: 45; pointer-events: none; filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.25)); }
+      #pip-mascot img { width: 100%; height: 100%; object-fit: contain; }
+
+      /* Stage 1: Full-Bleed Sweet Spot Radar Diagram (0s - 8.5s) */
+      #stage-radar {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        z-index: 10; opacity: 0;
+      }
+      #radar-svg { width: 1520px; height: 920px; overflow: visible; }
+      .axis-label { font-family: var(--font-mono); font-size: 26px; font-weight: 800; fill: #0f172a; letter-spacing: 0.1em; }
+      .axis-sub { font-family: var(--font-sans); font-size: 18px; font-weight: 600; fill: #64748b; }
+
+      /* Stage 2: Antigravity Trending + Token Burn + Student Pro (8.5s - 19.5s) */
+      #stage-trend {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 56px;
+        padding: 0 110px; z-index: 15; opacity: 0;
+      }
+      .trend-left { flex: 1; display: flex; flex-direction: column; gap: 28px; }
+      .ag-hero { display: flex; align-items: center; gap: 24px; }
+      .ag-hero img { width: 92px; height: 92px; object-fit: contain; }
+      .ag-title { font-size: 44px; font-weight: 900; color: #0f172a; letter-spacing: -0.02em; }
+      .trend-chart-box {
+        background: #ffffff; border: 2px solid #e2e8f0; border-radius: 22px; padding: 24px 28px;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08); display: flex; flex-direction: column; gap: 18px;
+      }
+      .burn-row { display: flex; align-items: center; gap: 16px; }
+      .burn-icon { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
+      .burn-name { width: 130px; font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: #0f172a; }
+      .burn-track { flex: 1; height: 22px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+      .burn-fill { height: 100%; border-radius: 999px; width: 0%; }
+      .trend-right { flex: 1.1; position: relative; display: flex; align-items: center; justify-content: center; opacity: 0; }
+      .student-frame {
+        width: 100%; border-radius: 20px; overflow: hidden; border: 3px solid #14b8a6;
+        box-shadow: 0 28px 70px rgba(15, 23, 42, 0.22); background: #ffffff;
+      }
+      .student-frame img { width: 100%; display: block; }
+      .pro-stamp {
+        position: absolute; top: -18px; right: -18px; padding: 10px 22px; border-radius: 999px;
+        background: #14b8a6; color: #ffffff; font-family: var(--font-mono); font-size: 18px; font-weight: 800;
+        box-shadow: 0 12px 28px rgba(20, 184, 166, 0.45);
+      }
+
+      /* Stage 3: YouTube Description UI Mockup (from ep03/batch_07) (19.5s - 32.0s) */
+      #yt-desc-wrap {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        z-index: 20; opacity: 0;
+      }
+      .yt-card {
+        width: 1320px; background: #0f0f0f; border: 1px solid #272727; border-radius: 16px;
+        padding: 22px 26px 20px; color: #f1f1f1; box-shadow: 0 32px 80px rgba(15, 23, 42, 0.35);
+        display: flex; flex-direction: column; gap: 14px; position: relative; font-family: "Roboto", "Inter", sans-serif;
+      }
+      .yt-title { font-size: 20px; font-weight: 700; color: #f1f1f1; }
+      .yt-ch-row { display: flex; align-items: center; justify-content: space-between; }
+      .yt-ch-left { display: flex; align-items: center; gap: 12px; }
+      .yt-avatar { width: 38px; height: 38px; border-radius: 50%; background: #18181b; border: 1px solid #3f3f46; display: flex; align-items: center; justify-content: center; padding: 4px; }
+      .yt-avatar img { width: 100%; height: 100%; object-fit: contain; }
+      .yt-ch-name { font-size: 15px; font-weight: 600; color: #f1f1f1; }
+      .yt-sub-mini { padding: 9px 18px; border-radius: 999px; background: #f1f1f1; color: #0f0f0f; font-weight: 700; font-size: 14px; }
+      .yt-actions-right { display: flex; align-items: center; gap: 8px; }
+      .yt-action-pill { height: 36px; padding: 0 14px; border-radius: 999px; background: #272727; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+      .yt-desc-box { background: #272727; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.45; }
+      .yt-stats { font-weight: 600; color: #f1f1f1; }
+      .yt-link-line { display: inline-flex; align-items: center; gap: 10px; width: fit-content; padding: 6px 12px; margin-left: -12px; border-radius: 8px; border: 1.5px solid transparent; }
+      .yt-blue { color: #3ea6ff; }
+      #comment-cta {
+        display: flex; align-items: center; gap: 14px; margin-top: 8px; opacity: 0;
+      }
+      .vote-chip {
+        padding: 10px 22px; border-radius: 999px; background: #ffffff; border: 2px solid #cbd5e1;
+        font-family: var(--font-mono); font-size: 16px; font-weight: 800; color: #0f172a;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      }
+      #yt-cursor {
+        position: absolute; top: 220px; left: 900px; width: 32px; height: 32px; z-index: 35; pointer-events: none; opacity: 0;
+        filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+      }
+      #sub-wrap {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 20px; z-index: 25; opacity: 0; pointer-events: none;
+      }
+      #shockwave-ring {
+        position: absolute; width: 220px; height: 220px; border-radius: 50%;
+        border: 6px solid #14b8a6; box-shadow: 0 0 40px rgba(20, 184, 166, 0.6); opacity: 0;
+      }
+      #sub-btn {
+        padding: 24px 60px; border-radius: 999px;
+        background: linear-gradient(135deg, #dc2626, #ef4444);
+        border: 4px solid #ffffff; color: #ffffff;
+        font-size: 44px; font-weight: 900; letter-spacing: 0.06em;
+        box-shadow: 0 24px 60px rgba(220, 38, 38, 0.42);
+      }
+      #sub-ch {
+        font-family: var(--font-mono); font-size: 20px; font-weight: 800;
+        color: #0f172a; letter-spacing: 0.08em;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="38.2" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+      <audio id="vo-main" src="assets/audio_batch7.wav" data-start="0" data-duration="37.62"></audio>
+      <div class="hud-corner hud-tl"></div><div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div><div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>EP04 // VERDICT &amp; NEXT</span></div>
+      <div id="pip-mascot" data-track-index="4"><img src="assets/pip_transparent.svg" alt="Pip" /></div>
+
+      <!-- Stage 1: Full-Bleed Sweet Spot Radar Diagram -->
+      <div id="stage-radar" data-track-index="1">
+        <svg id="radar-svg" viewBox="-760 -460 1520 920">
+          <!-- Concentric Rings -->
+          <circle cx="0" cy="30" r="110" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 6" />
+          <circle cx="0" cy="30" r="220" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 6" />
+          <circle cx="0" cy="30" r="340" fill="none" stroke="#94a3b8" stroke-width="2.5" />
+          <!-- 3 Axes -->
+          <line x1="0" y1="30" x2="0" y2="-330" stroke="#94a3b8" stroke-width="2.5" />
+          <line x1="0" y1="30" x2="312" y2="210" stroke="#94a3b8" stroke-width="2.5" />
+          <line x1="0" y1="30" x2="-312" y2="210" stroke="#94a3b8" stroke-width="2.5" />
+          <!-- Axis Labels -->
+          <text x="0" y="-365" text-anchor="middle" class="axis-label">SPEED</text>
+          <text x="355" y="230" text-anchor="start" class="axis-label">QUALITY</text>
+          <text x="-355" y="230" text-anchor="end" class="axis-label">EFFICIENCY</text>
+          <!-- Model Polygons -->
+          <polygon id="poly-helium" points="0,-160 140,110 -120,100" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="3.5" />
+          <polygon id="poly-carbon" points="0,-60 300,202 -90,82" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="3.5" />
+          <polygon id="poly-neon" points="0,-275 268,185 -285,195" fill="rgba(20,184,166,0.24)" stroke="#14b8a6" stroke-width="5" />
+          <!-- Sweet Spot Center -->
+          <g id="sweet-spot" transform="translate(0, 30)">
+            <circle r="48" fill="rgba(20,184,166,0.2)" stroke="#14b8a6" stroke-width="3" />
+            <circle r="16" fill="#14b8a6" />
+            <text y="78" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="800" fill="#0d9488">NEON · SWEET SPOT</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Stage 2: Antigravity Trending + Token Burn + Student Pro -->
+      <div id="stage-trend" data-track-index="2">
+        <div class="trend-left">
+          <div class="ag-hero">
+            <img src="assets/antigravity-icon.svg" alt="Antigravity" />
+            <div class="ag-title">Antigravity</div>
+          </div>
+          <div class="trend-chart-box">
+            <div class="burn-row">
+              <img class="burn-icon" src="assets/claude.svg" alt="Claude" />
+              <span class="burn-name">Claude</span>
+              <div class="burn-track"><div id="burn-claude" class="burn-fill" style="background:#f97316;"></div></div>
+            </div>
+            <div class="burn-row">
+              <img class="burn-icon" src="assets/openai-chatgpt.svg" alt="ChatGPT" />
+              <span class="burn-name">ChatGPT</span>
+              <div class="burn-track"><div id="burn-gpt" class="burn-fill" style="background:#ef4444;"></div></div>
+            </div>
+            <div class="burn-row">
+              <img class="burn-icon" src="assets/antigravity-icon.svg" alt="Antigravity" />
+              <span class="burn-name" style="color:#0d9488;">Antigravity</span>
+              <div class="burn-track"><div id="burn-ag" class="burn-fill" style="background:#14b8a6;"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="trend-right" id="student-wrap">
+          <div class="student-frame"><img src="assets/gemini_student.png" alt="Gemini Student Pro" /></div>
+          <div class="pro-stamp">STUDENT → PRO</div>
+        </div>
+      </div>
+
+      <!-- Stage 3: YouTube Description UI Mockup (reused from ep03/batch_07) -->
+      <div id="yt-desc-wrap" data-track-index="3">
+        <div class="yt-card">
+          <div class="yt-title">Helium vs Neon vs Carbon: Same Prompt, Same Script (Antigravity Test)</div>
+          <div class="yt-ch-row">
+            <div class="yt-ch-left">
+              <div class="yt-avatar"><img src="assets/pip_transparent.svg" alt="Pip" /></div>
+              <span class="yt-ch-name">Pip's AI Tips</span>
+              <span id="yt-sub-btn" class="yt-sub-mini">Subscribe</span>
+            </div>
+            <div class="yt-actions-right">
+              <div class="yt-action-pill">👍 2.1K</div>
+              <div class="yt-action-pill">↗ Share</div>
+            </div>
+          </div>
+          <div class="yt-desc-box">
+            <div class="yt-stats">2,140 views &nbsp;Dec 23, 2026</div>
+            <div>Every animation in this test was generated from the exact same prompt and engine—here are the tools we used:</div>
+            <div id="link-el" class="yt-link-line">
+              <span>🎙️ ElevenLabs Voiceover:</span>
+              <span class="yt-blue">https://elevenlabs.io/?via=pipsaitips</span>
+            </div>
+            <div id="link-kit" class="yt-link-line">
+              <span>📦 Antigravity Video Kit:</span>
+              <span class="yt-blue">https://drive.google.com/drive/folders/antigravity-video-kit</span>
+            </div>
+          </div>
+          <svg id="yt-cursor" viewBox="0 0 24 24" fill="#ffffff" stroke="#0f172a" stroke-width="1.5">
+            <path d="M5 3l14 9-6.5 1.8L9 20z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Stage 4: Subscribe Click + Shockwave + Comment Vote (31.45s - 38.2s) -->
+      <div id="sub-wrap" data-track-index="3">
+        <div id="shockwave-ring"></div>
+        <div id="sub-btn">SUBSCRIBE</div>
+        <div id="sub-ch">EP05 ENGINE BREAKDOWN NEXT</div>
+        <div id="comment-cta">
+          <span class="vote-chip" style="border-color:#f59e0b;color:#b45309;">HELIUM?</span>
+          <span class="vote-chip" style="border-color:#14b8a6;color:#0f766e;">NEON?</span>
+          <span class="vote-chip" style="border-color:#38bdf8;color:#0369a1;">CARBON?</span>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const updatePip = window.createPipFloater ? window.createPipFloater("#pip-mascot", { pipSize: 110 }) : () => {};
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          updatePip(t);
+        },
+      });
+
+      // Stage 1 (0.00s - 9.28s): Full-bleed Sweet Spot Diagram synced to Line 1
+      tl.fromTo("#stage-radar", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.45 }, 0.1);
+      tl.fromTo("#poly-helium", { opacity: 0, scale: 0.5, transformOrigin: "center" }, { opacity: 1, scale: 1, duration: 0.6 }, 1.6);
+      tl.fromTo("#poly-carbon", { opacity: 0, scale: 0.5, transformOrigin: "center" }, { opacity: 1, scale: 1, duration: 0.6 }, 2.8);
+      tl.fromTo("#poly-neon", { opacity: 0, scale: 0.5, transformOrigin: "center" }, { opacity: 1, scale: 1, duration: 0.7, ease: "back.out(1.4)" }, 5.2);
+      tl.fromTo("#sweet-spot", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.8)" }, 6.4);
+      tl.to("#stage-radar", { opacity: 0, scale: 0.95, duration: 0.35 }, 9.15);
+
+      // Stage 2 (9.53s - 22.90s): Antigravity Trending + Token Burn + gemini_student.png synced to Line 2
+      tl.fromTo("#stage-trend", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45 }, 9.53);
+      tl.to("#burn-claude", { width: "86%", duration: 0.8, ease: "power2.out" }, 13.0);
+      tl.to("#burn-gpt", { width: "92%", duration: 0.8, ease: "power2.out" }, 13.8);
+      tl.to("#burn-ag", { width: "22%", duration: 0.8, ease: "power2.out" }, 14.6);
+      tl.fromTo("#student-wrap", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 17.5);
+      tl.to("#stage-trend", { opacity: 0, scale: 0.95, duration: 0.35 }, 22.75);
+
+      // Stage 3 (23.15s - 31.20s): YouTube Description UI + Cursor Hover synced to Line 3
+      tl.fromTo("#yt-desc-wrap", { opacity: 0, y: 30, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.5 }, 23.15);
+      tl.fromTo("#yt-cursor", { opacity: 0, x: 0, y: 0 }, { opacity: 1, x: -620, y: 20, duration: 0.7, ease: "power2.inOut" }, 25.8);
+      tl.to("#link-el", { borderColor: "#3ea6ff", backgroundColor: "rgba(62,166,255,0.16)", duration: 0.35 }, 26.6);
+      tl.to("#yt-cursor", { x: -620, y: 66, duration: 0.65, ease: "power2.inOut" }, 27.8);
+      tl.to("#link-kit", { borderColor: "#14b8a6", backgroundColor: "rgba(20,184,166,0.18)", duration: 0.35 }, 28.5);
+      tl.to("#yt-desc-wrap", { opacity: 0, scale: 0.92, duration: 0.35, ease: "power2.in" }, 31.05);
+
+      // Stage 4 (31.45s - 38.20s): Subscribe Button Click + Shockwave + Comment Vote synced to Line 4
+      tl.fromTo("#sub-wrap", { opacity: 0, scale: 0.75 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.7)" }, 31.45);
+      tl.to("#sub-btn", { scale: 0.9, duration: 0.12 }, 32.35);
+      tl.to("#sub-btn", { scale: 1.06, background: "linear-gradient(135deg, #0d9488, #14b8a6)", duration: 0.25, ease: "back.out(2)" }, 32.48);
+      tl.call(() => { const b = document.getElementById("sub-btn"); if (b) b.textContent = "SUBSCRIBED ✓"; }, null, 32.48);
+      tl.fromTo("#shockwave-ring", { opacity: 0.9, scale: 0.4 }, { opacity: 0, scale: 3.4, duration: 1.0, ease: "power2.out" }, 32.48);
+      tl.fromTo("#comment-cta", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 34.1);
+
+      drawBg(0);
+      updatePip(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

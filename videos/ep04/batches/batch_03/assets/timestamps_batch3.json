@@ -1,0 +1,65 @@
+{
+  "duration": 79.605,
+  "lines": [
+    {
+      "index": 0,
+      "start": 0.0,
+      "end": 7.275,
+      "text": "Let's start with everyone's favorite price tag: zero dollars. Helium on the Free tier, set to medium thinking."
+    },
+    {
+      "index": 1,
+      "start": 7.495,
+      "end": 11.345,
+      "text": "I pasted the prompt at zero-thirty, hit Enter, and watched."
+    },
+    {
+      "index": 2,
+      "start": 11.565,
+      "end": 19.615,
+      "text": "Five minutes and ten seconds later, it actually finished\u2014not a crash, not a five-hour lock, a full 36-second video."
+    },
+    {
+      "index": 3,
+      "start": 19.835,
+      "end": 27.235,
+      "text": "It even ran its own frame checks automatically, catching layout issues before rendering the final MP4."
+    },
+    {
+      "index": 4,
+      "start": 27.455,
+      "end": 35.655,
+      "text": "Then it moved straight into the final render\u2014stitching all one thousand eighty frames together and muxing the audio automatically."
+    },
+    {
+      "index": 5,
+      "start": 35.875,
+      "end": 46.95,
+      "text": "Now, let's look closely at what Helium actually built. The backgrounds and color palette are surprisingly solid\u2014it nailed the bright park, the purple vortex, and the glowing ring."
+    },
+    {
+      "index": 6,
+      "start": 47.17,
+      "end": 55.82,
+      "text": "But look closer at our astronaut: he's frozen in one stiff pose from start to finish, with faint wireframe lines around his arms."
+    },
+    {
+      "index": 7,
+      "start": 56.04,
+      "end": 60.34,
+      "text": "In scene three, instead of stretching into plasma, he just floats."
+    },
+    {
+      "index": 8,
+      "start": 60.56,
+      "end": 65.435,
+      "text": "And in scene four, Earth stays a completely intact circle\u2014zero cracks."
+    },
+    {
+      "index": 9,
+      "start": 65.655,
+      "end": 79.605,
+      "text": "Then came the real catch: that single 36-second Short ate twenty percent of the entire Free weekly quota\u2014dropping from ninety-nine percent down to seventy-nine. At that rate, you're capped at about five Shorts a week."
+    }
+  ]
+}

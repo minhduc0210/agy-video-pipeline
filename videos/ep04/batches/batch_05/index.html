@@ -1,1 +1,279 @@
-﻿<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" /></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="10.0" data-width="1920" data-height="1080"></div></body></html>
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --ground: #f8fafc;
+        --ink: #0f172a;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--ground);
+        font-family: var(--font-display); color: var(--ink);
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+      .hud-corner {
+        position: absolute; width: 36px; height: 36px;
+        border-color: rgba(15, 23, 42, 0.72); border-style: solid;
+        z-index: 40; pointer-events: none;
+      }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px;
+        display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700;
+        letter-spacing: 0.14em; color: #0d9488; z-index: 40; pointer-events: none;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+      #pip-mascot {
+        position: absolute; width: 120px; height: 120px;
+        z-index: 45; pointer-events: none;
+        filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.25));
+      }
+      #pip-mascot img { width: 100%; height: 100%; object-fit: contain; }
+
+      #stopwatch-pill {
+        position: absolute; top: 44px; right: 96px;
+        padding: 10px 24px; border-radius: 999px;
+        background: #0f172a; border: 2px solid #38bdf8; color: #f8fafc;
+        font-family: var(--font-mono); font-size: 22px; font-weight: 900;
+        display: flex; align-items: center; gap: 12px;
+        z-index: 35; opacity: 0;
+      }
+
+      /* Main Video Stage (0s - 54.49s) */
+      #video-stage {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        z-index: 10; opacity: 0;
+      }
+      .vid-frame {
+        width: 1460px; height: 780px; border-radius: 22px; overflow: hidden;
+        border: 3px solid #0f172a; background: #070707;
+        box-shadow: 0 32px 80px rgba(15, 23, 42, 0.28);
+        position: relative;
+      }
+      #exec-vid { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 55% 88%; }
+
+      #spec-card {
+        position: absolute; top: 88px; right: 96px;
+        width: 310px; padding: 24px 28px; border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+        display: flex; flex-direction: column; gap: 4px;
+        z-index: 25; pointer-events: none; opacity: 0;
+      }
+      .spec-k { font-size: 16px; font-weight: 500; color: #64748b; }
+      .spec-v { font-size: 46px; font-weight: 900; color: #0f172a; letter-spacing: -0.03em; line-height: 1.05; }
+      .spec-sub { font-size: 16px; font-weight: 500; color: #0284c7; margin-top: 2px; }
+
+      #plan-ring {
+        position: absolute; top: 50%; left: 48%; transform: translate(-50%, -50%);
+        width: 580px; height: 210px; border-radius: 14px;
+        border: 3px solid #38bdf8; box-shadow: 0 0 32px rgba(56, 189, 248, 0.55);
+        z-index: 22; opacity: 0; pointer-events: none;
+      }
+
+      .red-circle {
+        position: absolute; border-radius: 999px;
+        border: 4px solid #ef4444; box-shadow: 0 0 28px rgba(239, 68, 68, 0.75);
+        z-index: 24; opacity: 0; pointer-events: none;
+        transform: translate(-50%, -50%);
+      }
+      #ring-title { top: 10%; left: 65%; width: 400px; height: 54px; }
+      #ring-sub { top: 96%; left: 65%; width: 400px; height: 58px; }
+
+      /* Stage 3: Real Antigravity Quota UI + Neon vs Carbon Comparison (54.72s - 73.0s) */
+      #quota-ui-stage {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        z-index: 20; opacity: 0;
+      }
+      .agy-window {
+        width: 980px; background: #141416; border: 1.5px solid #27272a;
+        border-radius: 18px; color: #f4f4f5;
+        box-shadow: 0 32px 90px rgba(15, 23, 42, 0.42);
+        overflow: hidden;
+      }
+      .agy-header {
+        padding: 18px 26px; background: #18181b; border-bottom: 1px solid #27272a;
+        display: flex; align-items: center; justify-content: space-between;
+      }
+      .agy-body { padding: 26px 32px; display: flex; flex-direction: column; gap: 20px; }
+      .quota-row {
+        padding: 18px 24px; border-radius: 14px;
+        background: #1c1c20; border: 1px solid #2e2e34;
+        display: flex; flex-direction: column; gap: 10px;
+      }
+      .q-bar-track { width: 100%; height: 14px; border-radius: 999px; background: #27272a; overflow: hidden; }
+      .q-bar-val { height: 100%; border-radius: 999px; }
+
+      #vs-cost-box {
+        padding: 20px 24px; border-radius: 14px;
+        background: rgba(239, 68, 68, 0.08); border: 1.5px solid #ef4444;
+        display: flex; align-items: center; justify-content: space-between; gap: 24px;
+        opacity: 0;
+      }
+      .vs-bars { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+      .vs-line { display: flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
+      .vs-fill { height: 14px; border-radius: 999px; }
+      .cost-badge {
+        padding: 10px 20px; border-radius: 12px;
+        background: #ef4444; color: #ffffff;
+        font-family: var(--font-mono); font-size: 22px; font-weight: 900;
+        box-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="73.0" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>AGY // 05_CARBON_PRO_TEST</span></div>
+
+      <div id="pip-mascot"><img src="assets/pip_transparent.svg" alt="Pip" /></div>
+      <audio id="vo-batch5" src="assets/audio_batch5.wav" data-start="0" data-duration="72.81"></audio>
+
+      <div id="stopwatch-pill"><span style="color:#38bdf8;">⏱</span><span id="timer-val">00:00</span></div>
+
+      <div id="video-stage" data-track-index="1">
+        <div class="vid-frame">
+          <video id="exec-vid" class="clip" src="assets/carbon_synced.mp4" data-start="0" data-duration="54.49" muted></video>
+          <div id="plan-ring"></div>
+          <div id="ring-title" class="red-circle"></div>
+          <div id="ring-sub" class="red-circle"></div>
+        </div>
+        <div id="spec-card">
+          <div class="spec-k">Pro tier · $20/mo</div>
+          <div class="spec-v">Carbon</div>
+          <div class="spec-sub">high thinking</div>
+        </div>
+      </div>
+
+      <div id="quota-ui-stage" data-track-index="2">
+        <div class="agy-window">
+          <div class="agy-header">
+            <span style="font-weight:700;font-size:17px;">Antigravity · Plan &amp; Usage Quota</span>
+            <span style="padding:4px 12px;border-radius:999px;background:#38bdf8;color:#082f49;font-family:var(--font-mono);font-size:13px;font-weight:800;">PRO PLAN</span>
+          </div>
+          <div class="agy-body">
+            <div class="quota-row">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:16px;font-weight:600;">5-Hour Session Limit · Gemini Carbon</span>
+                <span id="q-5h" style="font-family:var(--font-mono);font-size:22px;font-weight:800;color:#ef4444;">85%</span>
+              </div>
+              <div class="q-bar-track"><div id="bar-5h" class="q-bar-val" style="width:85%;background:#ef4444;"></div></div>
+            </div>
+            <div class="quota-row">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:16px;font-weight:600;">Weekly Quota · Pro Pool</span>
+                <span id="q-wk" style="font-family:var(--font-mono);font-size:22px;font-weight:800;color:#f59e0b;">80%</span>
+              </div>
+              <div class="q-bar-track"><div id="bar-wk" class="q-bar-val" style="width:80%;background:#f59e0b;"></div></div>
+            </div>
+            <div id="vs-cost-box">
+              <div class="vs-bars">
+                <div class="vs-line"><span style="width:76px;color:#5eead4;">NEON</span><div id="vs-neon" class="vs-fill" style="width:0px;background:#14b8a6;"></div><span style="color:#5eead4;">4% (~25/5h)</span></div>
+                <div class="vs-line"><span style="width:76px;color:#fca5a5;">CARBON</span><div id="vs-carb" class="vs-fill" style="width:0px;background:#ef4444;"></div><span style="color:#fca5a5;">23% (~4/5h)</span></div>
+              </div>
+              <div id="cost-badge" class="cost-badge">5.75× COST</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const updatePip = window.createPipFloater ? window.createPipFloater("#pip-mascot", { pipSize: 120 }) : () => {};
+
+      const timerEl = document.getElementById("timer-val");
+      const q5hEl = document.getElementById("q-5h");
+      const qWkEl = document.getElementById("q-wk");
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          updatePip(t);
+          if (t >= 11.54 && t <= 38.20) {
+            const p = (t - 11.54) / (38.20 - 11.54);
+            const sec = Math.floor(p * 948);
+            timerEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+          } else if (t > 38.20) {
+            timerEl.textContent = "15:48";
+          }
+          if (t >= 55.7 && t <= 63.2) {
+            const p = (t - 55.7) / 7.5;
+            q5hEl.textContent = `${Math.round(85 - p * 23)}%`;
+            qWkEl.textContent = `${Math.round(80 - p * 5)}%`;
+          } else if (t > 63.2) {
+            q5hEl.textContent = "62%";
+            qWkEl.textContent = "75%";
+          }
+        },
+      });
+
+      // 0.00s - 11.54s: Prompt zoomed (batch_03/04 angle) + Spec card
+      tl.to("#video-stage", { opacity: 1, duration: 0.3 }, 0.05);
+      tl.set("#exec-vid", { transformOrigin: "55% 88%", scale: 1.35 }, 0.05);
+      tl.fromTo("#spec-card", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.25);
+
+      // 11.54s - 14.59s: Zoom back to 1.0, Enter at 00:17, Stopwatch starts
+      tl.to("#spec-card", { opacity: 0, y: -10, duration: 0.3 }, 11.3);
+      tl.to("#exec-vid", { scale: 1.0, duration: 0.45, ease: "power2.inOut" }, 11.54);
+      tl.fromTo("#stopwatch-pill", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.35 }, 11.6);
+
+      // 14.59s - 22.41s: "Right away..." at 00:39 -> Zoom into planning + #plan-ring
+      tl.to("#exec-vid", { transformOrigin: "56% 52%", scale: 1.48, duration: 0.55, ease: "power2.out" }, 14.59);
+      tl.to("#plan-ring", { opacity: 1, duration: 0.3 }, 15.0);
+
+      // 22.41s - 38.42s: Zoom out, speed up to 16:05
+      tl.to("#plan-ring", { opacity: 0, duration: 0.25 }, 22.2);
+      tl.to("#exec-vid", { scale: 1.0, duration: 0.5, ease: "power2.inOut" }, 22.41);
+
+      // 38.42s - 54.49s: 16:39 -> 17:14, zoom pulled back slightly so top title & bottom subtitle stay fully visible
+      tl.to("#exec-vid", { transformOrigin: "140% 52%", scale: 1.42, duration: 0.6, ease: "power2.out" }, 38.42);
+      // Red circle on "title pills" (~41.5s) and "bottom subtitles" (~43.8s)
+      tl.fromTo("#ring-title", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.3 }, 41.4)
+        .to("#ring-title", { opacity: 0, duration: 0.25 }, 43.6);
+      tl.fromTo("#ring-sub", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.3 }, 43.8)
+        .to("#ring-sub", { opacity: 0, duration: 0.25 }, 46.2);
+
+      tl.to("#video-stage", { opacity: 0, scale: 0.94, duration: 0.35 }, 54.3);
+
+      // 54.72s - 73.0s: Real Antigravity Quota UI + Neon vs Carbon 5.75x Cost Comparison
+      tl.fromTo("#quota-ui-stage", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.5)" }, 54.72);
+      tl.to("#bar-5h", { width: "62%", duration: 7.5, ease: "power2.out" }, 55.7);
+      tl.to("#bar-wk", { width: "75%", duration: 7.5, ease: "power2.out" }, 55.7);
+      tl.to(["#q-5h", "#q-wk"], { scale: 1.38, duration: 0.28, ease: "back.out(2)", yoyo: true, repeat: 1 }, 63.2);
+      tl.fromTo("#vs-cost-box", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4 }, 65.83);
+      tl.to("#vs-neon", { width: "70px", duration: 0.7, ease: "power2.out" }, 66.2);
+      tl.to("#vs-carb", { width: "400px", duration: 1.1, ease: "power2.out" }, 66.2);
+      tl.fromTo("#cost-badge", { scale: 0.6 }, { scale: 1.12, duration: 0.4, ease: "back.out(2)", yoyo: true, repeat: 1 }, 67.3);
+
+      drawBg(0);
+      updatePip(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

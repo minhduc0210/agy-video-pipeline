@@ -1,1 +1,278 @@
-﻿<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" /></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="10.0" data-width="1920" data-height="1080"></div></body></html>
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --ground: #f8fafc;
+        --ink: #0f172a;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--ground);
+        font-family: var(--font-display); color: var(--ink);
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+      .hud-corner {
+        position: absolute; width: 36px; height: 36px;
+        border-color: rgba(15, 23, 42, 0.72); border-style: solid;
+        z-index: 40; pointer-events: none;
+      }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px;
+        display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700;
+        letter-spacing: 0.14em; color: #0d9488; z-index: 40; pointer-events: none;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+      #pip-mascot {
+        position: absolute; width: 120px; height: 120px;
+        z-index: 45; pointer-events: none;
+        filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.25));
+      }
+      #pip-mascot img { width: 100%; height: 100%; object-fit: contain; }
+
+      #stopwatch-pill {
+        position: absolute; top: 44px; right: 96px;
+        padding: 10px 24px; border-radius: 999px;
+        background: #0f172a; border: 2px solid #14b8a6; color: #f8fafc;
+        font-family: var(--font-mono); font-size: 22px; font-weight: 900;
+        display: flex; align-items: center; gap: 12px;
+        z-index: 35; opacity: 0;
+      }
+
+      /* Main Video Stage (0s - 54.20s) */
+      #video-stage {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        z-index: 10; opacity: 0;
+      }
+      .vid-frame {
+        width: 1460px; height: 780px; border-radius: 22px; overflow: hidden;
+        border: 3px solid #0f172a; background: #070707;
+        box-shadow: 0 32px 80px rgba(15, 23, 42, 0.28);
+        position: relative;
+      }
+      #exec-vid { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 55% 88%; }
+
+      #spec-card {
+        position: absolute; top: 88px; right: 96px;
+        width: 310px; padding: 24px 28px; border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+        display: flex; flex-direction: column; gap: 4px;
+        z-index: 25; pointer-events: none; opacity: 0;
+      }
+      .spec-k { font-size: 16px; font-weight: 500; color: #64748b; }
+      .spec-v { font-size: 46px; font-weight: 900; color: #0f172a; letter-spacing: -0.03em; line-height: 1.05; }
+      .spec-sub { font-size: 16px; font-weight: 500; color: #0d9488; margin-top: 2px; }
+
+      #plan-ring {
+        position: absolute; top: 50%; left: 45%; transform: translate(-50%, -50%);
+        width: 580px; height: 210px; border-radius: 14px;
+        border: 3px solid #14b8a6; box-shadow: 0 0 32px rgba(20, 184, 166, 0.55);
+        z-index: 22; opacity: 0; pointer-events: none;
+      }
+
+      #vortex-ring {
+        position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%);
+        width: 320px; height: 320px; border-radius: 50%;
+        border: 4px solid #a855f7; box-shadow: 0 0 50px rgba(168, 85, 247, 0.65);
+        z-index: 22; opacity: 0; pointer-events: none;
+      }
+
+      /* Stage 3: Real Antigravity Quota UI Mockup (54.42s - 73.5s) */
+      #quota-ui-stage {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        z-index: 20; opacity: 0;
+      }
+      .agy-window {
+        width: 960px; background: #141416; border: 1.5px solid #27272a;
+        border-radius: 18px; color: #f4f4f5;
+        box-shadow: 0 32px 90px rgba(15, 23, 42, 0.42);
+        overflow: hidden;
+      }
+      .agy-header {
+        padding: 18px 26px; background: #18181b; border-bottom: 1px solid #27272a;
+        display: flex; align-items: center; justify-content: space-between;
+      }
+      .agy-body { padding: 28px 32px; display: flex; flex-direction: column; gap: 22px; }
+      .quota-row {
+        padding: 20px 24px; border-radius: 14px;
+        background: #1c1c20; border: 1px solid #2e2e34;
+        display: flex; flex-direction: column; gap: 12px;
+      }
+      .q-bar-track { width: 100%; height: 14px; border-radius: 999px; background: #27272a; overflow: hidden; }
+      .q-bar-val { height: 100%; border-radius: 999px; }
+      .tp-footer {
+        padding: 16px 24px; border-radius: 14px;
+        background: rgba(20, 184, 166, 0.08); border: 1.5px solid #14b8a6;
+        display: flex; align-items: center; justify-content: space-between; gap: 20px;
+        opacity: 0;
+      }
+      .mini-grid { display: flex; flex-wrap: wrap; gap: 6px; max-width: 640px; }
+      .mini-vid {
+        width: 18px; height: 28px; border-radius: 4px;
+        background: #14b8a6; border: 1px solid #5eead4;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="73.5" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>AGY // 04_NEON_PRO_TEST</span></div>
+
+      <div id="pip-mascot"><img src="assets/pip_transparent.svg" alt="Pip" /></div>
+      <audio id="vo-batch4" src="assets/audio_batch4.wav" data-start="0" data-duration="73.27"></audio>
+
+      <div id="stopwatch-pill"><span style="color:#14b8a6;">⏱</span><span id="timer-val">00:00</span></div>
+
+      <div id="video-stage" data-track-index="1">
+        <div class="vid-frame">
+          <video id="exec-vid" class="clip" src="assets/neon_synced.mp4" data-start="0" data-duration="54.20" muted></video>
+          <div id="plan-ring"></div>
+          <div id="vortex-ring"></div>
+        </div>
+        <div id="spec-card">
+          <div class="spec-k">Pro tier · $20/mo</div>
+          <div class="spec-v">Neon</div>
+          <div class="spec-sub">high thinking</div>
+        </div>
+      </div>
+
+      <div id="quota-ui-stage" data-track-index="2">
+        <div class="agy-window">
+          <div class="agy-header">
+            <span style="font-weight:700;font-size:17px;">Antigravity · Plan &amp; Usage Quota</span>
+            <span style="padding:4px 12px;border-radius:999px;background:#14b8a6;color:#042f2e;font-family:var(--font-mono);font-size:13px;font-weight:800;">PRO PLAN</span>
+          </div>
+          <div class="agy-body">
+            <div class="quota-row">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:16px;font-weight:600;">5-Hour Session Limit · Gemini Neon</span>
+                <span id="q-5h" style="font-family:var(--font-mono);font-size:22px;font-weight:800;color:#14b8a6;">90%</span>
+              </div>
+              <div class="q-bar-track"><div id="bar-5h" class="q-bar-val" style="width:90%;background:#14b8a6;"></div></div>
+              <div style="font-size:13px;color:#a1a1aa;">Used only 4% for a full 36-second Short</div>
+            </div>
+            <div class="quota-row">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:16px;font-weight:600;">Weekly Quota · Pro Pool</span>
+                <span id="q-wk" style="font-family:var(--font-mono);font-size:22px;font-weight:800;color:#38bdf8;">82%</span>
+              </div>
+              <div class="q-bar-track"><div id="bar-wk" class="q-bar-val" style="width:82%;background:#38bdf8;"></div></div>
+              <div style="font-size:13px;color:#a1a1aa;">Used only 2% of your weekly Pro allowance</div>
+            </div>
+            <div id="tp-footer" class="tp-footer">
+              <div id="mini-grid" class="mini-grid"></div>
+              <div style="display:flex;align-items:center;gap:14px;font-family:var(--font-mono);">
+                <span style="font-size:28px;font-weight:900;color:#5eead4;">25</span>
+                <span style="font-size:14px;color:#94a3b8;">/ 5H</span>
+                <span style="font-size:22px;font-weight:900;color:#38bdf8;padding:4px 12px;border-radius:8px;background:rgba(56,189,248,0.15);">×2 / WK</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const updatePip = window.createPipFloater ? window.createPipFloater("#pip-mascot", { pipSize: 120 }) : () => {};
+
+      // Build 25 mini 9:16 video icons
+      const miniGrid = document.getElementById("mini-grid");
+      for (let i = 0; i < 25; i++) {
+        const d = document.createElement("div");
+        d.className = "mini-vid";
+        miniGrid.appendChild(d);
+      }
+
+      const timerEl = document.getElementById("timer-val");
+      const q5hEl = document.getElementById("q-5h");
+      const qWkEl = document.getElementById("q-wk");
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          updatePip(t);
+          if (t >= 12.27 && t <= 35.16) {
+            const p = (t - 12.27) / (35.16 - 12.27);
+            const sec = Math.floor(p * 420);
+            timerEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+          } else if (t > 35.16) {
+            timerEl.textContent = "07:00";
+          }
+          if (t >= 55.5 && t <= 63.0) {
+            const p = (t - 55.5) / 7.5;
+            q5hEl.textContent = `${Math.round(90 - p * 4)}%`;
+            qWkEl.textContent = `${Math.round(82 - p * 2)}%`;
+          } else if (t > 63.0) {
+            q5hEl.textContent = "86%";
+            qWkEl.textContent = "80%";
+          }
+        },
+      });
+
+      // 0.00s - 12.27s: Prompt chat zoomed (exact batch_03 angle) + Spec card
+      tl.to("#video-stage", { opacity: 1, duration: 0.3 }, 0.05);
+      tl.set("#exec-vid", { transformOrigin: "55% 88%", scale: 1.35 }, 0.05);
+      tl.fromTo("#spec-card", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.25);
+
+      // 12.27s - 17.80s: Spec card fades out, Enter at 00:18 (1x), Stopwatch starts
+      tl.to("#spec-card", { opacity: 0, y: -10, duration: 0.3 }, 12.0);
+      tl.to("#exec-vid", { scale: 1.0, duration: 0.45, ease: "power2.inOut" }, 12.27);
+      tl.fromTo("#stopwatch-pill", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.35 }, 12.35);
+
+      // 17.80s - 24.41s: "Instead of rushing..." -> Zoom into full planning box
+      tl.to("#exec-vid", { transformOrigin: "56% 52%", scale: 1.48, duration: 0.55, ease: "power2.out" }, 17.80);
+      tl.to("#plan-ring", { opacity: 1, duration: 0.3 }, 18.2);
+
+      // 24.41s - 35.16s: Speed up to 07:20 (response complete)
+      tl.to("#plan-ring", { opacity: 0, duration: 0.25 }, 24.2);
+      tl.to("#exec-vid", { scale: 1.0, duration: 0.5, ease: "power2.inOut" }, 24.41);
+
+      // 35.16s - 46.53s: 07:36 -> 07:57, zoom onto right-side demo player (slightly pulled back)
+      tl.to("#exec-vid", { transformOrigin: "140% 60%", scale: 1.62, duration: 0.6, ease: "power2.out" }, 35.16);
+
+      // 46.53s - 54.20s: 07:57 -> 08:11, vortex pulse accent
+      tl.fromTo("#vortex-ring", { opacity: 0, scale: 0.7 }, { opacity: 0.85, scale: 1.15, duration: 1.1, yoyo: true, repeat: 2, ease: "sine.inOut" }, 46.6);
+      tl.to("#video-stage", { opacity: 0, scale: 0.94, duration: 0.35 }, 54.0);
+
+      // 54.42s - 73.50s: Real Antigravity Quota UI
+      tl.fromTo("#quota-ui-stage", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.5)" }, 54.42);
+      tl.to("#bar-5h", { width: "86%", duration: 7.5, ease: "power2.out" }, 55.5);
+      tl.to("#bar-wk", { width: "80%", duration: 7.5, ease: "power2.out" }, 55.5);
+      // Pop & settle numbers when countdown finishes at 63.0s
+      tl.to(["#q-5h", "#q-wk"], { scale: 1.38, duration: 0.28, ease: "back.out(2)", yoyo: true, repeat: 1 }, 63.0);
+      tl.fromTo("#tp-footer", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4 }, 66.39);
+      tl.fromTo(".mini-vid", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, stagger: 0.06, duration: 0.25, ease: "back.out(1.6)" }, 66.6);
+
+      drawBg(0);
+      updatePip(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

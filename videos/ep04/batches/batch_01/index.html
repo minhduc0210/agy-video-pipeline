@@ -1,1 +1,202 @@
-﻿<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" /></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="10.0" data-width="1920" data-height="1080"></div></body></html>
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --ground: #f8fafc;
+        --ink: #0f172a;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--ground);
+        font-family: var(--font-display); color: var(--ink);
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+      .hud-corner {
+        position: absolute; width: 36px; height: 36px;
+        border-color: rgba(15, 23, 42, 0.72); border-style: solid;
+        z-index: 40; pointer-events: none;
+      }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px;
+        display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700;
+        letter-spacing: 0.14em; color: #0d9488; z-index: 40; pointer-events: none;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+      #pip-mascot {
+        position: absolute; width: 120px; height: 120px;
+        z-index: 45; pointer-events: none;
+        filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.25));
+      }
+      #pip-mascot img { width: 100%; height: 100%; object-fit: contain; }
+
+      #split-grid {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        gap: 40px; padding-bottom: 36px; z-index: 10;
+        perspective: 1200px;
+      }
+      .phone-card {
+        width: 430px; height: 764px;
+        background: #0f172a; border-radius: 26px;
+        border: 3px solid #1e293b;
+        box-shadow: 0 28px 64px rgba(15, 23, 42, 0.24);
+        overflow: hidden; position: relative;
+        opacity: 0;
+      }
+      .phone-card video {
+        width: 100%; height: 100%; object-fit: cover; display: block;
+      }
+      .card-dim {
+        position: absolute; inset: 0; background: rgba(2, 6, 23, 0.55);
+        opacity: 0; pointer-events: none; z-index: 12;
+      }
+      .q-mark {
+        position: absolute; top: 22px; right: 22px;
+        width: 48px; height: 48px; border-radius: 50%;
+        background: rgba(15, 23, 42, 0.85); border: 2px solid #f59e0b;
+        color: #fde68a; font-family: var(--font-mono); font-size: 24px; font-weight: 900;
+        display: flex; align-items: center; justify-content: center;
+        z-index: 16; opacity: 0; box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+      }
+      .quota-track {
+        position: absolute; bottom: 0; left: 0; right: 0; height: 10px;
+        background: rgba(15, 23, 42, 0.85); z-index: 18; opacity: 0;
+      }
+      .quota-fill {
+        height: 100%; width: 100%; border-radius: 0 4px 4px 0;
+        background: linear-gradient(90deg, #14b8a6, #38bdf8);
+      }
+      #energy-svg {
+        position: absolute; inset: 0; width: 1920px; height: 1080px;
+        z-index: 25; pointer-events: none; opacity: 0;
+      }
+      #agy-core {
+        position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+        width: 84px; height: 84px;
+        display: flex; align-items: center; justify-content: center;
+        filter: drop-shadow(0 14px 32px rgba(15, 23, 42, 0.25));
+        z-index: 30; opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="25.0" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>AGY // 01_THE_EXPERIMENT</span></div>
+
+      <div id="pip-mascot"><img src="assets/pip_transparent.svg" alt="Pip" /></div>
+      <audio id="vo-batch1" src="assets/audio_batch1.wav" data-start="0" data-duration="24.98"></audio>
+
+      <div id="split-grid" data-track-index="1">
+        <div id="card-a" class="phone-card">
+          <div id="dim-a" class="card-dim"></div>
+          <div id="q-a" class="q-mark">?</div>
+          <video class="clip" src="assets/helium_pingpong.mp4" data-start="0" data-duration="25.0" muted></video>
+          <div class="quota-track"><div id="qbar-a" class="quota-fill"></div></div>
+        </div>
+        <div id="card-b" class="phone-card">
+          <div id="dim-b" class="card-dim"></div>
+          <div id="q-b" class="q-mark">?</div>
+          <video class="clip" src="assets/neon_pingpong.mp4" data-start="0" data-duration="25.0" muted></video>
+          <div class="quota-track"><div id="qbar-b" class="quota-fill"></div></div>
+        </div>
+        <div id="card-c" class="phone-card">
+          <div id="dim-c" class="card-dim"></div>
+          <div id="q-c" class="q-mark">?</div>
+          <video class="clip" src="assets/carbon_pingpong.mp4" data-start="0" data-duration="25.0" muted></video>
+          <div class="quota-track"><div id="qbar-c" class="quota-fill"></div></div>
+        </div>
+      </div>
+
+      <svg id="energy-svg" viewBox="0 0 1920 1080">
+        <path id="beam-a" d="M 490 904 Q 720 980 960 1010" stroke="#4285F4" stroke-width="3.5" fill="none" stroke-dasharray="12 10" />
+        <path id="beam-b" d="M 960 904 L 960 1010" stroke="#14b8a6" stroke-width="4" fill="none" stroke-dasharray="12 10" />
+        <path id="beam-c" d="M 1430 904 Q 1200 980 960 1010" stroke="#F59E0B" stroke-width="3.5" fill="none" stroke-dasharray="12 10" />
+      </svg>
+
+      <div id="agy-core">
+        <img src="assets/antigravity-icon.svg" alt="Antigravity" style="width:100%;height:100%;object-fit:contain;" />
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const updatePip = window.createPipFloater ? window.createPipFloater("#pip-mascot", { pipSize: 120 }) : () => {};
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          updatePip(t);
+        },
+      });
+
+      // 0.0s - 4.8s: 3D staggered entrance
+      tl.fromTo("#card-a", { opacity: 0, y: 48, rotateY: -8, scale: 0.92 }, { opacity: 1, y: 0, rotateY: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 0.15);
+      tl.fromTo("#card-b", { opacity: 0, y: 48, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 0.35);
+      tl.fromTo("#card-c", { opacity: 0, y: 48, rotateY: 8, scale: 0.92 }, { opacity: 1, y: 0, rotateY: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 0.55);
+
+      // 5.0s - 13.3s: Spotlight + Dimming sweep A -> B -> C with 3D rotating '?'
+      tl.to(["#dim-b", "#dim-c"], { opacity: 1, duration: 0.3 }, 5.0)
+        .to("#card-a", { scale: 1.04, borderColor: "#f59e0b", duration: 0.35 }, 5.0)
+        .fromTo("#q-a", { opacity: 0, scale: 0.5, rotationY: 0 }, { opacity: 1, scale: 1, rotationY: 360, duration: 0.6, ease: "back.out(1.6)" }, 5.1);
+
+      tl.to("#dim-a", { opacity: 1, duration: 0.3 }, 7.6)
+        .to("#dim-b", { opacity: 0, duration: 0.3 }, 7.6)
+        .to("#card-a", { scale: 1, borderColor: "#1e293b", duration: 0.3 }, 7.6)
+        .to("#card-b", { scale: 1.04, borderColor: "#14b8a6", duration: 0.35 }, 7.6)
+        .fromTo("#q-b", { opacity: 0, scale: 0.5, rotationY: 0 }, { opacity: 1, scale: 1, rotationY: 360, duration: 0.6, ease: "back.out(1.6)" }, 7.7);
+
+      tl.to("#dim-b", { opacity: 1, duration: 0.3 }, 10.2)
+        .to("#dim-c", { opacity: 0, duration: 0.3 }, 10.2)
+        .to("#card-b", { scale: 1, borderColor: "#1e293b", duration: 0.3 }, 10.2)
+        .to("#card-c", { scale: 1.04, borderColor: "#38bdf8", duration: 0.35 }, 10.2)
+        .fromTo("#q-c", { opacity: 0, scale: 0.5, rotationY: 0 }, { opacity: 1, scale: 1, rotationY: 360, duration: 0.6, ease: "back.out(1.6)" }, 10.3);
+
+      // Restore all 3 cards at 12.6s
+      tl.to(["#dim-a", "#dim-b", "#dim-c"], { opacity: 0, duration: 0.35 }, 12.6)
+        .to("#card-c", { scale: 1, borderColor: "#1e293b", duration: 0.35 }, 12.6);
+
+      // 13.6s - 25.0s: Quota bars + Energy pulse converging into Antigravity core
+      tl.to(".quota-track", { opacity: 1, duration: 0.35 }, 13.8);
+      tl.to("#qbar-a", { width: "80%", background: "#f59e0b", duration: 1.4, ease: "power2.out" }, 14.2);
+      tl.to("#qbar-b", { width: "96%", background: "#14b8a6", duration: 1.0, ease: "power2.out" }, 14.2);
+      tl.to("#qbar-c", { width: "77%", background: "#38bdf8", duration: 1.8, ease: "power2.out" }, 14.2);
+
+      tl.to("#energy-svg", { opacity: 1, duration: 0.4 }, 15.0);
+      tl.to(["#beam-a", "#beam-b", "#beam-c"], { strokeDashoffset: -220, duration: 9.5, ease: "none" }, 15.0);
+      tl.fromTo("#agy-core", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.8)" }, 15.2);
+
+      // 21.5s - 25.0s: Dim & blur background videos, enlarge Antigravity logo to center stage
+      tl.to("#split-grid", { opacity: 0.2, filter: "blur(10px)", duration: 0.7, ease: "power2.inOut" }, 21.5);
+      tl.to("#energy-svg", { opacity: 0, duration: 0.4 }, 21.5);
+      tl.to("#agy-core", { bottom: "50%", y: 42, scale: 3.6, duration: 0.85, ease: "back.out(1.5)" }, 21.6);
+
+      drawBg(0);
+      updatePip(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

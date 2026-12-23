@@ -1,0 +1,47 @@
+{
+  "duration": 73.27,
+  "lines": [
+    {
+      "index": 0,
+      "start": 0.0,
+      "end": 12.05,
+      "text": "Alright, Free tier gave us a working video\u2014but locked our character in place and burned twenty percent of the week. Time to turn off hard mode. Enter Neon on Pro\u2014same prompt, high thinking."
+    },
+    {
+      "index": 1,
+      "start": 12.27,
+      "end": 24.195,
+      "text": "I hit Enter at zero-eighteen, and right away you can feel the difference in how Neon plans. Instead of rushing straight into code, it maps out every pose, scene cut, and camera curve first."
+    },
+    {
+      "index": 2,
+      "start": 24.415,
+      "end": 34.94,
+      "text": "Then it renders its own test frames, spots any alignment issues, and fixes them before touching the final export. Seven minutes flat\u2014and the whole Short was done."
+    },
+    {
+      "index": 3,
+      "start": 35.16,
+      "end": 46.31,
+      "text": "What changed? Everything. Look at the output: our astronaut actually grabs the glowing coin, throws his hands up in panic, and sprints across the ground as the vortex opens."
+    },
+    {
+      "index": 4,
+      "start": 46.53,
+      "end": 54.205,
+      "text": "The purple-gold accretion disk warps the background smoothly, and the pacing locks onto every single beat of the voiceover."
+    },
+    {
+      "index": 5,
+      "start": 54.425,
+      "end": 66.175,
+      "text": "And here's the wild part\u2014check the quota meter. Neon used just four percent of the five-hour session, dropping from ninety to eighty-six percent, and only two percent of the weekly cap."
+    },
+    {
+      "index": 6,
+      "start": 66.395,
+      "end": 73.27,
+      "text": "Do the math: that's roughly twenty-five Shorts per five-hour session, and fifty a week\u2014without breaking a sweat."
+    }
+  ]
+}

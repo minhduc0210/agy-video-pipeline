@@ -1,1 +1,276 @@
-﻿<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" /></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="10.0" data-width="1920" data-height="1080"></div></body></html>
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --ground: #f8fafc;
+        --ink: #0f172a;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--ground);
+        font-family: var(--font-display); color: var(--ink);
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+      .hud-corner {
+        position: absolute; width: 36px; height: 36px;
+        border-color: rgba(15, 23, 42, 0.72); border-style: solid;
+        z-index: 40; pointer-events: none;
+      }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px;
+        display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700;
+        letter-spacing: 0.14em; color: #0d9488; z-index: 40; pointer-events: none;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+      #pip-mascot {
+        position: absolute; width: 120px; height: 120px;
+        z-index: 45; pointer-events: none;
+        filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.25));
+      }
+      #pip-mascot img { width: 100%; height: 100%; object-fit: contain; }
+
+      /* Main Video Stage (0s - 65.66s) */
+      #video-stage {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        z-index: 10; opacity: 0;
+      }
+      .vid-frame {
+        width: 1460px; height: 780px; border-radius: 22px; overflow: hidden;
+        border: 3px solid #0f172a; background: #070707;
+        box-shadow: 0 32px 80px rgba(15, 23, 42, 0.28);
+        position: relative;
+      }
+      #exec-vid {
+        width: 100%; height: 100%; object-fit: cover; display: block;
+        transform-origin: 50% 52%;
+      }
+
+      /* Editorial Minimal Spec Card (0s - 7.5s, inspired by clean tech breakdowns) */
+      #prompt-overlay {
+        position: absolute; top: 88px; right: 96px;
+        width: 310px; padding: 24px 28px; border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+        display: flex; flex-direction: column; gap: 4px;
+        z-index: 25; pointer-events: none; opacity: 0;
+      }
+      .spec-k { font-size: 16px; font-weight: 500; color: #64748b; }
+      .spec-v { font-size: 46px; font-weight: 900; color: #0f172a; letter-spacing: -0.03em; line-height: 1.05; }
+      .spec-sub { font-size: 16px; font-weight: 500; color: #475569; margin-top: 2px; }
+
+      /* Stopwatch & Render Pill */
+      #stopwatch-pill {
+        position: absolute; top: 44px; right: 96px;
+        padding: 10px 24px; border-radius: 999px;
+        background: #0f172a; border: 2px solid #14b8a6; color: #f8fafc;
+        font-family: var(--font-mono); font-size: 22px; font-weight: 900;
+        display: flex; align-items: center; gap: 12px;
+        z-index: 35; opacity: 0;
+      }
+      #cmd-ring {
+        position: absolute; top: 56.5%; left: 56%; transform: translate(-50%, -50%);
+        width: 520px; height: 44px; border-radius: 10px;
+        border: 3px solid #14b8a6; box-shadow: 0 0 26px rgba(20, 184, 166, 0.7);
+        z-index: 22; opacity: 0; pointer-events: none;
+      }
+      #render-bar-pill {
+        position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%);
+        padding: 12px 28px; border-radius: 999px;
+        background: rgba(15, 23, 42, 0.94); border: 2px solid #38bdf8; color: #bae6fd;
+        font-family: var(--font-mono); font-size: 16px; font-weight: 800;
+        z-index: 35; opacity: 0;
+      }
+
+      /* Spaceman Freeze Spotlight (47.17s - 56.04s) */
+      #pose-spotlight {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+        z-index: 28; opacity: 0; pointer-events: none;
+      }
+      #pose-svg-wrap {
+        width: 380px; height: 420px;
+        filter: drop-shadow(0 24px 60px rgba(20, 184, 166, 0.35));
+      }
+      #pose-svg-wrap img { width: 100%; height: 100%; object-fit: contain; }
+      .pose-note {
+        padding: 18px 26px; border-radius: 16px;
+        background: rgba(15, 23, 42, 0.94); border: 2px solid #f59e0b; color: #fde68a;
+        font-family: var(--font-mono); font-size: 20px; font-weight: 800;
+      }
+
+      /* Stage 3: Upgraded Quota Donut + 5-Slot Cap (65.66s - 80.0s) */
+      #quota-stage {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center; gap: 56px;
+        z-index: 30; opacity: 0;
+      }
+      .donut-card {
+        width: 420px; padding: 36px; border-radius: 26px;
+        background: #0f172a; border: 2.5px solid #f59e0b; color: #f8fafc;
+        display: flex; flex-direction: column; align-items: center; gap: 18px;
+        box-shadow: 0 32px 80px rgba(15, 23, 42, 0.32);
+      }
+      .slots-card {
+        width: 540px; padding: 36px; border-radius: 26px;
+        background: #ffffff; border: 2.5px solid #cbd5e1;
+        display: flex; flex-direction: column; gap: 22px;
+        box-shadow: 0 28px 64px rgba(15, 23, 42, 0.14);
+      }
+      .slot-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+      .slot-box {
+        height: 92px; border-radius: 14px; border: 2px solid #cbd5e1;
+        background: #f1f5f9; display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        font-family: var(--font-mono); font-weight: 800; font-size: 15px; color: #64748b;
+      }
+      .slot-box.used { background: #fef3c7; border-color: #f59e0b; color: #b45309; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="80.0" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>AGY // 03_HELIUM_FREE_TEST</span></div>
+
+      <div id="pip-mascot"><img src="assets/pip_transparent.svg" alt="Pip" /></div>
+      <audio id="vo-batch3" src="assets/audio_batch3.wav" data-start="0" data-duration="79.61"></audio>
+
+      <div id="stopwatch-pill"><span style="color:#14b8a6;">⏱</span><span id="timer-val">00:00</span></div>
+
+      <div id="video-stage" data-track-index="1">
+        <div class="vid-frame">
+          <video id="exec-vid" class="clip" src="assets/helium_synced.mp4" data-start="0" data-duration="65.66" muted></video>
+          <div id="cmd-ring"></div>
+        </div>
+      </div>
+
+      <div id="prompt-overlay">
+        <div class="spec-k">Free tier · $0</div>
+        <div class="spec-v">Helium</div>
+        <div class="spec-sub">medium thinking</div>
+      </div>
+
+      <div id="render-bar-pill">RENDERING 1,080 FRAMES · MUXING AUDIO...</div>
+
+      <div id="pose-spotlight">
+        <div id="pose-svg-wrap"><img src="assets/helium_spaceman_exact.png" alt="Frozen Pose" /></div>
+        <div class="pose-note">FROZEN SINGLE POSE · FAINT WIREFRAME ARTIFACTS</div>
+      </div>
+
+      <div id="quota-stage" data-track-index="2">
+        <div class="donut-card">
+          <div style="font-family:var(--font-mono);font-size:16px;font-weight:800;color:#94a3b8;">FREE WEEKLY QUOTA</div>
+          <div style="position:relative;width:210px;height:210px;display:flex;align-items:center;justify-content:center;">
+            <svg width="210" height="210" viewBox="0 0 210 210" style="transform:rotate(-90deg);">
+              <circle cx="105" cy="105" r="84" fill="none" stroke="#1e293b" stroke-width="22"/>
+              <circle id="donut-arc" cx="105" cy="105" r="84" fill="none" stroke="#f59e0b" stroke-width="22" stroke-dasharray="527.8" stroke-dashoffset="5.3" stroke-linecap="round"/>
+            </svg>
+            <div id="q-pct" style="position:absolute;font-family:var(--font-mono);font-size:48px;font-weight:900;color:#f59e0b;">99%</div>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:20px;font-weight:800;color:#ef4444;">-20% PER 36s SHORT</div>
+        </div>
+        <div class="slots-card">
+          <div style="font-family:var(--font-mono);font-size:18px;font-weight:800;color:#0f172a;">WEEKLY OUTPUT CAP</div>
+          <div class="slot-grid">
+            <div id="slot-1" class="slot-box used"><span>#1</span><span style="font-size:12px;">USED</span></div>
+            <div id="slot-2" class="slot-box"><span>#2</span></div>
+            <div id="slot-3" class="slot-box"><span>#3</span></div>
+            <div id="slot-4" class="slot-box"><span>#4</span></div>
+            <div id="slot-5" class="slot-box"><span>#5</span></div>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:26px;font-weight:900;color:#0f172a;">CAPPED AT ~5 SHORTS / WEEK</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const updatePip = window.createPipFloater ? window.createPipFloater("#pip-mascot", { pipSize: 120 }) : () => {};
+
+      const timerEl = document.getElementById("timer-val");
+      const qPctEl = document.getElementById("q-pct");
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          updatePip(t);
+          if (t >= 7.5 && t <= 35.88) {
+            const p = (t - 7.5) / (35.88 - 7.5);
+            const sec = Math.floor(p * 310);
+            timerEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+          } else if (t > 35.88) {
+            timerEl.textContent = "05:10";
+          }
+          if (t >= 66.5 && t <= 74.5) {
+            const p = (t - 66.5) / 8.0;
+            qPctEl.textContent = `${Math.round(99 - p * 20)}%`;
+          } else if (t > 74.5) {
+            qPctEl.textContent = "79%";
+          }
+        },
+      });
+
+      // 0.00s - 7.50s: Zoom gently onto real prompt box + clean editorial spec card (top-right)
+      tl.to("#video-stage", { opacity: 1, duration: 0.3 }, 0.05);
+      tl.set("#exec-vid", { transformOrigin: "55% 88%", scale: 1.35 }, 0.05);
+      tl.fromTo("#prompt-overlay", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.2);
+
+      // 7.50s - 11.56s: Spec card fades out, zoom settles to 1x (00:30 Enter), Stopwatch starts
+      tl.to("#prompt-overlay", { opacity: 0, y: -10, duration: 0.35 }, 7.35);
+      tl.to("#exec-vid", { scale: 1.0, duration: 0.5, ease: "power2.inOut" }, 7.45);
+      tl.fromTo("#stopwatch-pill", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.35 }, 7.6);
+
+      // 19.84s - 27.45s: 02:11 frame checks at 1x + zoom & highlight box
+      tl.to("#exec-vid", { transformOrigin: "34% 48%", scale: 1.55, duration: 0.6, ease: "power2.out" }, 19.84);
+      tl.to("#cmd-ring", { opacity: 1, duration: 0.35 }, 20.3);
+
+      // 27.45s - 35.88s: Zoom out, speed up to 05:35 + Render pill
+      tl.to("#cmd-ring", { opacity: 0, duration: 0.25 }, 27.3);
+      tl.to("#exec-vid", { scale: 1.0, duration: 0.5, ease: "power2.inOut" }, 27.45);
+      tl.fromTo("#render-bar-pill", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4 }, 27.6)
+        .to("#render-bar-pill", { opacity: 0, duration: 0.3 }, 35.5);
+
+      // 35.88s - 47.17s: 06:01 -> 06:08, zoom & pan to the RIGHT edge where the rendered video player sits
+      tl.to("#exec-vid", { transformOrigin: "140% 60%", scale: 1.85, duration: 0.6, ease: "power2.out" }, 35.88);
+
+      // 47.17s - 56.04s: Darken & blur video heavily, spotlight colored Spaceman4 in center
+      tl.to("#exec-vid", { filter: "blur(12px) brightness(0.15)", duration: 0.35 }, 47.17);
+      tl.fromTo("#pose-spotlight", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 47.3);
+      tl.to("#pose-spotlight", { opacity: 0, scale: 0.9, duration: 0.3 }, 55.7);
+      tl.to("#exec-vid", { filter: "blur(0px) brightness(1)", duration: 0.3 }, 55.8);
+
+      // 65.66s - 80.0s: Quota Donut + 5-Slot Weekly Cap
+      tl.to("#video-stage", { opacity: 0, scale: 0.94, duration: 0.35 }, 65.4);
+      tl.fromTo("#quota-stage", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.5)" }, 65.66);
+      tl.to("#donut-arc", { strokeDashoffset: 110.8, duration: 8.0, ease: "power2.out" }, 66.5);
+      tl.fromTo(["#slot-1","#slot-2","#slot-3","#slot-4","#slot-5"], { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, stagger: 0.25, duration: 0.35, ease: "back.out(1.5)" }, 73.0);
+
+      drawBg(0);
+      updatePip(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

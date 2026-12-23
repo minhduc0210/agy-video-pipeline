@@ -1,0 +1,35 @@
+{
+  "duration": 52.83,
+  "lines": [
+    {
+      "index": 0,
+      "start": 0.0,
+      "end": 10.475,
+      "text": "Here's the exact test: a 36-second vertical Short about pulling a coin-sized black hole out of your pocket\u2014built in a bold, flat-vector science style."
+    },
+    {
+      "index": 1,
+      "start": 10.695,
+      "end": 23.545,
+      "text": "Now, this isn't just a raw prompt by itself. All three models ran on the exact same code-based animation engine, the same style guide, the same vector assets, and zero manual fixes from me."
+    },
+    {
+      "index": 2,
+      "start": 23.765,
+      "end": 33.215,
+      "text": "And unlike generic AI video tools that guess the pacing, I always lock the voiceover in ElevenLabs first\u2014you'll find the link in the description."
+    },
+    {
+      "index": 3,
+      "start": 33.435,
+      "end": 43.11,
+      "text": "Why does that matter? Because the narration sets the exact 36-second emotional rhythm, giving all three models one identical timeline to hit."
+    },
+    {
+      "index": 4,
+      "start": 43.33,
+      "end": 52.83,
+      "text": "Once I downloaded the track, I dropped it straight into Antigravity so each agent had to extract word timestamps and snap every scene cut to the beat."
+    }
+  ]
+}

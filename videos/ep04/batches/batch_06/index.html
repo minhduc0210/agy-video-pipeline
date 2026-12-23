@@ -1,1 +1,207 @@
-﻿<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" /></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="10.0" data-width="1920" data-height="1080"></div></body></html>
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --ground: #f8fafc;
+        --ink: #0f172a;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--ground);
+        font-family: var(--font-display); color: var(--ink);
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+      .hud-corner {
+        position: absolute; width: 36px; height: 36px;
+        border-color: rgba(15, 23, 42, 0.72); border-style: solid;
+        z-index: 40; pointer-events: none;
+      }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px;
+        display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700;
+        letter-spacing: 0.14em; color: #0d9488; z-index: 40; pointer-events: none;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+      #pip-mascot {
+        position: absolute; width: 120px; height: 120px;
+        z-index: 45; pointer-events: none;
+        filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.25));
+      }
+      #pip-mascot img { width: 100%; height: 100%; object-fit: contain; }
+
+      /* Stage 1: 3-Column Side-by-Side (0s - 29.4s) */
+      #split-grid {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center; gap: 40px;
+        z-index: 10; opacity: 0;
+      }
+      .phone-card {
+        width: 430px; height: 764px; border-radius: 24px;
+        background: #0f172a; border: 3px solid #1e293b;
+        box-shadow: 0 28px 64px rgba(15, 23, 42, 0.24);
+        overflow: hidden; position: relative;
+      }
+      .phone-card video { width: 100%; height: 100%; object-fit: cover; display: block; position: relative; z-index: 6; }
+      .poster-blur {
+        position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+        filter: blur(12px) brightness(0.45); transform: scale(1.06); z-index: 5;
+      }
+      .reveal-badge {
+        position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+        padding: 8px 20px; border-radius: 999px;
+        background: rgba(15, 23, 42, 0.92); color: #ffffff;
+        font-family: var(--font-mono); font-size: 16px; font-weight: 800;
+        letter-spacing: 0.08em; z-index: 15; white-space: nowrap;
+        border: 2px solid rgba(255,255,255,0.25);
+      }
+
+      /* Stage 2: Ego Check (29.6s - 57.0s) */
+      #ego-stage {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center; gap: 36px;
+        z-index: 15; opacity: 0;
+      }
+      .grade-card {
+        width: 420px; padding: 34px 32px; border-radius: 24px;
+        background: #ffffff; border: 2.5px solid #cbd5e1;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+        display: flex; flex-direction: column; gap: 22px;
+      }
+      .grade-card.winner {
+        border-color: #14b8a6;
+        box-shadow: 0 28px 70px rgba(20, 184, 166, 0.25);
+      }
+      .g-head { display: flex; justify-content: space-between; align-items: center; }
+      .g-name { font-size: 28px; font-weight: 900; color: #0f172a; }
+      .g-tag { padding: 5px 12px; border-radius: 999px; font-family: var(--font-mono); font-size: 13px; font-weight: 800; }
+      .g-row { display: flex; flex-direction: column; gap: 8px; }
+      .g-label { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: #475569; }
+      .g-track { width: 100%; height: 14px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+      .g-fill { height: 100%; width: 0%; border-radius: 999px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="77.0" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>AGY // 06_SIDE_BY_SIDE_&_GRADES</span></div>
+
+      <div id="pip-mascot"><img src="assets/pip_transparent.svg" alt="Pip" /></div>
+      <audio id="vo-p1" src="assets/audio_batch6_p1.wav" data-start="0" data-duration="10.90"></audio>
+      <audio id="vo-el" src="assets/ep04_demo_voiceover_90.mp3" data-start="11.2" data-duration="35.97"></audio>
+      <audio id="vo-p2" src="assets/audio_batch6_p2.wav" data-start="49.5" data-duration="27.34"></audio>
+
+      <div id="split-grid" data-track-index="1">
+        <div id="col-h" class="phone-card">
+          <img class="poster-blur" src="assets/helium_f0.jpg" />
+          <div class="reveal-badge" style="border-color:#f59e0b;color:#fde68a;">HELIUM · FREE ($0)</div>
+          <video class="clip" src="assets/helium_demo.mp4" data-start="11.2" data-duration="35.97" muted></video>
+        </div>
+        <div id="col-n" class="phone-card">
+          <img class="poster-blur" src="assets/neon_f0.jpg" />
+          <div class="reveal-badge" style="border-color:#14b8a6;color:#5eead4;">NEON · PRO</div>
+          <video class="clip" src="assets/neon_demo.mp4" data-start="11.2" data-duration="35.97" muted></video>
+        </div>
+        <div id="col-c" class="phone-card">
+          <img class="poster-blur" src="assets/carbon_f0.jpg" />
+          <div class="reveal-badge" style="border-color:#38bdf8;color:#bae6fd;">CARBON · PRO</div>
+          <video class="clip" src="assets/carbon_demo.mp4" data-start="11.2" data-duration="35.97" muted></video>
+        </div>
+      </div>
+
+      <div id="ego-stage" data-track-index="2">
+        <div id="gc-h" class="grade-card">
+          <div class="g-head"><span class="g-name">Helium</span><span class="g-tag" style="background:#fef3c7;color:#b45309;">FREE ($0)</span></div>
+          <div class="g-row">
+            <div class="g-label"><span>SELF-GRADE</span><span style="color:#0f172a;">7.5 / 10</span></div>
+            <div class="g-track"><div id="sh" class="g-fill" style="background:#94a3b8;"></div></div>
+          </div>
+          <div class="g-row">
+            <div class="g-label"><span>CREATOR GRADE</span><span style="color:#dc2626;">5.5 / 10</span></div>
+            <div class="g-track"><div id="ch" class="g-fill" style="background:#ef4444;"></div></div>
+          </div>
+        </div>
+
+        <div id="gc-n" class="grade-card">
+          <div class="g-head"><span class="g-name">Neon</span><span class="g-tag" style="background:#ccfbf1;color:#0f766e;">SWEET SPOT</span></div>
+          <div class="g-row">
+            <div class="g-label"><span>SELF-GRADE</span><span style="color:#0f172a;">8.5 / 10</span></div>
+            <div class="g-track"><div id="sn" class="g-fill" style="background:#94a3b8;"></div></div>
+          </div>
+          <div class="g-row">
+            <div class="g-label"><span>CREATOR GRADE</span><span style="color:#0d9488;">8.5 / 10</span></div>
+            <div class="g-track"><div id="cn" class="g-fill" style="background:#14b8a6;"></div></div>
+          </div>
+        </div>
+
+        <div id="gc-c" class="grade-card">
+          <div class="g-head"><span class="g-name">Carbon</span><span class="g-tag" style="background:#e0f2fe;color:#0369a1;">PRO HEAVY</span></div>
+          <div class="g-row">
+            <div class="g-label"><span>SELF-GRADE</span><span style="color:#0f172a;">9.0 / 10</span></div>
+            <div class="g-track"><div id="sc" class="g-fill" style="background:#94a3b8;"></div></div>
+          </div>
+          <div class="g-row">
+            <div class="g-label"><span>CREATOR GRADE</span><span style="color:#0284c7;">8.8 / 10</span></div>
+            <div class="g-track"><div id="cc" class="g-fill" style="background:#38bdf8;"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const updatePip = window.createPipFloater ? window.createPipFloater("#pip-mascot", { pipSize: 120 }) : () => {};
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          updatePip(t);
+        },
+      });
+
+      // Stage 1 (0s - 11.2s intro with blurred 00:00 frame & centered badge -> 11.2s - 47.17s full 36s ElevenLabs head-to-head)
+      tl.set(".reveal-badge", { top: "50%", yPercent: -50, scale: 1.25 }, 0);
+      tl.fromTo("#split-grid", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.45 }, 0.1);
+      tl.to(".poster-blur", { opacity: 0, duration: 0.25 }, 11.15);
+      tl.to(".reveal-badge", { top: "18px", yPercent: 0, scale: 1, duration: 0.35, ease: "power2.out" }, 11.15);
+      tl.to("#split-grid", { opacity: 0, scale: 0.94, duration: 0.35 }, 47.25);
+
+      // Stage 2 (49.5s - 77.0s, 2s pause after 47.17s): Ego Check
+      tl.fromTo("#ego-stage", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 49.5);
+      tl.to("#sh", { width: "75%", duration: 0.7, ease: "power2.out" }, 52.0);
+      tl.to("#sn", { width: "85%", duration: 0.7, ease: "power2.out" }, 54.5);
+      tl.to("#sc", { width: "90%", duration: 0.7, ease: "power2.out" }, 57.5);
+
+      tl.to("#ch", { width: "55%", duration: 0.7, ease: "power2.out" }, 61.5);
+      tl.to("#cc", { width: "88%", duration: 0.7, ease: "power2.out" }, 66.0);
+      tl.to("#cn", { width: "85%", duration: 0.7, ease: "power2.out" }, 69.5);
+      tl.to("#gc-n", { scale: 1.06, borderColor: "#14b8a6", duration: 0.45, ease: "back.out(1.6)" }, 70.0);
+
+      drawBg(0);
+      updatePip(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

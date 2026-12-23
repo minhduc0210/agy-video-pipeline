@@ -1,1 +1,306 @@
-﻿<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" /></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="10.0" data-width="1920" data-height="1080"></div></body></html>
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --ground: #f8fafc;
+        --ink: #0f172a;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--ground);
+        font-family: var(--font-display); color: var(--ink);
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+      .hud-corner {
+        position: absolute; width: 36px; height: 36px;
+        border-color: rgba(15, 23, 42, 0.72); border-style: solid;
+        z-index: 40; pointer-events: none;
+      }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px;
+        display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700;
+        letter-spacing: 0.14em; color: #0d9488; z-index: 40; pointer-events: none;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+      #pip-mascot {
+        position: absolute; width: 120px; height: 120px;
+        z-index: 45; pointer-events: none;
+        filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.25));
+      }
+      #pip-mascot img { width: 100%; height: 100%; object-fit: contain; }
+
+      /* Scene 1: Orbital Blueprint (0s - 23.6s) */
+      #orbital-stage {
+        position: absolute; inset: 0; z-index: 10; opacity: 0;
+      }
+      #orbital-beams {
+        position: absolute; inset: 0; width: 1920px; height: 1080px;
+        z-index: 11; pointer-events: none; opacity: 0;
+      }
+      .orb-asset {
+        position: absolute; top: 50%; left: 50%;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+        filter: drop-shadow(0 20px 40px rgba(15, 23, 42, 0.18));
+        opacity: 0; z-index: 14;
+        transform: translate(-50%, -50%);
+      }
+      #orb-spaceman img { width: 270px; height: 290px; object-fit: contain; }
+      #orb-coin img { width: 170px; height: 170px; object-fit: contain; }
+      #orb-earth img { width: 210px; height: 210px; object-fit: contain; }
+      .orb-name {
+        padding: 4px 12px; border-radius: 999px;
+        background: rgba(15, 23, 42, 0.86); color: #5eead4;
+        font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+
+      #code-ring-svg {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        width: 310px; height: 310px; z-index: 12; pointer-events: none; opacity: 0;
+      }
+      #no-hands-badge {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        width: 110px; height: 110px; border-radius: 50%;
+        background: rgba(15, 23, 42, 0.92); border: 3px solid #ef4444;
+        box-shadow: 0 0 40px rgba(239, 68, 68, 0.55);
+        display: flex; align-items: center; justify-content: center;
+        z-index: 20; opacity: 0; pointer-events: none;
+      }
+      #gear-core {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        width: 210px; height: 210px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(20, 184, 166, 0.22), rgba(15, 23, 42, 0.04));
+        border: 3px solid #14b8a6;
+        box-shadow: 0 0 60px rgba(20, 184, 166, 0.35);
+        display: flex; align-items: center; justify-content: center;
+        z-index: 13; opacity: 0;
+      }
+
+      /* Scene 2: ElevenLabs Hero Logo + Screen Recording + Live Waveform (23.8s - 53.0s) */
+      #el-hero-logo {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        width: 340px; height: 180px;
+        display: flex; align-items: center; justify-content: center;
+        filter: drop-shadow(0 20px 40px rgba(15, 23, 42, 0.22));
+        z-index: 30; opacity: 0; pointer-events: none;
+      }
+      #el-hero-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+      #desc-arrow-badge {
+        position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%);
+        padding: 12px 26px; border-radius: 999px;
+        background: #0f172a; border: 2px solid #f59e0b; color: #fde68a;
+        font-family: var(--font-mono); font-size: 16px; font-weight: 800;
+        display: flex; align-items: center; gap: 10px;
+        box-shadow: 0 14px 36px rgba(245, 158, 11, 0.35);
+        z-index: 32; opacity: 0; pointer-events: none;
+      }
+      #el-stage {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 20px; z-index: 12; opacity: 0;
+      }
+      .el-frame {
+        width: 1340px; height: 754px; border-radius: 22px; overflow: hidden;
+        border: 3px solid #0f172a; background: #0f172a;
+        box-shadow: 0 32px 80px rgba(15, 23, 42, 0.25);
+      }
+      .el-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+      #waveform-wrap {
+        width: 1340px; height: 84px; border-radius: 16px;
+        background: #141416; border: 1.5px solid #27272a;
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.35);
+        display: flex; align-items: center; justify-content: center;
+        padding: 0 28px; opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="53.0" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>AGY // 02_THE_RULES_&_VOICE</span></div>
+
+      <div id="pip-mascot"><img src="assets/pip_transparent.svg" alt="Pip" /></div>
+      <audio id="vo-batch2" src="assets/audio_batch2.wav" data-start="0" data-duration="52.83"></audio>
+
+      <!-- Scene 1: Orbital Blueprint -->
+      <div id="orbital-stage" data-track-index="1">
+        <svg id="orbital-beams" viewBox="0 0 1920 1080">
+          <path id="beam-1" d="M 440 380 Q 680 460 960 540" stroke="#14b8a6" stroke-width="4" fill="none" stroke-dasharray="14 10" />
+          <path id="beam-2" d="M 1480 290 Q 1240 410 960 540" stroke="#f59e0b" stroke-width="4" fill="none" stroke-dasharray="14 10" />
+          <path id="beam-3" d="M 1480 810 Q 1240 670 960 540" stroke="#38bdf8" stroke-width="4" fill="none" stroke-dasharray="14 10" />
+        </svg>
+
+        <svg id="code-ring-svg" viewBox="0 0 310 310">
+          <defs><path id="ring-path" d="M 155,155 m -125,0 a 125,125 0 1,1 250,0 a 125,125 0 1,1 -250,0"/></defs>
+          <text fill="#0d9488" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" letter-spacing="3.5">
+            <textPath href="#ring-path">ENGINE · STYLE.MD · CANVAS_2D · THREE_JS · ZERO_FIXES · </textPath>
+          </text>
+        </svg>
+
+        <div id="no-hands-badge">
+          <svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4l16 16"/><path d="M18 11V6a2 2 0 0 0-4 0v2"/><path d="M14 10V4a2 2 0 0 0-4 0v4"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8l-1.46-1.46a2 2 0 0 0-2.83 2.83L7 20.66A4 4 0 0 0 9.83 22H15a5 5 0 0 0 5-5v-3"/>
+          </svg>
+        </div>
+
+        <div id="gear-core">
+          <img id="gear-svg" src="assets/settings-svgrepo-com.svg" alt="Engine" style="width:120px;height:120px;object-fit:contain;" />
+        </div>
+
+        <div id="orb-spaceman" class="orb-asset"><img src="assets/Spaceman4_colored.svg" alt="Spaceman4" /><span class="orb-name">spaceman.svg</span></div>
+        <div id="orb-coin" class="orb-asset"><img src="assets/coin.svg" alt="Coin" /><span class="orb-name">coin.svg</span></div>
+        <div id="orb-earth" class="orb-asset"><img src="assets/earth.svg" alt="Earth" /><span class="orb-name">earth.svg</span></div>
+      </div>
+
+      <!-- Scene 2: ElevenLabs Hero Logo + Screen Recording + Live Waveform -->
+      <div id="el-hero-logo"><img src="assets/elevenlabs-logo.svg" alt="ElevenLabs" /></div>
+      <div id="desc-arrow-badge">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+        <span>LINK IN DESCRIPTION</span>
+      </div>
+
+      <div id="el-stage" data-track-index="2">
+        <div class="el-frame">
+          <video class="clip" src="assets/ep04_elevenlabs_screen_recording.mp4" data-start="23.8" data-duration="29.2" data-playback-rate="4.5" muted></video>
+        </div>
+        <div id="waveform-wrap">
+          <svg id="wave-svg" width="1280" height="60" viewBox="0 0 1280 60">
+            <g id="wave-bars"></g>
+            <circle id="bm-1" cx="120" cy="30" r="8" fill="#f59e0b" opacity="0" />
+            <circle id="bm-2" cx="370" cy="30" r="8" fill="#f59e0b" opacity="0" />
+            <circle id="bm-3" cx="640" cy="30" r="8" fill="#f59e0b" opacity="0" />
+            <circle id="bm-4" cx="910" cy="30" r="8" fill="#f59e0b" opacity="0" />
+            <circle id="bm-5" cx="1160" cy="30" r="8" fill="#f59e0b" opacity="0" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const updatePip = window.createPipFloater ? window.createPipFloater("#pip-mascot", { pipSize: 120 }) : () => {};
+
+      // Real 80-bar waveform extracted from ep04_demo_voiceover.mp3
+      const REAL_PEAKS = [0.856,0.628,0.506,0.471,0.541,0.396,0.08,0.08,0.333,0.718,0.669,0.188,0.34,0.315,0.199,0.08,0.642,0.861,0.348,0.538,0.396,0.08,0.739,0.903,0.903,0.111,0.925,0.776,0.768,0.9,0.857,0.902,0.666,0.912,0.329,0.928,0.893,0.943,0.894,0.912,0.729,0.895,0.89,0.69,0.853,0.876,0.833,0.899,0.819,0.888,0.894,0.845,0.876,0.858,0.361,1.0,0.867,0.973,0.919,0.901,0.08,0.899,0.647,0.871,0.936,0.921,0.788,0.919,0.903,0.907,0.872,0.08,0.208,0.418,0.322,0.441,0.377,0.137,0.16,0.08];
+      const barsG = document.getElementById("wave-bars");
+      const barEls = [];
+      for (let i = 0; i < REAL_PEAKS.length; i++) {
+        const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        const h = Math.max(6, REAL_PEAKS[i] * 46);
+        r.setAttribute("x", String(i * 16));
+        r.setAttribute("y", String(30 - h / 2));
+        r.setAttribute("width", "8");
+        r.setAttribute("height", h.toFixed(1));
+        r.setAttribute("rx", "4");
+        r.setAttribute("fill", "#52525b");
+        barsG.appendChild(r);
+        barEls.push(r);
+      }
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          updatePip(t);
+          // Dynamic circular orbit around Gear Core (10.7s - 23.6s) + gentle float before 10.7s
+          if (t < 24) {
+            const orbitMix = t < 10.7 ? 0 : Math.min(1, (t - 10.7) / 1.5);
+            const ang = t < 10.7 ? 0 : (t - 10.7) * 0.65;
+            const rx = 430, ry = 230;
+            const base = [
+              { id: "#orb-spaceman", beam: "beam-1", a: Math.PI * 0.85, sx: -460, sy: -60 },
+              { id: "#orb-coin", beam: "beam-2", a: -Math.PI * 0.25, sx: 460, sy: -150 },
+              { id: "#orb-earth", beam: "beam-3", a: Math.PI * 0.5, sx: 0, sy: 260 },
+            ];
+            base.forEach((b, idx) => {
+              const ox = Math.cos(b.a + ang) * rx;
+              const oy = Math.sin(b.a + ang) * ry;
+              const x = b.sx * (1 - orbitMix) + ox * orbitMix;
+              const y = b.sy * (1 - orbitMix) + oy * orbitMix + Math.sin(t * 2.2 + idx) * 10;
+              gsap.set(b.id, { x, y });
+              const sx = 960 + x, sy = 540 + y;
+              const cx = 960 + x * 0.45 - y * 0.15, cy = 540 + y * 0.45 + x * 0.15;
+              const beamEl = document.getElementById(b.beam);
+              if (beamEl) beamEl.setAttribute("d", `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} 960 540`);
+            });
+          }
+          if (t >= 43.3) {
+            const prog = Math.min(1, Math.max(0, (t - 43.3) / 9.7));
+            const activeCount = Math.floor(prog * barEls.length);
+            barEls.forEach((el, idx) => {
+              el.setAttribute("fill", idx <= activeCount ? "#f4f4f5" : "#52525b");
+            });
+          }
+        },
+      });
+
+      // Scene 1 (0.0s - 23.6s): Zoom/bounce spotlight -> Circular Orbit around Gear Core
+      tl.to("#orbital-stage", { opacity: 1, duration: 0.25 }, 0.1);
+      tl.fromTo("#orb-spaceman", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1.18, duration: 0.65, ease: "back.out(1.7)" }, 0.3)
+        .to("#orb-spaceman", { scale: 1, duration: 0.5 }, 2.8);
+      tl.fromTo("#orb-coin", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1.22, duration: 0.65, ease: "back.out(1.7)" }, 3.1)
+        .to("#orb-coin", { scale: 1, duration: 0.5 }, 5.8);
+      tl.fromTo("#orb-earth", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1.18, duration: 0.65, ease: "back.out(1.7)" }, 6.1)
+        .to("#orb-earth", { scale: 1, duration: 0.5 }, 9.2);
+
+      tl.fromTo("#gear-core", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.7)" }, 10.8);
+      tl.to("#gear-svg", { rotation: 360, duration: 12.5, ease: "none" }, 10.8);
+      tl.to("#code-ring-svg", { opacity: 1, duration: 0.4 }, 11.2);
+      tl.to("#code-ring-svg", { rotation: -360, duration: 12.0, ease: "none" }, 11.2);
+      tl.fromTo("#no-hands-badge", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1.15, duration: 0.45, ease: "back.out(1.8)" }, 18.8)
+        .to("#no-hands-badge", { opacity: 0, scale: 0.85, duration: 0.4 }, 22.4);
+      tl.to("#orbital-beams", { opacity: 1, duration: 0.4 }, 11.2);
+      tl.to(["#beam-1", "#beam-2", "#beam-3"], { strokeDashoffset: -260, duration: 12.0, ease: "none" }, 11.2);
+
+      tl.to("#orbital-stage", { opacity: 0, scale: 0.92, duration: 0.4, ease: "power2.in" }, 23.3);
+
+      // Scene 2 (23.8s - 53.0s): Screen recording starts immediately -> ElevenLabs logo spotlight at 29.8s -> Link in description at 31.5s -> Live Waveform at 43.3s
+      tl.fromTo("#el-stage", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 23.8);
+
+      // "ElevenLabs" spoken (~29.8s): dim & blur video, pop ElevenLabs logo large at center
+      tl.to("#el-stage", { opacity: 0.2, filter: "blur(10px)", duration: 0.35 }, 29.7);
+      tl.fromTo("#el-hero-logo", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1.35, duration: 0.45, ease: "back.out(1.7)" }, 29.8)
+        .to("#el-hero-logo", { opacity: 0, scale: 0.85, duration: 0.35, ease: "power2.in" }, 31.2);
+      tl.to("#el-stage", { opacity: 1, filter: "blur(0px)", duration: 0.35 }, 31.3);
+
+      // "link in the description" spoken (~31.5s): downward arrow badge
+      tl.fromTo("#desc-arrow-badge", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.35, ease: "back.out(1.7)" }, 31.5)
+        .to("#desc-arrow-badge", { y: 8, duration: 0.35, yoyo: true, repeat: 2, ease: "power1.inOut" }, 31.9)
+        .to("#desc-arrow-badge", { opacity: 0, duration: 0.3 }, 34.0);
+      tl.fromTo("#waveform-wrap", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 43.3);
+      tl.to("#bm-1", { opacity: 1, scale: 1.4, duration: 0.25, yoyo: true, repeat: 1 }, 44.2);
+      tl.to("#bm-2", { opacity: 1, scale: 1.4, duration: 0.25, yoyo: true, repeat: 1 }, 45.8);
+      tl.to("#bm-3", { opacity: 1, scale: 1.4, duration: 0.25, yoyo: true, repeat: 1 }, 47.4);
+      tl.to("#bm-4", { opacity: 1, scale: 1.4, duration: 0.25, yoyo: true, repeat: 1 }, 49.0);
+      tl.to("#bm-5", { opacity: 1, scale: 1.4, duration: 0.25, yoyo: true, repeat: 1 }, 50.6);
+
+      drawBg(0);
+      updatePip(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
