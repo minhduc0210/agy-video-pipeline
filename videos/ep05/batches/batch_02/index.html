@@ -1,1 +1,1095 @@
-﻿<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" /></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="10.0" data-width="1920" data-height="1080"></div></body></html>
+﻿<!DOCTYPE html>
+<html lang="en" data-resolution="landscape">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>EP05 Batch 2 — Setup &amp; Repo Anatomy (v2)</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="assets/antigravity_bg.js"></script>
+  <script src="assets/pip_float.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+
+    #bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 0;
+    }
+
+    /* HUD 4 corners */
+    .hud-corner {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-color: rgba(15, 23, 42, 0.28);
+      border-style: solid;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .hc-tl {
+      top: 26px;
+      left: 26px;
+      border-width: 3px 0 0 3px;
+    }
+
+    .hc-tr {
+      top: 26px;
+      right: 26px;
+      border-width: 3px 3px 0 0;
+    }
+
+    .hc-bl {
+      bottom: 26px;
+      left: 26px;
+      border-width: 0 0 3px 3px;
+    }
+
+    .hc-br {
+      bottom: 26px;
+      right: 26px;
+      border-width: 0 3px 3px 0;
+    }
+
+    .hud-label {
+      position: absolute;
+      top: 34px;
+      left: 68px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: #334155;
+    }
+
+    .hud-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2563eb;
+    }
+
+    /* Intro Timer */
+    #intro-timer {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 30;
+      text-align: center;
+      background: #0f172a;
+      color: #ffffff;
+      border: 5px solid #2563eb;
+      border-radius: 28px;
+      padding: 36px 72px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    }
+
+    #intro-timer .t-num {
+      font-size: 120px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: #38bdf8;
+      line-height: 1;
+    }
+
+    #intro-timer .t-sub {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #cbd5e1;
+      margin-top: 10px;
+    }
+
+    /* Main Screen Stage (with inner zoom wrapper) */
+    #screen-frame {
+      position: absolute;
+      left: 160px;
+      top: 106px;
+      width: 1600px;
+      height: 860px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #0d1117;
+      border: 4px solid #0f172a;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+      z-index: 10;
+      opacity: 0;
+    }
+
+    #screen-zoom {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+    }
+
+    .rec-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+    }
+
+    /* Red Hand-Drawn Highlight Circle Overlay */
+    #red-ring {
+      position: absolute;
+      z-index: 36;
+      pointer-events: none;
+      opacity: 0;
+      width: 340px;
+      height: 110px;
+      border: 7px solid #ef4444;
+      border-radius: 999px;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.65);
+    }
+
+    /* PowerShell Error UI (Exact recreation of Reference #1, sanitized path) */
+    #ps-error {
+      position: absolute;
+      left: 190px;
+      top: 200px;
+      width: 1540px;
+      height: 640px;
+      background: #181818;
+      border: 3px solid #333333;
+      border-radius: 14px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+      z-index: 26;
+      opacity: 0;
+      overflow: hidden;
+      font-family: ui-monospace, monospace;
+      color: #cccccc;
+    }
+
+    .ps-tabs {
+      height: 52px;
+      background: #1f1f1f;
+      border-bottom: 1px solid #2e2e2e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      font-size: 16px;
+      letter-spacing: 0.06em;
+      color: #888888;
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+    }
+
+    .ps-tabs .active-tab {
+      color: #ffffff;
+      border-bottom: 2px solid #ffffff;
+      padding: 14px 0;
+    }
+
+    .ps-body {
+      padding: 34px 36px;
+      font-size: 24px;
+      line-height: 1.55;
+    }
+
+    .ps-cmd {
+      color: #dcdcaa;
+    }
+
+    .ps-red {
+      color: #f14c4c;
+    }
+
+    /* Windows Explorer UI (Exact recreation of Reference #2: Monochrome system icons + Yellow folders only) */
+    #win-explorer {
+      position: absolute;
+      left: 190px;
+      top: 120px;
+      width: 1540px;
+      height: 830px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 28px 75px rgba(15, 23, 42, 0.24);
+      z-index: 24;
+      opacity: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      font-family: 'Segoe UI', 'Inter', sans-serif;
+      color: #1e293b;
+    }
+
+    .we-title {
+      height: 36px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 15px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .we-ribbon {
+      height: 36px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 0 16px;
+      font-size: 15px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .we-ribbon .file-btn {
+      background: #1d4ed8;
+      color: #ffffff;
+      padding: 6px 18px;
+      margin-left: -16px;
+      font-weight: 600;
+    }
+
+    .we-addr {
+      height: 44px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 18px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 15px;
+      color: #475569;
+    }
+
+    .we-path {
+      flex: 1;
+      height: 30px;
+      border: 1px solid #cbd5e1;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #0f172a;
+    }
+
+    .we-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 260px 1fr 240px;
+    }
+
+    .we-nav {
+      border-right: 1px solid #e2e8f0;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 16px;
+      color: #334155;
+    }
+
+    .we-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+
+    .we-nav-item.sel {
+      background: #e2e8f0;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .we-list {
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .we-head {
+      display: grid;
+      grid-template-columns: 1fr 200px 160px;
+      font-size: 14px;
+      color: #64748b;
+      padding: 6px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .we-row {
+      display: grid;
+      grid-template-columns: 1fr 200px 160px;
+      align-items: center;
+      padding: 10px 12px;
+      font-size: 17px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+    }
+
+    .we-row.selected {
+      background: #cce8ff;
+      border-color: #99d1ff;
+      font-weight: 600;
+    }
+
+    .we-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .we-preview {
+      border-left: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 15px;
+    }
+
+    /* Antigravity IDE Spotlight */
+    #ide-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      opacity: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .ide-row {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+
+    .ide-pill {
+      padding: 18px 34px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      font-size: 28px;
+      font-weight: 800;
+      color: #64748b;
+    }
+
+    .ide-main {
+      padding: 28px 48px;
+      border-radius: 26px;
+      background: #0f172a;
+      color: #ffffff;
+      border: 5px solid #2563eb;
+      box-shadow: 0 20px 50px rgba(37, 99, 235, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 46px;
+      font-weight: 900;
+    }
+
+    #no-code-badge {
+      padding: 14px 32px;
+      border-radius: 999px;
+      background: #10b981;
+      color: #ffffff;
+      border: 4px solid #0f172a;
+      font-size: 28px;
+      font-weight: 900;
+      box-shadow: 6px 6px 0 #0f172a;
+      opacity: 0;
+    }
+
+    /* Animated Visual Tree Diagram (Minimal Text, Heavy Visuals) */
+    #tree-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      opacity: 0;
+    }
+
+    .tree-root-node {
+      position: absolute;
+      left: 50%;
+      top: 120px;
+      transform: translateX(-50%);
+      padding: 18px 42px;
+      border-radius: 18px;
+      background: #0f172a;
+      color: #facc15;
+      font-size: 36px;
+      font-weight: 900;
+      font-family: ui-monospace, monospace;
+      border: 4px solid #2563eb;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.25);
+    }
+
+    .tree-node {
+      position: absolute;
+      top: 360px;
+      width: 460px;
+      height: 480px;
+      background: #ffffff;
+      border: 4px solid #cbd5e1;
+      border-radius: 28px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.1);
+      opacity: 0.25;
+    }
+
+    #tn-skills {
+      left: 160px;
+    }
+
+    #tn-styles {
+      left: 730px;
+    }
+
+    #tn-core {
+      left: 1300px;
+    }
+
+    .tn-name {
+      font-size: 40px;
+      font-weight: 900;
+      font-family: ui-monospace, monospace;
+      color: #0f172a;
+    }
+
+    .tn-visual {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Floating UI Pills & Checklists */
+    .float-toast {
+      position: absolute;
+      z-index: 35;
+      padding: 14px 28px;
+      border-radius: 16px;
+      font-size: 26px;
+      font-weight: 900;
+      border: 4px solid #0f172a;
+      box-shadow: 6px 6px 0 #0f172a;
+      opacity: 0;
+    }
+
+    #toast-copied {
+      right: 210px;
+      top: 150px;
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    #toast-cmd {
+      left: 210px;
+      bottom: 145px;
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: ui-monospace, monospace;
+    }
+
+    #os-pills {
+      position: absolute;
+      left: 50%;
+      bottom: 138px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 18px;
+      z-index: 35;
+      opacity: 0;
+    }
+
+    .os-pill {
+      padding: 12px 28px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 3px solid #0f172a;
+      font-size: 24px;
+      font-weight: 800;
+      box-shadow: 4px 4px 0 #0f172a;
+    }
+
+    .os-pill.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    #wizard-pills {
+      position: absolute;
+      right: 210px;
+      bottom: 145px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      z-index: 35;
+      opacity: 0;
+    }
+
+    .wiz-btn {
+      padding: 12px 22px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .wiz-btn.done {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    /* App Identifier Pill (Light background so black IDE icon pops; placed cleanly in top-right HUD) */
+    #app-pill {
+      position: absolute;
+      left: 160px;
+      top: 106px;
+      z-index: 42;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 22px;
+      border-radius: 22px 0 18px 0;
+      background: #ffffff;
+      border: 4px solid #0f172a;
+      color: #0f172a;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+      opacity: 0;
+    }
+
+    .ap-icon-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .ap-name {
+      font-size: 13px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.02em;
+    }
+
+    .ap-tag {
+      font-size: 20px;
+      font-weight: 900;
+      color: #2563eb;
+      border-left: 2px solid #cbd5e1;
+      padding-left: 14px;
+    }
+
+    /* Transition Card: Light background so black IDE icon stands out crisply */
+    #switch-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 37;
+      display: flex;
+      align-items: center;
+      gap: 44px;
+      padding: 40px 64px;
+      border-radius: 28px;
+      background: #ffffff;
+      border: 5px solid #2563eb;
+      box-shadow: 0 28px 80px rgba(15, 23, 42, 0.35);
+      opacity: 0;
+    }
+
+    .sw-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sw-label {
+      font-size: 28px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .sw-sub {
+      font-size: 17px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .sw-arrow {
+      font-size: 56px;
+      font-weight: 900;
+      color: #2563eb;
+    }
+
+    #qa-panel {
+      position: absolute;
+      right: 90px;
+      top: 200px;
+      width: 490px;
+      z-index: 36;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      opacity: 0;
+    }
+
+    .qa-row {
+      padding: 20px 26px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 3px solid #10b981;
+      color: #ffffff;
+      font-size: 25px;
+      font-weight: 800;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+    }
+
+    #done-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 132px;
+      z-index: 38;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      border: 5px solid #10b981;
+      border-radius: 22px;
+      padding: 20px 44px;
+      box-shadow: 0 20px 50px rgba(16, 185, 129, 0.4);
+      opacity: 0;
+    }
+
+    #done-banner .db-main {
+      font-size: 36px;
+      font-weight: 900;
+    }
+
+    #done-banner .db-pill {
+      background: #10b981;
+      color: #ffffff;
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-size: 26px;
+      font-weight: 900;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="93.5" data-width="1920" data-height="1080">
+    <audio id="vo-batch2" src="assets/audio_batch2.wav" data-start="0" data-duration="93.13" preload="auto"></audio>
+    <canvas id="bg-canvas" width="1920" height="1080"></canvas>
+
+    <div class="hud-corner hc-tl"></div>
+    <div class="hud-corner hc-tr"></div>
+    <div class="hud-corner hc-bl"></div>
+    <div class="hud-corner hc-br"></div>
+    <div class="hud-label"><span class="hud-dot"></span><span>AGY // 02_SETUP_AND_ANATOMY</span></div>
+
+    <!-- Intro Timer -->
+    <div id="intro-timer">
+      <div class="t-num">02:00</div>
+      <div class="t-sub">QUICK SETUP</div>
+    </div>
+
+    <!-- Screen Recording Stage (all muted) -->
+    <div id="screen-frame">
+      <div id="screen-zoom">
+        <video id="v-clone" class="rec-clip" src="assets/clip_git_clone.mp4" data-start="2.4" data-duration="9.4" muted
+          playsinline preload="auto"></video>
+        <video id="v-gitdl" class="rec-clip" src="assets/clip_git_download.mp4" data-start="18.8" data-duration="14.5"
+          muted playsinline preload="auto"></video>
+        <video id="v-npm" class="rec-clip" src="assets/clip_npm_17s.mp4" data-start="56.8" data-duration="7.2" muted
+          playsinline preload="auto"></video>
+        <video id="v-agyprompt" class="rec-clip" src="assets/clip_agy_prompt.mp4" data-start="69.2" data-duration="4.2"
+          muted playsinline preload="auto"></video>
+        <video id="v-agy145" class="rec-clip" src="assets/clip_agy_1m45.mp4" data-start="73.35" data-duration="9.5"
+          muted playsinline preload="auto"></video>
+        <video id="v-agy412" class="rec-clip" src="assets/clip_agy_4m12.mp4" data-start="82.85" data-duration="10.5"
+          muted playsinline preload="auto"></video>
+      </div>
+    </div>
+
+    <div id="red-ring"></div>
+    <div id="toast-copied" class="float-toast">HTTPS COPIED ✓</div>
+    <div id="toast-cmd" class="float-toast">$ git clone &lt;paste-link&gt;</div>
+
+    <!-- PowerShell Error Screen (Sanitized Path, Exact Ref #1 Styling) -->
+    <div id="ps-error">
+      <div class="ps-tabs">
+        <div style="display:flex;gap:28px;">
+          <span>PROBLEMS</span><span>OUTPUT</span><span>DEBUG CONSOLE</span><span class="active-tab">TERMINAL</span>
+        </div>
+        <div style="color:#cccccc;font-size:15px;">1: powershell &nbsp; ∨ &nbsp; + &nbsp; 🗑</div>
+      </div>
+      <div class="ps-body">
+        <div>PS D:\workspace&gt; <span class="ps-cmd">git</span> clone https://github.com/doorlessai/explainer-video.git
+        </div>
+        <div class="ps-red" style="margin-top:10px;">
+          git : The term 'git' is not recognized as the name of a cmdlet, function, script file, or operable
+          program.<br />
+          Check the spelling of the name, or if a path was included, verify that the path is correct and try
+          again.<br />
+          At line:1 char:1<br />
+          + git clone https://github.com/doorlessai/explainer-video.git<br />
+          + ~~~<br />
+          &nbsp;&nbsp;&nbsp;+ CategoryInfo &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ObjectNotFound:
+          (git:String) [], CommandNotFoundException<br />
+          &nbsp;&nbsp;&nbsp;+ FullyQualifiedErrorId : CommandNotFoundException
+        </div>
+        <div style="margin-top:22px;">PS D:\workspace&gt; <span style="background:#cccccc;color:#181818;">&nbsp;</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="os-pills">
+      <div class="os-pill">macOS</div>
+      <div class="os-pill active">Windows x64</div>
+      <div class="os-pill">Linux</div>
+    </div>
+    <div id="wizard-pills">
+      <div class="wiz-btn">Next →</div>
+      <div class="wiz-btn">Next →</div>
+      <div class="wiz-btn done">Finish ✓</div>
+    </div>
+
+    <!-- Windows Explorer UI (Exact Ref #2: Monochrome System Icons + Yellow Folders Only) -->
+    <div id="win-explorer">
+      <div class="we-title"><span>Local Disk (D:)</span><span>— &nbsp; □ &nbsp; ×</span></div>
+      <div class="we-ribbon"><span class="file-btn">File</span><span>Home</span><span>Share</span><span>View</span>
+      </div>
+      <div class="we-addr">
+        <span>← &nbsp; → &nbsp; ↑</span>
+        <div class="we-path"><span>This PC &nbsp; › &nbsp; Local Disk (D:) &nbsp; ›</span></div>
+        <div
+          style="width:220px;height:30px;border:1px solid #cbd5e1;padding:0 10px;display:flex;align-items:center;color:#94a3b8;">
+          Search Local Disk (D:)</div>
+      </div>
+      <div class="we-body">
+        <div class="we-nav">
+          <div class="we-nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e293b"
+              stroke-width="2">
+              <polygon points="12 2 15 9 22 9 16 14 18 21 12 17 6 21 8 14 2 9 9 9 12 2" />
+            </svg>Quick access</div>
+          <div class="we-nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e293b"
+              stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8M12 17v4" />
+            </svg>Desktop</div>
+          <div class="we-nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e293b"
+              stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+            </svg>Downloads</div>
+          <div class="we-nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e293b"
+              stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            </svg>Documents</div>
+          <div class="we-nav-item" style="margin-top:12px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="#1e293b" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8" />
+            </svg>This PC</div>
+          <div class="we-nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e293b"
+              stroke-width="2">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <line x1="7" y1="12" x2="17" y2="12" />
+            </svg>OS (C:)</div>
+          <div class="we-nav-item sel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0f172a"
+              stroke-width="2.2">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <line x1="7" y1="12" x2="17" y2="12" />
+            </svg>Local Disk (D:)</div>
+        </div>
+        <div class="we-list">
+          <div class="we-head"><span>Name</span><span>Date modified</span><span>Type</span></div>
+          <div class="we-row"><span class="we-name"><svg width="20" height="20" viewBox="0 0 24 24" fill="#facc15"
+                stroke="#ca8a04" stroke-width="1.5">
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              </svg>Archive</span><span>12/10/2026</span><span>File folder</span></div>
+          <div id="we-target" class="we-row selected"><span class="we-name"><svg width="20" height="20"
+                viewBox="0 0 24 24" fill="#facc15" stroke="#ca8a04" stroke-width="1.5">
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              </svg>explainer-video</span><span>28/12/2026</span><span>File folder</span></div>
+          <div class="we-row"><span class="we-name"><svg width="20" height="20" viewBox="0 0 24 24" fill="#facc15"
+                stroke="#ca8a04" stroke-width="1.5">
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              </svg>Media</span><span>05/11/2026</span><span>File folder</span></div>
+          <div class="we-row"><span class="we-name"><svg width="20" height="20" viewBox="0 0 24 24" fill="#facc15"
+                stroke="#ca8a04" stroke-width="1.5">
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              </svg>Projects</span><span>18/12/2026</span><span>File folder</span></div>
+          <div class="we-row"><span class="we-name"><svg width="20" height="20" viewBox="0 0 24 24" fill="#facc15"
+                stroke="#ca8a04" stroke-width="1.5">
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              </svg>Temp</span><span>01/12/2026</span><span>File folder</span></div>
+        </div>
+        <div class="we-preview">No preview available.</div>
+      </div>
+    </div>
+
+    <!-- Antigravity IDE Spotlight -->
+    <div id="ide-stage">
+      <div class="ide-row">
+        <div id="ide-vscode" class="ide-pill">VS Code</div>
+        <div id="ide-agy" class="ide-main">
+          <img src="assets/antigravity-icon.svg" style="width:58px;height:58px;" alt="Antigravity" />
+          <span>Antigravity IDE</span>
+        </div>
+        <div id="ide-cursor" class="ide-pill">Cursor</div>
+      </div>
+      <div id="no-code-badge">NO CODING NEEDED ✓</div>
+    </div>
+
+    <!-- Animated Visual Tree Diagram (Minimal Text, Visual Icons & Motion) -->
+    <div id="tree-stage">
+      <svg viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+        <path id="branch-1" d="M 960 205 L 960 280 L 390 280 L 390 360" fill="none" stroke="#2563eb" stroke-width="6"
+          stroke-dasharray="1000" stroke-dashoffset="1000" />
+        <path id="branch-2" d="M 960 205 L 960 360" fill="none" stroke="#2563eb" stroke-width="6" stroke-dasharray="300"
+          stroke-dashoffset="300" />
+        <path id="branch-3" d="M 960 205 L 960 280 L 1530 280 L 1530 360" fill="none" stroke="#2563eb" stroke-width="6"
+          stroke-dasharray="1000" stroke-dashoffset="1000" />
+      </svg>
+      <div class="tree-root-node">explainer-video/</div>
+
+      <div id="tn-skills" class="tree-node">
+        <div class="tn-name">skills/</div>
+        <div class="tn-visual">
+          <svg width="240" height="220" viewBox="0 0 240 220">
+            <rect x="45" y="55" width="150" height="115" rx="16" fill="#0f172a" stroke="#2563eb" stroke-width="6" />
+            <path d="M45 85 L195 85" stroke="#38bdf8" stroke-width="5" />
+            <polygon points="105,105 105,148 148,126" fill="#facc15" />
+            <circle cx="70" cy="195" r="8" fill="#2563eb" />
+            <circle cx="100" cy="195" r="8" fill="#2563eb" />
+            <circle cx="130" cy="195" r="8" fill="#2563eb" />
+            <circle cx="160" cy="195" r="8" fill="#10b981" />
+          </svg>
+        </div>
+      </div>
+
+      <div id="tn-styles" class="tree-node">
+        <div class="tn-name">styles/</div>
+        <div class="tn-visual" style="position:relative;">
+          <div style="font-size:112px;font-weight:900;color:#2563eb;letter-spacing:-0.04em;">132</div>
+        </div>
+      </div>
+
+      <div id="tn-core" class="tree-node">
+        <div class="tn-name">core/</div>
+        <div class="tn-visual" style="display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:10px;">
+          <div id="ci-1"
+            style="background:#0f172a;border-radius:18px;height:110px;display:flex;align-items:center;justify-content:center;opacity:0.2;">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            </svg>
+          </div>
+          <div id="ci-2"
+            style="background:#0f172a;border-radius:18px;height:110px;display:flex;align-items:center;justify-content:center;opacity:0.2;">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.5">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+          </div>
+          <div id="ci-3"
+            style="background:#0f172a;border-radius:18px;height:110px;display:flex;align-items:center;justify-content:center;opacity:0.2;">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.8">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <div id="ci-4"
+            style="background:#0f172a;border-radius:18px;height:110px;display:flex;align-items:center;justify-content:center;opacity:0.2;">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.5">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="app-pill">
+      <div class="ap-icon-col">
+        <img id="ap-img" src="assets/antigravity-ide-icon.svg" style="width:42px;height:42px;" alt="App" />
+        <span id="ap-name" class="ap-name">Antigravity IDE</span>
+      </div>
+      <span id="ap-tag" class="ap-tag">OPTION 1: TERMINAL</span>
+    </div>
+
+    <div id="switch-card">
+      <div class="sw-item">
+        <img src="assets/antigravity-ide-icon.svg" style="width:88px;height:88px;" alt="Antigravity IDE" />
+        <div class="sw-label">Antigravity IDE</div>
+        <div class="sw-sub">Code Editor + Terminal</div>
+      </div>
+      <div class="sw-arrow">→</div>
+      <div class="sw-item">
+        <img src="assets/antigravity-icon.svg" style="width:88px;height:88px;" alt="Antigravity" />
+        <div class="sw-label" style="color:#2563eb;">Antigravity</div>
+        <div class="sw-sub">Zero-Code AI App</div>
+      </div>
+    </div>
+    <div id="qa-panel">
+      <div id="qa-1" class="qa-row">✓ edge-tts installed</div>
+      <div id="qa-2" class="qa-row">✓ Python &amp; FFmpeg verified</div>
+      <div id="qa-3" class="qa-row">✓ Unit tests passed</div>
+    </div>
+    <div id="done-banner">
+      <span class="db-main">SETUP COMPLETE ✓</span>
+      <span class="db-pill">$0 PAID API KEYS</span>
+    </div>
+
+    <img id="pip-mascot" src="assets/pip_transparent.svg" alt="Pip"
+      style="position:absolute;width:104px;height:auto;z-index:45;" />
+  </div>
+
+  <script>
+    const drawBg = window.initAntigravityBg ? window.initAntigravityBg('bg-canvas') : null;
+    if (drawBg) drawBg(43.5);
+    const updatePip = window.createPipFloater ? window.createPipFloater(document.getElementById('pip-mascot'), { startOffset: 0.45 }) : null;
+
+    const tl = gsap.timeline({
+      paused: true,
+      onUpdate: () => {
+        const t = tl.time();
+        if (drawBg) drawBg(t + 43.5);
+        if (updatePip) updatePip(t);
+      }
+    });
+
+    // 0.00 -> 2.35: Intro Timer
+    tl.fromTo('#intro-timer', { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(1.6)' }, 0)
+      .to('#intro-timer', { scale: 0.7, opacity: 0, duration: 0.3 }, 2.35);
+
+    // 2.40 -> 11.80: GitHub Code -> Copy HTTPS -> type git clone & paste
+    tl.to('#screen-frame', { opacity: 1, duration: 0.25 }, 2.4)
+      .set('#v-clone', { opacity: 1 }, 2.4)
+      .to('#toast-copied', { opacity: 1, y: -6, duration: 0.25 }, 4.5)
+      .to('#toast-copied', { opacity: 0, duration: 0.2 }, 6.3)
+      .to('#screen-zoom', { scale: 1.28, x: 110, y: -80, duration: 0.6, ease: 'power2.out' }, 6.8)
+      .to('#toast-cmd', { opacity: 1, y: -6, duration: 0.25 }, 7.0)
+      .to('#toast-cmd', { opacity: 0, duration: 0.2 }, 11.6)
+      .to('#screen-frame', { opacity: 0, duration: 0.25 }, 11.7)
+      .set('#screen-zoom', { scale: 1, x: 0, y: 0 }, 12.0);
+
+    // 12.20 -> 18.60: PowerShell Error Screen (Sanitized)
+    tl.fromTo('#ps-error', { scale: 0.94, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'power2.out' }, 12.2)
+      .to('#ps-error', { opacity: 0, duration: 0.25 }, 18.5);
+
+    // 18.80 -> 33.20: Browser Git Download -> Windows x64 -> Next Next Finish
+    tl.set('#v-clone', { opacity: 0 }, 18.8)
+      .set('#v-gitdl', { opacity: 1 }, 18.8)
+      .to('#screen-frame', { opacity: 1, duration: 0.25 }, 18.8)
+      .to('#os-pills', { opacity: 1, duration: 0.3 }, 23.0)
+      .to('#os-pills', { opacity: 0, duration: 0.25 }, 29.0)
+      .to('#wizard-pills', { opacity: 1, duration: 0.3 }, 29.4)
+      .to('#wizard-pills', { opacity: 0, duration: 0.25 }, 33.0)
+      .to('#screen-frame', { opacity: 0, duration: 0.25 }, 33.1);
+
+    // 33.70 -> 44.80: Windows Explorer (Ref #2) -> Antigravity IDE
+    tl.to('#win-explorer', { opacity: 1, duration: 0.3 }, 33.6)
+      .to('#we-target', { scale: 1.02, duration: 0.2, yoyo: true, repeat: 1 }, 35.2)
+      .to('#win-explorer', { opacity: 0, duration: 0.25 }, 37.2)
+      .to('#ide-stage', { opacity: 1, duration: 0.3 }, 37.4)
+      .to(['#ide-vscode', '#ide-cursor'], { opacity: 0.2, scale: 0.85, duration: 0.35 }, 40.5)
+      .to('#no-code-badge', { opacity: 1, y: -6, duration: 0.3 }, 41.2)
+      .to('#ide-stage', { opacity: 0, duration: 0.3 }, 44.8);
+
+    // 45.25 -> 56.40: Animated Visual Tree Diagram (Minimal Text)
+    tl.to('#tree-stage', { opacity: 1, duration: 0.3 }, 45.2)
+      .to('#branch-1', { strokeDashoffset: 0, duration: 0.5 }, 47.4)
+      .to('#tn-skills', { opacity: 1, borderColor: '#2563eb', scale: 1.04, duration: 0.3 }, 47.6)
+      .to('#branch-2', { strokeDashoffset: 0, duration: 0.4 }, 48.6)
+      .to('#tn-styles', { opacity: 1, borderColor: '#2563eb', scale: 1.04, duration: 0.3 }, 48.8)
+      .to('#branch-3', { strokeDashoffset: 0, duration: 0.5 }, 49.8)
+      .to('#tn-core', { opacity: 1, borderColor: '#2563eb', scale: 1.04, duration: 0.3 }, 50.0)
+      .to('#ci-1', { opacity: 1, scale: 1.08, duration: 0.25 }, 51.2)
+      .to('#ci-2', { opacity: 1, scale: 1.08, duration: 0.25 }, 52.3)
+      .to('#ci-3', { opacity: 1, scale: 1.08, duration: 0.25 }, 53.5)
+      .to('#ci-4', { opacity: 1, scale: 1.08, duration: 0.25 }, 54.7)
+      .to('#tree-stage', { opacity: 0, duration: 0.3 }, 56.4);
+
+    // 56.80 -> 63.80: Option 1 — Antigravity IDE Terminal (npm i from 00:19, no red ring)
+    tl.set('#v-gitdl', { opacity: 0 }, 56.8)
+      .set('#v-npm', { opacity: 1 }, 56.8)
+      .to('#screen-frame', { opacity: 1, duration: 0.25 }, 56.8)
+      .to('#app-pill', { opacity: 1, duration: 0.25 }, 57.0)
+      .to('#screen-zoom', { scale: 1.45, x: 160, y: -190, duration: 0.55, ease: 'power2.out' }, 58.6);
+
+    // 63.60 -> 69.20: Clear Visual Switch (Antigravity IDE -> Antigravity App) until end of "switch over to the Antigravity app"
+    tl.fromTo('#switch-card', { xPercent: -50, yPercent: -50, scale: 0.88, opacity: 0 }, { xPercent: -50, yPercent: -50, scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(1.5)' }, 63.6)
+      .to('#switch-card', { opacity: 0, scale: 0.92, duration: 0.25 }, 69.0);
+
+    // 69.20 -> 73.35: Option 2 — Antigravity App (starts at 00:16 of video 05 + large zoom on prompt)
+    tl.set('#v-npm', { opacity: 0 }, 69.2)
+      .set('#v-agyprompt', { opacity: 1 }, 69.2)
+      .call(() => {
+        document.getElementById('ap-img').src = 'assets/antigravity-icon.svg';
+        document.getElementById('ap-name').textContent = 'Antigravity';
+        document.getElementById('ap-tag').textContent = 'OPTION 2: 1 PROMPT';
+      }, null, 69.2)
+      .to('#screen-zoom', { scale: 1.95, x: 0, y: -700, duration: 0.45, ease: 'power2.out' }, 69.2);
+
+    // 73.35 -> 82.85: 01:45 Execution (shifted +6.35s exactly, Part C untouched)
+    tl.set('#v-agyprompt', { opacity: 0 }, 73.35)
+      .set('#v-agy145', { opacity: 1 }, 73.35)
+      .to('#screen-zoom', { scale: 1.0, x: 0, y: 0, duration: 0.4 }, 73.35)
+      .to('#qa-panel', { opacity: 1, duration: 0.25 }, 73.55)
+      .to('#qa-1', { opacity: 1, x: -8, duration: 0.3 }, 75.55)
+      .to('#qa-2', { opacity: 1, x: -8, duration: 0.3 }, 77.55)
+      .to('#qa-3', { opacity: 1, x: -8, duration: 0.3 }, 79.85)
+      .to('#qa-panel', { opacity: 0, duration: 0.25 }, 82.55);
+
+    // 82.85 -> 93.50: 04:12 Final Summary Response + Setup Complete Banner
+    tl.set('#v-agy145', { opacity: 0 }, 82.85)
+      .set('#v-agy412', { opacity: 1 }, 82.85)
+      .to('#app-pill', { opacity: 0, duration: 0.2 }, 82.85)
+      .fromTo('#done-banner', { xPercent: -50, y: 12, opacity: 0 }, { xPercent: -50, y: 0, opacity: 1, duration: 0.4, ease: 'back.out(1.6)' }, 87.35);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines['main'] = tl;
+  </script>
+</body>
+
+</html>

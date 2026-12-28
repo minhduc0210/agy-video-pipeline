@@ -28,13 +28,32 @@
 
 ---
 
-## Batch 2: SETUP & REPO ANATOMY (~75s)
-**Visual Plan:**
-- `01_github_repo.mp4` / `02_git_clone.mp4`: Click **Code** → copy HTTPS → `git clone` in `D:\`.
-- `03_git_download.mp4`: Brief OS installer overlay (*"Choose the installer for your OS—I'm on Windows, so I'll click Git for Windows x64 Setup, download it, and click Next through the setup"*).
-- **Custom HTML/CSS Windows 11 File Explorer (`Local Disk (D:)`)**: Clean folder view (no private projects exposed) clicking into `explainer-video`.
-- **100% Code-Animated Architecture Breakdown** (NO IDE sidebar recording): Visual blocks for `skills/` (Director's Playbook), `styles/` (132 visual rulebooks), and `core/` (TTS, Foley SFX, `readcheck` QA, FFmpeg renderer).
-- `04_npm_i.mp4` + `05_install_by_antigravity.mp4`: Show both `npm i` in IDE terminal AND the non-coder Antigravity shortcut (*"Install all dependencies..."*), highlighting how Antigravity auto-installed `edge-tts`, ran unit tests (`5/5`, `12/12`), and even flagged a 12s timeout on `vox-halftone` during QA.
+## Batch 2: SETUP & REPO ANATOMY (`78.05s` — `speed=0.95`, `audio_batch2.wav`, `timestamps_batch2.json`)
+**Visual Plan (Phrase-by-Phrase Sync to `timestamps_batch2.json` — all screen recordings `muted`):**
+
+| Time (78.05s audio) | Phrase (Voiceover) | Detailed Visual Plan |
+| :--- | :--- | :--- |
+| `0.00s – 2.35s` | *"Getting started takes **two minutes**."* | HUD `AGY // 02_SETUP_AND_ANATOMY` activates; kinetic `02:00` timer pops center-screen, then shrinks to corner as `02_git_clone.mp4` fades in. |
+| `2.90s – 4.10s` | *"Click **Code** on GitHub,"* | `02_git_clone.mp4` (muted): pixel-exact zoom (`find_box.py`) onto green **`<> Code`** button + glowing ring + click pulse. |
+| `4.10s – 5.90s` | *"copy the **HTTPS link**,"* | Dropdown opens → zoom onto HTTPS URL & copy icon; **`COPIED ✓`** toast pops on the word `link`. |
+| `5.90s – 9.25s` | *"open your **terminal**, and run **`git clone`**."* | Smooth cut to terminal in `02_git_clone.mp4`; highlight **`git clone https://...`** command + clone progress bar (with `0.85s` breathing pause after). |
+| `10.10s – 12.80s` | *"Don't have **Git** yet? Choose the **installer for your OS**."* | Crossfade (`0.22s`) to `03_git_download.mp4` (muted); highlight 3 OS pills (**macOS / Windows / Linux**). |
+| `12.80s – 17.60s` | *"I'm on **Windows**, so I'll click **Git for Windows x64 Setup**,"* | Pixel-exact zoom onto **`64-bit Git for Windows Setup`** in `03_git_download.mp4` + red highlight circle + pointer arrow. |
+| `17.60s – 20.60s` | *"**download** it, and click **Next** through the setup."* | Top-right download bar completes → pop-in compact wizard pills **`Next → Next → Finish ✓`** (with `0.85s` pause). |
+| `21.45s – 25.00s` | *"Now open the **cloned folder** in **Antigravity IDE**—"* | Custom HTML/CSS **Windows 11 File Explorer (`Local Disk (D:)`)** clicking `explainer-video` → transitions cleanly to **Antigravity IDE** icon. |
+| `25.00s – 27.20s` | *"—or **any editor** you like;"* | Two subtle pills slide out beside Antigravity: **`VS Code`** · **`Cursor`**. |
+| `27.20s – 32.25s` | *"honestly, **Antigravity alone** is enough even if you've **never touched code**."* | Side pills retract; **Antigravity** scales up center with green badge **`NO CODING NEEDED ✓`**. |
+| `33.00s – 36.20s` | *"Inside, the repo boils down to **three core folders**:"* | **100% Code-Animated Architecture:** Root `explainer-video/` branches into 3 sleek cards. |
+| `36.20s – 38.20s` | *"**`skills`**, the **director's playbook**;"* | Card 1 **`skills/`** lights up + scales; director icon + tag **`SKILL.md · 5-Step Director`**. |
+| `38.20s – 41.20s` | *"**`styles`**, **132 design rulebooks**;"* | Card 2 **`styles/`** lights up + counter **`132`** + 3 mini style preview cards (`Vox`, `Kurzgesagt`, `Fern`). |
+| `41.20s – 49.17s` | *"and **`core`**, the **automated studio** handling **voiceovers**, **sound effects**, **overlap checks**, and **MP4 rendering**."* | Card 3 **`core/`** lights up; 4 icon chips pop in sequentially on exact words: **`Voiceovers (TTS)`** → **`14 Foley SFX`** → **`readcheck QA`** → **`FFmpeg MP4`**. |
+| `49.88s – 54.40s` | *"To install everything, you can run **`npm install`** in the **terminal**—"* | Switch to `04_npm_i.mp4` (muted), zoom onto **`npm install`** command + **`OPTION 1: TERMINAL`** badge. |
+| `54.40s – 59.48s` | *"—or just tell **Antigravity** to **install all required dependencies**."* | Crossfade to `05_install_by_antigravity.mp4` (muted), soft blur + clean prompt overlay **`"Install all required dependencies"`** + **`OPTION 2: 1 PROMPT`**. |
+| `60.27s – 63.80s` | *"Watch what it does: it installs **`edge-tts`**,"* | `05_install_by_antigravity.mp4` speed-up; right-side QA checklist lights up row 1 **`✓ edge-tts installed`**. |
+| `63.80s – 66.50s` | *"**verifies Python and FFmpeg**,"* | Checklist lights up row 2 **`✓ Python & FFmpeg verified`**. |
+| `66.50s – 69.20s` | *"**runs the unit tests automatically**,"* | Checklist lights up row 3 **`✓ Unit tests passed (5/5, 12/12)`**. |
+| `69.20s – 74.10s` | *"and even **flags a 12-second load timeout** on **`vox-halftone`** during **QA**."* | Checklist lights up row 4 amber warning **`⚠ 12s timeout flagged (vox-halftone)`** + subtle zoom onto QA log. |
+| `74.95s – 78.05s` | *"**Setup done**—**zero paid API keys**."* | Checklist collapses into bold center card: **`SETUP COMPLETE ✓`** + green badge **`$0 PAID API KEYS`**. |
 
 **Voiceover:**
 > *"Getting started takes two minutes. Click Code on GitHub, copy the HTTPS link, open your terminal, and run `git clone`. Don't have Git yet? Choose the installer for your OS—I'm on Windows, so I'll click Git for Windows x64 Setup, download it, and click Next through the setup. Now open the cloned folder in Antigravity IDE—or any editor you like; honestly, Antigravity alone is enough even if you've never touched code. Inside, the repo boils down to three core folders: `skills`, the director's playbook; `styles`, one hundred thirty-two design rulebooks; and `core`, the automated studio handling voiceovers, sound effects, overlap checks, and MP4 rendering. To install everything, you can run `npm install` in the terminal—or just tell Antigravity to install all required dependencies. Watch what it does: it installs `edge-tts`, verifies Python and FFmpeg, runs the unit tests automatically, and even flags a 12-second load timeout on `vox-halftone` during QA. Setup done—zero paid API keys."*
