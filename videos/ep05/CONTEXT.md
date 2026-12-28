@@ -48,15 +48,29 @@
   - **What worked:** Vox color palette (`#183953`, `#E9DBBE`, `#FFDB26`), Georgia italic typography, paper-fold texture, audio/Foley, zero text overlap. Act 2 (`12% Car` vs `51%+ Rail`) and Act 3 (`Yamanote Loop` with real station names) are genuinely clear and informative.
   - **Critical flaw:** Acts 1, 4, and 5 are over-abstracted—jagged blocky coastline for Tokyo Bay, flat rectangles/dots instead of recognizable cars/streets for *Shako Shomeisho*, and abstract concentric circles at the end. Without narration, visuals alone don't carry the story.
   - **Root cause:** Unlike the repo's Vancouver demo (which embeds 4 real satellite/skyline JPEGs), a fresh pure-code prompt forces the AI to draw maps and architecture from scratch using basic Canvas primitives (`rect`, `circle`, `line`).
-- **Pass 2 (Follow-up refinement):** `[TBD — test whether follow-up prompting fixes Acts 1, 4, 5]`
+- **Pass 2 (`out/test1_vox_v2.mp4` — Huge Upgrade):**
+  - **Major Improvements:**
+    - **Act 4 (21–28s):** Transformed from flat boxes into recognizable bumper-to-bumper cars with red brake lights & highway signs (left) vs. a lively Tokyo street with crosswalks, trees, pedestrians, a highlighted off-street parking bay + checkmark for *Shako Shomeisho*, and a moving commuter train (right). Instantly readable even on mute.
+    - **Act 5 (28–35s):** Replaced abstract circles with a crisp Vox-grade throughput comparison: `6 Lanes of Cars (~9,000 people/hour)` vs. `1 Tokyo Rail Track (50,000+ people/hour)` with animated human silhouette grids and a passing train.
+    - **Act 1 (0–7s):** Smooth Bezier coastline, topographic contour lines, `Boso Peninsula` label, North arrow, and `0–50 km` scale bar.
+  - **Remaining Limitations:** Act 1's coastline is still a stylized Bezier approximation, Act 3 (`YAMANOTE LOOP`) lacks a real street/map underlay (only a generic corner labeled `Tokyo Bay`), and Act 4 remains flat top-down 2D. **Key Insight:** Pure code alone cannot invent geographically accurate maps—you must supply real map images or GeoJSON coordinates (just like the repo's Vancouver demo embeds 4 real JPEGs).
+  - **Takeaway:** Pass 1 ("1-prompt") feels like a rough draft (~5/10), but a single targeted critique prompt (Pass 2) jumps it to broadcast-usable ~8.5/10—proving you still need director-level prompting, not 1-click magic.
 
-### Batch 4: TEST STYLE 2 — 3D (~85–100s)
+### Batch 4: TEST STYLE 2 — 3D (`fern-3d-crime-room`)
 - **Transition Hook:** `[PLACEHOLDER based on Batch 3 result]`
-- Introduce `[STYLE_2_3D]` (why chosen, benchmark channels).
-- **Real Screen Recording:**
-  - *Pass 1 (1 prompt):* `[PLACEHOLDER: 3D lighting, camera, geometry issues]`
-  - *Pass 2 (Fix prompt / compare with repo's `demo/index.html`):* `[PLACEHOLDER: Refined result]`
-- **Short Verdict:** `[PLACEHOLDER]`
+- **Pass 1 (`out/test2_fern.mp4` — 35s, Real Critique):**
+  - **What worked:** Strong Fern-style atmosphere—dark concrete museum room, amber spotlight, crimson laser grid, HUD timecode (`00:01:30:00`), distance ruler (`0.00 m -> 4.20 m`), and smooth transition to the overhead `FLOOR PLAN` in Act 5.
+  - **Critical Flaws (Pure-Code 3D Limits):**
+    1. **Broken stealth logic:** The cyan security camera light cone sweeps almost the entire floor and covers the pedestal area—contradicting the narration *"camera's blind spot"*.
+    2. **Crude blocky character:** The thief is just basic boxes + a white sphere with zero articulated arm/hand animation.
+    3. **Physics / Clipping bugs:** At `20–21s`, the thief clips straight through the closed glass case before it lifts; at `25–27s`, the golden artifact floats straight into the thief's chest and vanishes with no hand grab.
+- **Pass 2 (`out/test2_fern_v2.mp4` — Major Fix, Ready to Conclude):**
+  - **What improved:**
+    1. **Fixed stealth logic:** Cyan camera cone narrowed strictly to the left corridor, creating a genuine dark blind spot over the central pedestal matching the Act 5 `CAMERA BLIND SPOT` callout.
+    2. **Fixed glass clipping:** The thief now pauses safely above the glass case (`20–21s`) until the case lifts clear before descending.
+    3. **Articulated arm & grab:** Added arm/knee joints and an actual reach-and-grab motion (`23–28s`) lifting the golden artifact in-hand instead of letting it vanish into the chest.
+  - **Remaining pure-code 3D ceiling:** The character remains stylized geometric boxes (not organic rigged Blender anatomy), and the grabbed artifact flips slightly in-hand (`25–28s`).
+- **Short Verdict:** No Pass 3 needed—Pass 2 proves Three.js code can fix logic/physics bugs when directed properly, while honestly showing the geometric ceiling of pure-code characters vs. real Blender rigging.
 
 ### Batch 5: HONEST VERDICT (~60–75s)
 - Animated comparison: **README Promise vs. Screen Reality**.
@@ -69,7 +83,13 @@
 
 ---
 
-## 4. Production Rules
+## 4. Production Rules & Current State (Updated 2026-12-28)
 - **Voiceover:** Kokoro (`brand/channel_voice.pt`, `speed=1.03`) per batch, synced to exact timestamps.
 - **Screen Recordings Audio:** All screen recordings contain background music—**MUST mute (`muted`) all screen-recording `<video>` clips** during editing.
-- **Render Rule:** Build and immediately render each batch at `--quality high` (`batch_01` → `batch_06`) so state is never lost, then merge with FFmpeg `dissolve` + `acrossfade`.
+- **Pixel-Exact Zoom & Highlight Workflow (`tools/find_box.py`):** Always use `python tools/find_box.py <video> <time> "<text>" --out-img <freeze.jpg>` (RapidOCR + 1700x900 freeze-frame) combined with **Solution C** (linear `trim-start` continuity, slow Ken Burns drift on freeze-frames, and `0.22s–0.25s` crossfades; pre-trim speed-up clips via FFmpeg if needed). Convert animated `.webp` cards to `.mp4` for HyperFrames.
+- **Render Rule:** Render each batch at `--fps 60 --quality high` immediately after approval so state is never lost, then merge all batches with FFmpeg `dissolve` + `acrossfade`.
+- **Current Progress:**
+  - **Raw Recordings (`videos/ep05/raw_recordings/`):** `01_github_repo.mp4` → `10_pass_two_style_2.mp4` (all 10 recordings ready).
+  - **Demo Outputs (`videos/ep05/demos/`):** `test1_vox.mp4`, `test1_vox_v2.mp4`, `test2_fern.mp4`, `test2_fern_v2.mp4`.
+  - **Batch 1:** **DONE & RENDERED** (`60fps · high` → `batches/batch_01/renders/batch_01_2026-12-28_17-08-48.mp4`, `39.8 MB · 43.5s`).
+  - **Next Step:** Build & render **Batch 2 → Batch 6** on personal machine (`script_base.md` is ready).

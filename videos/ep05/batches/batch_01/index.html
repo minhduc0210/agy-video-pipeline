@@ -1,1 +1,381 @@
-﻿<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" /></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="10.0" data-width="1920" data-height="1080"></div></body></html>
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>EP05 Batch 1 — The Hook</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --ink: #0f172a;
+        --teal: #14b8a6;
+        --amber: #f59e0b;
+        --red: #ef4444;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--bg);
+        font-family: var(--font-display); color: var(--ink);
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+      .hud-corner { position: absolute; width: 34px; height: 34px; border-color: rgba(15, 23, 42, 0.72); border-style: solid; z-index: 40; pointer-events: none; }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px; display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: 0.14em; color: #0d9488; z-index: 40;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+      #pip-mascot { position: absolute; width: 110px; height: 110px; z-index: 45; pointer-events: none; filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.25)); }
+      #pip-mascot img { width: 100%; height: 100%; object-fit: contain; }
+
+      /* Stage Frame for Screen Recording */
+      #gh-frame {
+        position: absolute; top: 90px; left: 110px; width: 1700px; height: 900px;
+        border-radius: 22px; overflow: hidden; background: #0d1117;
+        border: 3px solid #1e293b; box-shadow: 0 32px 80px rgba(15, 23, 42, 0.28);
+        z-index: 10;
+      }
+      #gh-zoom { position: relative; width: 100%; height: 100%; transform-origin: 50% 50%; }
+      .gh-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+      .win-cover { position: absolute; right: 0; bottom: 0; width: 320px; height: 85px; background: #0d1117; z-index: 8; pointer-events: none; }
+
+      /* Highlight Rings & Callouts */
+      .hl-ring {
+        position: absolute; border: 4px solid #f59e0b; border-radius: 14px;
+        box-shadow: 0 0 28px rgba(245, 158, 11, 0.65), inset 0 0 14px rgba(245, 158, 11, 0.25);
+        z-index: 15; opacity: 0; pointer-events: none;
+      }
+      .stamp-pill {
+        position: absolute; padding: 10px 22px; border-radius: 999px;
+        background: #0f172a; border: 2.5px solid #f59e0b; color: #fde68a;
+        font-family: var(--font-mono); font-size: 20px; font-weight: 800; letter-spacing: 0.06em;
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45); z-index: 18; opacity: 0; white-space: nowrap;
+      }
+
+      /* Social Comment Pile-Up (Line 2: 18 realistic comments slamming into center) */
+      #social-layer { position: absolute; inset: 0; z-index: 22; pointer-events: none; }
+      .cmt-card {
+        position: absolute; width: 470px; background: #ffffff; border-radius: 14px;
+        padding: 14px 18px; border: 1px solid #e2e8f0;
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.38), 0 4px 12px rgba(0, 0, 0, 0.18);
+        opacity: 0; display: flex; gap: 12px; align-items: flex-start;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      .cmt-ava {
+        width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-weight: 800; font-size: 15px;
+      }
+      .cmt-body { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+      .cmt-top { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #64748b; }
+      .cmt-user { font-weight: 700; color: #0f172a; }
+      .cmt-verify { color: #1d9bf0; font-size: 13px; }
+      .cmt-plat { margin-left: auto; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; color: #fff; }
+      .cmt-txt { font-size: 15.5px; color: #0f172a; line-height: 1.35; font-weight: 500; }
+      .cmt-foot { display: flex; align-items: center; gap: 16px; margin-top: 4px; font-size: 12.5px; color: #64748b; font-weight: 600; }
+      .cmt-heart { display: flex; flex-direction: column; align-items: center; color: #64748b; font-size: 12px; padding-top: 6px; }
+
+      /* Animated Style Showcase Trio (Line 3b: Vox, Kurzgesagt, Fern) */
+      #style-trio {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 32px;
+        z-index: 23; pointer-events: none; opacity: 0;
+      }
+      .style-card {
+        width: 510px; border-radius: 18px; overflow: hidden; background: #0f172a;
+        border: 3px solid #334155; box-shadow: 0 28px 64px rgba(15, 23, 42, 0.45);
+        display: flex; flex-direction: column; opacity: 0;
+      }
+      .style-card img, .style-card video { width: 100%; height: 290px; object-fit: cover; display: block; }
+      .style-card-foot {
+        padding: 12px 18px; display: flex; align-items: center; justify-content: space-between;
+        font-family: var(--font-mono); font-size: 16px; font-weight: 800; color: #f8fafc;
+      }
+
+      /* Enter Key vs Timeline (Line 4) */
+      #enter-joke {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 42px;
+        z-index: 24; opacity: 0; pointer-events: none;
+      }
+      .ae-box {
+        padding: 26px 34px; border-radius: 20px; background: rgba(15, 23, 42, 0.94); border: 2.5px solid #64748b;
+        color: #cbd5e1; font-family: var(--font-mono); font-size: 24px; font-weight: 800; position: relative;
+      }
+      .ae-strike {
+        position: absolute; left: -12px; right: -12px; top: 50%; height: 6px; background: #ef4444;
+        transform: rotate(-6deg) scaleX(0); transform-origin: left; border-radius: 4px;
+      }
+      .enter-key {
+        padding: 24px 44px; border-radius: 18px; background: linear-gradient(180deg, #14b8a6, #0d9488);
+        border: 3px solid #ffffff; color: #ffffff; font-family: var(--font-mono); font-size: 32px; font-weight: 900;
+        box-shadow: 0 18px 0 #0f766e, 0 28px 60px rgba(20, 184, 166, 0.45);
+      }
+
+      /* Warning Scanline (Line 5) */
+      #warn-scan {
+        position: absolute; left: 0; right: 0; height: 6px;
+        background: linear-gradient(90deg, transparent, #f59e0b, transparent);
+        box-shadow: 0 0 32px #f59e0b; z-index: 25; opacity: 0; top: 10%;
+      }
+      #catch-pill {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        padding: 18px 38px; border-radius: 999px; background: rgba(15, 23, 42, 0.95);
+        border: 3px solid #f59e0b; color: #fde68a; font-family: var(--font-mono); font-size: 30px; font-weight: 900;
+        letter-spacing: 0.08em; z-index: 26; opacity: 0; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+
+      /* Dual Test Reveal (Line 6) */
+      #dual-reveal {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 44px;
+        z-index: 28; opacity: 0; pointer-events: none;
+      }
+      .demo-card {
+        width: 780px; height: 460px; border-radius: 20px; overflow: hidden; background: #0f172a;
+        border: 3px solid #14b8a6; box-shadow: 0 28px 70px rgba(15, 23, 42, 0.35); position: relative;
+      }
+      .demo-card video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .demo-tag {
+        position: absolute; top: 16px; left: 16px; padding: 7px 16px; border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9); border: 2px solid #14b8a6; color: #5eead4;
+        font-family: var(--font-mono); font-size: 15px; font-weight: 800; z-index: 5;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="43.5" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+      <div class="hud-corner hud-tl"></div><div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div><div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>EP05 // THE 132-STYLE REPO TEST</span></div>
+      <div id="pip-mascot" data-track-index="5"><img src="assets/pip_transparent.svg" alt="Pip" /></div>
+
+      <audio id="vo-main" src="assets/audio_batch1.wav" data-start="0" data-duration="42.85"></audio>
+
+      <!-- Main GitHub Screen Recording Frame -->
+      <div id="gh-frame" data-track-index="1">
+        <div id="gh-zoom">
+          <!-- Freeze-Frame A: Repo main page at 6.0s (pixel-exact OCR for ★Starred 6k) -->
+          <img id="clip-stars" class="gh-clip" src="assets/freeze_stars.jpg" />
+          <!-- Clip B: Pre-trimmed linear 6.0s -> 23.0s at 8.5x (2.0s exact) -->
+          <video id="clip-fast" class="gh-clip" src="assets/clip_fast.mp4" data-start="3.5" data-duration="2.1" muted></video>
+          <!-- Freeze-Frame C: First commit Dec 4 at 23.0s (pixel-exact OCR for Commits on Dec 4, 2026) -->
+          <img id="clip-dec4" class="gh-clip" src="assets/freeze_dec4.jpg" />
+          <!-- Freeze-Frame D: 132 Styles catalog at 49.0s (pixel-exact OCR for 132 Styles) -->
+          <img id="clip-132" class="gh-clip" src="assets/freeze_132.jpg" />
+          <!-- Freeze-Frame F: Why Explainer Video table at 40.5s (pixel-exact OCR for $0 API bills) -->
+          <img id="clip-table" class="gh-clip" src="assets/freeze_zero.jpg" />
+          <!-- Clip G: Pre-trimmed Trailer & README (Line 4 + Line 5) -->
+          <video id="clip-trailer" class="gh-clip" src="assets/clip_trailer.mp4" data-start="23.1" data-duration="12.4" muted></video>
+
+          <div class="win-cover"></div>
+          <div id="ring-stars" class="hl-ring" style="top:110px; left:1301px; width:106px; height:40px;"></div>
+          <div id="ring-dec4" class="hl-ring" style="top:477px; left:270px; width:168px; height:37px;"></div>
+          <div id="ring-132" class="hl-ring" style="top:644px; left:293px; width:497px; height:47px;"></div>
+          <div id="ring-zero" class="hl-ring" style="top:470px; left:698px; width:103px; height:41px;"></div>
+        </div>
+        <div id="stamp-stars" class="stamp-pill" style="top:190px; right:80px;">★ 5,900+ STARS</div>
+        <div id="stamp-dec4" class="stamp-pill" style="bottom:170px; left:90px;">DEC 4 · ONLY 3 WEEKS OLD</div>
+        <div id="warn-scan"></div>
+      </div>
+
+      <!-- Social Hype Comment Pile-Up (Line 2: 18 comments populated via JS) -->
+      <div id="social-layer" data-track-index="2"></div>
+
+      <!-- Animated Style Showcase Trio (Vox, Kurzgesagt, Fern) -->
+      <div id="style-trio" data-track-index="2">
+        <div id="st-vox" class="style-card" style="border-color:#ffdb26;">
+          <video src="assets/vox-halftone.mp4" data-start="17.5" data-duration="3.1" muted loop></video>
+          <div class="style-card-foot"><span>VOX HALFTONE</span><span style="color:#ffdb26;">12.7M SUBS</span></div>
+        </div>
+        <div id="st-kurz" class="style-card" style="border-color:#14b8a6;">
+          <video src="assets/kurzgesagt-cosmos.mp4" data-start="17.5" data-duration="3.1" muted loop></video>
+          <div class="style-card-foot"><span>KURZGESAGT</span><span style="color:#5eead4;">25.9M SUBS</span></div>
+        </div>
+        <div id="st-fern" class="style-card" style="border-color:#38bdf8;">
+          <video src="assets/fern-3d-crime-room.mp4" data-start="17.5" data-duration="3.1" muted loop></video>
+          <div class="style-card-foot"><span>FERN 3D CRIME</span><span style="color:#7dd3fc;">5.77M SUBS</span></div>
+        </div>
+      </div>
+
+      <!-- Enter Key Joke (Line 4) -->
+      <div id="enter-joke" data-track-index="3">
+        <div class="ae-box">AFTER EFFECTS TEAM<div id="ae-strike" class="ae-strike"></div></div>
+        <div style="font-size:44px;font-weight:900;color:#f8fafc;">→</div>
+        <div id="enter-btn" class="enter-key">ENTER ↵</div>
+      </div>
+
+      <div id="catch-pill">⚠ USUALLY THERE'S A CATCH</div>
+
+      <!-- Dual Test Reveal (Line 6) -->
+      <div id="dual-reveal" data-track-index="4">
+        <div id="card-2d" class="demo-card" style="filter:brightness(0.55);">
+          <div class="demo-tag">STYLE 1 · 2D VOX</div>
+          <video src="assets/test1_vox_v2.mp4" data-start="35.4" data-duration="8.1" data-trim-start="21.0" muted></video>
+        </div>
+        <div id="card-3d" class="demo-card" style="border-color:#38bdf8; filter:brightness(0.55);">
+          <div class="demo-tag" style="border-color:#38bdf8;color:#bae6fd;">STYLE 2 · 3D FERN</div>
+          <video src="assets/test2_fern_v2.mp4" data-start="35.4" data-duration="8.1" data-trim-start="18.0" muted></video>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const updatePip = window.createPipFloater ? window.createPipFloater("#pip-mascot", { pipSize: 110 }) : () => {};
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          updatePip(t);
+        },
+      });
+
+      // Line 1 (0.00s - 7.60s): 5.9k stars (6.0s) -> seamless 6.0s..23.0s fast scroll -> Dec 4 commit (23.0s)
+      tl.set("#clip-stars", { opacity: 1 }, 0);
+      tl.to("#gh-zoom", { scale: 2.25, transformOrigin: "79.6% 14.4%", duration: 0.7, ease: "power2.out" }, 0.5);
+      tl.to("#gh-zoom", { scale: 2.38, duration: 2.1, ease: "none" }, 1.2);
+      tl.to("#ring-stars", { opacity: 1, duration: 0.25 }, 0.95);
+      tl.fromTo("#stamp-stars", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)" }, 1.15);
+
+      // Seamless handoff from freeze_stars (6.0s) -> clip-fast (starts at 6.0s)
+      tl.to(["#ring-stars", "#stamp-stars"], { opacity: 0, duration: 0.2 }, 3.35);
+      tl.to("#gh-zoom", { scale: 1, transformOrigin: "50% 50%", duration: 0.35, ease: "power2.inOut" }, 3.45);
+      tl.to("#clip-stars", { opacity: 0, duration: 0.22 }, 3.5);
+      tl.to("#clip-fast", { opacity: 1, duration: 0.22 }, 3.5);
+
+      // Seamless handoff from clip-fast (ends at 23.0s) -> freeze_dec4 (23.0s)
+      tl.to("#clip-fast", { opacity: 0, duration: 0.22 }, 5.5);
+      tl.to("#clip-dec4", { opacity: 1, duration: 0.22 }, 5.5);
+      tl.to("#gh-zoom", { scale: 2.1, transformOrigin: "20.8% 55.1%", duration: 0.55, ease: "power2.out" }, 5.65);
+      tl.to("#gh-zoom", { scale: 2.22, duration: 1.4, ease: "none" }, 6.2);
+      tl.to("#ring-dec4", { opacity: 1, duration: 0.25 }, 5.95);
+      tl.fromTo("#stamp-dec4", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)" }, 6.05);
+
+      // Line 2 (7.82s - 12.07s): Blur + 18 Stacked Realistic Social Comments Slamming Center
+      const commentsData = [
+        { p: "Reddit", c: "#ff4500", u: "u/faceless_dev", t: "2h", txt: "132 viral channel styles for $0?? Just tested Vox in 1 prompt.", foot: "⬆ 1.4k   💬 89 replies" },
+        { p: "X", c: "#0f172a", u: "@aibuilder", v: true, t: "4h", txt: "Stop paying for Sora or Runway. This pure-code repo is insane.", foot: "💬 42   🔁 310   ♡ 2.8K   📊 84K" },
+        { p: "TikTok", c: "#fe2c55", u: "maya.edits", t: "1d ago", txt: "Wait it literally generates Fern 3D without Blender?! 😭🔥", foot: "1d ago   Reply", heart: "4.2K" },
+        { p: "Instagram", c: "#e1306c", u: "ai.skills", t: "3h", txt: "Link in bio? No, it's completely free on GitHub right now 🙌", foot: "Reply   Hide", heart: "892" },
+        { p: "Threads", c: "#111827", u: "dan_creates", t: "18m", txt: "Just cloned explainer-video and it has 132 templates already.", foot: "♡ 124   💬 19   🔁 31   ✈" },
+        { p: "Facebook", c: "#1877f2", u: "Alex Rivera", t: "5h", txt: "My whole video team is looking at this repo right now lol", foot: "Like · Reply · 👍 64" },
+        { p: "Reddit", c: "#ff4500", u: "u/motion_nerd", t: "6h", txt: "5.9k stars in 3 weeks is wild. Does Three.js actually look good?", foot: "⬆ 612   💬 45 replies" },
+        { p: "X", c: "#0f172a", u: "@indie_ship", v: true, t: "1h", txt: "Zero AI gibberish text because it renders in pure HTML/Canvas.", foot: "💬 18   🔁 94   ♡ 920   📊 29K" },
+        { p: "TikTok", c: "#fe2c55", u: "kyle_shorts", t: "5h ago", txt: "Drop the GitHub name!! I need this for my faceless channel", foot: "5h ago   Reply", heart: "1.9K" },
+        { p: "Instagram", c: "#e1306c", u: "creator.lab", t: "42m", txt: "Tested with Google Antigravity + Neon, didn't spend a dime 🔥", foot: "Reply   Hide", heart: "530" },
+        { p: "Threads", c: "#111827", u: "sarah.studio", t: "2h", txt: "Wait until After Effects editors see this...", foot: "♡ 410   💬 52   🔁 88   ✈" },
+        { p: "Facebook", c: "#1877f2", u: "Minh Nguyen", t: "3h", txt: "Ai test thử style Kurzgesagt với Fern chưa, có thật không?", foot: "Like · Reply · 👍 118" },
+        { p: "X", c: "#0f172a", u: "@prompt_lab", v: true, t: "9h", txt: "One prompt -> 1080p MP4 with captions and -14 LUFS audio.", foot: "💬 63   🔁 402   ♡ 3.5K   📊 140K" },
+        { p: "Reddit", c: "#ff4500", u: "u/yt_grind", t: "12h", txt: "Honestly looks too good to be true, someone test this ASAP.", foot: "⬆ 845   💬 112 replies" },
+        { p: "TikTok", c: "#fe2c55", u: "leo.vfx", t: "2h ago", txt: "Bye bye $30/mo AI video subscriptions 👋", foot: "2h ago   Reply", heart: "3.1K" },
+        { p: "Instagram", c: "#e1306c", u: "daily.ai.tools", t: "15m", txt: "Bookmarking this before it blows up even more 🚀", foot: "Reply   Hide", heart: "1.2K" },
+        { p: "Threads", c: "#111827", u: "coder_vibes", t: "35m", txt: "Pure code + Playwright + FFmpeg is the future of explainers.", foot: "♡ 276   💬 28   🔁 64   ✈" },
+        { p: "X", c: "#0f172a", u: "@viral_hooks", v: true, t: "10m", txt: "Everyone on YouTube is talking about doorlessai/explainer-video.", foot: "💬 91   🔁 518   ♡ 4.9K   📊 210K" }
+      ];
+      const avaColors = ["#ef4444","#3b82f6","#10b981","#f59e0b","#8b5cf6","#ec4899","#06b6d4","#14b8a6"];
+      const layer = document.getElementById("social-layer");
+      // Deterministic center-clustered positions piling on top of each other
+      const coords = [
+        [680,410,-3],[520,310,4],[860,340,-4],[610,520,3],[790,480,-2],[460,440,5],
+        [930,450,-5],[710,270,2],[560,390,-3],[830,395,4],[660,550,-4],[740,350,3],
+        [490,520,-2],[900,295,4],[620,330,-4],[780,530,3],[700,430,-2],[725,400,1]
+      ];
+      tl.to(["#ring-dec4", "#stamp-dec4"], { opacity: 0, duration: 0.2 }, 7.6);
+      tl.to("#gh-zoom", { scale: 1, filter: "blur(8px) brightness(0.32)", duration: 0.4 }, 7.7);
+      commentsData.forEach((cm, idx) => {
+        const el = document.createElement("div");
+        el.className = "cmt-card";
+        const [cx, cy, rot] = coords[idx];
+        el.style.left = cx + "px";
+        el.style.top = cy + "px";
+        el.style.zIndex = String(10 + idx);
+        const bg = avaColors[idx % avaColors.length];
+        el.innerHTML = `
+          <div class="cmt-ava" style="background:${bg}">${cm.u.replace(/^[@u/]+/,"")[0].toUpperCase()}</div>
+          <div class="cmt-body">
+            <div class="cmt-top">
+              <span class="cmt-user">${cm.u}</span>
+              ${cm.v ? '<span class="cmt-verify">✔</span>' : ''}
+              <span>· ${cm.t}</span>
+              <span class="cmt-plat" style="background:${cm.c}">${cm.p}</span>
+            </div>
+            <div class="cmt-txt">${cm.txt}</div>
+            <div class="cmt-foot">${cm.foot}</div>
+          </div>
+          ${cm.heart ? `<div class="cmt-heart"><span>♡</span><span>${cm.heart}</span></div>` : ''}
+        `;
+        layer.appendChild(el);
+        const tAt = 7.85 + idx * 0.19;
+        tl.fromTo(el, { opacity: 0, scale: 1.4, rotation: rot * 2 }, { opacity: 1, scale: 1, rotation: rot, duration: 0.22, ease: "back.out(1.7)" }, tAt);
+      });
+      tl.to("#social-layer", { opacity: 0, scale: 0.94, duration: 0.28 }, 11.95);
+
+      // Line 3 (12.29s - 23.19s):
+      // 12.29s-14.6s: "And honestly, the pitch is hard to ignore:" (wide view of catalog)
+      tl.to("#clip-dec4", { opacity: 0, duration: 0.25 }, 12.2);
+      tl.to("#clip-132", { opacity: 1, duration: 0.25 }, 12.2);
+      tl.to("#gh-zoom", { filter: "blur(0px) brightness(1)", scale: 1.0, transformOrigin: "50% 50%", duration: 0.4 }, 12.25);
+
+      // 14.7s-17.5s: "one hundred thirty-two viral styles—" (exact sync zoom + ring on 132 Styles)
+      tl.to("#gh-zoom", { scale: 1.9, transformOrigin: "31.9% 74.2%", duration: 0.5, ease: "power2.out" }, 14.7);
+      tl.to("#gh-zoom", { scale: 2.02, duration: 2.1, ease: "none" }, 15.2);
+      tl.to("#ring-132", { opacity: 1, duration: 0.25 }, 15.0);
+
+      // 17.5s-20.5s: "from Vox and Kurzgesagt to Fern—" (animated WebP catalog cards!)
+      tl.to("#ring-132", { opacity: 0, duration: 0.2 }, 17.35);
+      tl.to("#gh-zoom", { scale: 1, filter: "blur(7px) brightness(0.32)", duration: 0.35 }, 17.45);
+      tl.set("#style-trio", { opacity: 1 }, 17.45);
+      tl.fromTo("#st-vox", { opacity: 0, y: 28, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(1.4)" }, 17.55);
+      tl.fromTo("#st-kurz", { opacity: 0, y: 28, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(1.4)" }, 18.35);
+      tl.fromTo("#st-fern", { opacity: 0, y: 28, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(1.4)" }, 19.15);
+      tl.to("#style-trio", { opacity: 0, duration: 0.25 }, 20.45);
+
+      // 20.6s-23.2s: "built in pure code, with one prompt, for zero dollars."
+      tl.to("#clip-132", { opacity: 0, duration: 0.25 }, 20.55);
+      tl.to("#clip-table", { opacity: 1, duration: 0.25 }, 20.55);
+      tl.to("#gh-zoom", { filter: "blur(0px) brightness(1)", scale: 2.0, transformOrigin: "44.1% 54.5%", duration: 0.45, ease: "power2.out" }, 20.6);
+      tl.to("#gh-zoom", { scale: 2.12, duration: 2.2, ease: "none" }, 21.05);
+      tl.to("#ring-zero", { opacity: 1, duration: 0.25 }, 21.4);
+
+      // Line 4 (23.41s - 29.48s): Smooth crossfade to Trailer + Enter Key Joke
+      tl.to("#ring-zero", { opacity: 0, duration: 0.2 }, 23.1);
+      tl.to("#clip-table", { opacity: 0, duration: 0.25 }, 23.15);
+      tl.to("#clip-trailer", { opacity: 1, duration: 0.25 }, 23.15);
+      tl.to("#gh-zoom", { scale: 1, filter: "blur(5px) brightness(0.4)", duration: 0.4 }, 23.35);
+      tl.fromTo("#enter-joke", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.4)" }, 24.0);
+      tl.to("#ae-strike", { scaleX: 1, duration: 0.35, ease: "power2.out" }, 25.5);
+      tl.to("#enter-btn", { y: 6, duration: 0.1 }, 27.0);
+      tl.to("#enter-btn", { y: 0, duration: 0.15, ease: "back.out(2)" }, 27.12);
+      tl.to("#enter-joke", { opacity: 0, duration: 0.3 }, 29.3);
+
+      // Line 5 (29.70s - 35.23s): Warning Scanline + "Usually there's a catch"
+      tl.to("#gh-zoom", { filter: "blur(2px) brightness(0.55)", duration: 0.35 }, 29.7);
+      tl.fromTo("#warn-scan", { opacity: 1, top: "5%" }, { top: "95%", opacity: 0, duration: 2.2, ease: "none" }, 29.8);
+      tl.fromTo("#catch-pill", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 31.2);
+      tl.to(["#catch-pill", "#gh-frame"], { opacity: 0, duration: 0.35 }, 35.1);
+
+      // Line 6 (35.45s - 42.85s): Dual Real Test Reveal (dimmed -> spotlight 2D -> spotlight 3D)
+      tl.fromTo("#dual-reveal", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 35.45);
+      tl.to("#card-2d", { filter: "brightness(1.08)", scale: 1.05, duration: 0.3, ease: "back.out(1.6)" }, 39.2);
+      tl.to("#card-2d", { filter: "brightness(0.85)", scale: 1.0, duration: 0.35 }, 39.9);
+      tl.to("#card-3d", { filter: "brightness(1.08)", scale: 1.05, duration: 0.3, ease: "back.out(1.6)" }, 40.15);
+      tl.to("#card-3d", { filter: "brightness(0.85)", scale: 1.0, duration: 0.35 }, 40.85);
+
+      drawBg(0);
+      updatePip(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
