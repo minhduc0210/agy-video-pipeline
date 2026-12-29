@@ -1,1 +1,645 @@
-﻿<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" /></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="10.0" data-width="1920" data-height="1080"></div></body></html>
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>EP05 Batch 4 — Style 2 (Fern 3D)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --ink: #0f172a;
+        --teal: #14b8a6;
+        --amber: #f59e0b;
+        --red: #ef4444;
+        --sky: #38bdf8;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--bg);
+        font-family: var(--font-display); color: var(--ink);
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+      .hud-corner { position: absolute; width: 34px; height: 34px; border-color: rgba(15, 23, 42, 0.72); border-style: solid; z-index: 40; pointer-events: none; }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px; display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: 0.14em; color: #0d9488; z-index: 40;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+      #pip-mascot { position: absolute; width: 110px; height: 110px; z-index: 45; pointer-events: none; filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.25)); }
+      #pip-mascot img { width: 100%; height: 100%; object-fit: contain; }
+
+      .app-win {
+        position: absolute; top: 96px; left: 110px; width: 1700px; height: 888px;
+        border-radius: 18px; overflow: hidden; background: #18181b;
+        border: 2px solid #27272a; box-shadow: 0 32px 84px rgba(15, 23, 42, 0.35);
+        opacity: 0; z-index: 10; display: flex; flex-direction: column; color: #e4e4e7;
+      }
+
+      /* Scene 1: Real Blender 3D Viewport UI */
+      .bl-menu { height: 38px; background: #1d1d1d; border-bottom: 1px solid #303030; display: flex; align-items: center; padding: 0 16px; gap: 18px; font-size: 13px; color: #a1a1aa; }
+      .bl-tab.active { color: #f97316; font-weight: 700; border-bottom: 2px solid #f97316; padding: 9px 0; }
+      .bl-main { flex: 1; display: grid; grid-template-columns: 1fr 340px; }
+      .bl-view {
+        position: relative; background: radial-gradient(circle at 50% 45%, #303238 0%, #1d1e22 100%);
+        overflow: hidden; display: flex; align-items: center; justify-content: center;
+      }
+      .bl-grid {
+        position: absolute; inset: 0; opacity: 0.35;
+        background-image: linear-gradient(rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px);
+        background-size: 64px 64px; transform: perspective(600px) rotateX(62deg) scale(1.8); transform-origin: 50% 75%;
+      }
+      .bl-outliner { background: #222225; border-left: 1px solid #333; padding: 18px; font-family: var(--font-mono); font-size: 14px; display: flex; flex-direction: column; gap: 10px; }
+      .bl-row { padding: 7px 10px; border-radius: 6px; background: #2a2a2e; display: flex; justify-content: space-between; }
+      .bl-render-bar { margin-top: auto; background: #18181b; border: 1px solid #3f3f46; border-radius: 8px; padding: 12px; }
+      .bl-prog-track { height: 10px; background: #27272a; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+      .bl-prog-fill { height: 100%; width: 12%; background: #f97316; }
+
+      /* Scene 2a: Real YouTube Channel Page (@fern-tv) with Live Hover Video Preview */
+      .yt-ch-header { height: 150px; background: linear-gradient(135deg, #09090b, #1e293b); padding: 22px 48px; display: flex; align-items: center; gap: 24px; border-bottom: 1px solid #27272a; flex-shrink: 0; }
+      .yt-ch-ava { width: 92px; height: 92px; border-radius: 50%; background: #0f172a; border: 3px solid #38bdf8; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; color: #38bdf8; }
+      .yt-ch-scroll { flex: 1; padding: 26px 48px; background: #0f0f0f; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-content: start; }
+      .yt-vid-item { background: #18181b; border-radius: 12px; overflow: hidden; border: 2px solid #27272a; display: flex; flex-direction: column; }
+      .yt-vid-thumb { position: relative; height: 240px; background: #000; overflow: hidden; }
+      .yt-vid-thumb img, .yt-vid-thumb video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .yt-vid-info { padding: 12px 14px; font-size: 15px; font-weight: 700; color: #f1f1f1; }
+      .yt-vid-sub { font-size: 12.5px; color: #a1a1aa; margin-top: 4px; font-weight: 500; }
+      #fern-cursor { position: absolute; top: 620px; left: 1300px; width: 32px; height: 32px; z-index: 30; pointer-events: none; opacity: 0; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6)); }
+
+      /* Screen Recording + Antigravity Chat Prompt Overlay */
+      .exec-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+      .ag-chat-overlay {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        width: 1120px; background: rgba(15, 23, 42, 0.96); border: 2px solid #38bdf8;
+        border-radius: 18px; padding: 28px 34px; color: #f8fafc; z-index: 20; opacity: 0;
+        box-shadow: 0 32px 80px rgba(0,0,0,0.65); display: flex; flex-direction: column; gap: 14px;
+      }
+
+      /* Realistic YouTube Player Frame */
+      #yt-player {
+        position: absolute; top: 100px; left: 180px; width: 1560px; height: 890px;
+        background: #0f0f0f; border-radius: 18px; border: 2px solid #272727;
+        box-shadow: 0 32px 84px rgba(15, 23, 42, 0.45); overflow: hidden;
+        display: flex; flex-direction: column; z-index: 25; opacity: 0;
+      }
+      .ytp-screen { position: relative; flex: 1; background: #000; overflow: hidden; }
+      .ytp-screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+      .ytp-bar-wrap { position: absolute; left: 18px; right: 18px; bottom: 52px; height: 5px; background: rgba(255,255,255,0.28); border-radius: 3px; z-index: 10; }
+      .ytp-bar-fill { height: 100%; width: 0%; background: #ff0000; border-radius: 3px; position: relative; }
+      .ytp-bar-fill::after { content: ""; position: absolute; right: -6px; top: -4px; width: 13px; height: 13px; border-radius: 50%; background: #ff0000; }
+      .ytp-controls {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 48px;
+        background: linear-gradient(transparent, rgba(0,0,0,0.88));
+        display: flex; align-items: center; justify-content: space-between; padding: 0 22px;
+        color: #fff; font-family: "Roboto", sans-serif; font-size: 15px; z-index: 10;
+      }
+      .ytp-meta { height: 64px; background: #0f0f0f; border-top: 1px solid #272727; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; color: #f1f1f1; font-size: 20px; font-weight: 700; }
+
+      /* NLE Frame Inspector UI (Scene 3 Bugs & Scene 5 Before/After) */
+      .nle-top { height: 46px; background: #141417; border-bottom: 1px solid #27272a; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-family: var(--font-mono); font-size: 14px; color: #a1a1aa; }
+      .nle-stage { flex: 1; position: relative; background: #09090b; overflow: hidden; }
+      .nle-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+      .nle-timeline { height: 74px; background: #141417; border-top: 1px solid #27272a; padding: 14px 28px; display: flex; flex-direction: column; gap: 8px; }
+      .nle-track { height: 18px; background: #27272a; border-radius: 4px; position: relative; overflow: hidden; }
+      .nle-playhead { position: absolute; top: 0; bottom: 0; width: 4px; background: #ef4444; left: 10%; }
+
+      /* Scene 5 Before/After Split Inspector */
+      .ba-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; padding: 26px 32px; background: #09090b; align-items: center; }
+      .ba-pane { display: flex; flex-direction: column; gap: 10px; }
+      .ba-pane img { width: 100%; height: 520px; object-fit: cover; border-radius: 12px; border: 2px solid #334155; }
+      .ba-lbl { font-family: var(--font-mono); font-size: 16px; font-weight: 800; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="194.7" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+      <div class="hud-corner hud-tl"></div><div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div><div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>EP05 // 04_3D_FERN_TEST</span></div>
+      <div id="pip-mascot" data-track-index="6"><img src="assets/pip_transparent.svg" alt="Pip" /></div>
+
+      <!-- Modular Per-Scene Audio (Preservable independently!) -->
+      <audio id="vo-s1" src="assets/s1_intro_3d.wav" data-start="0" data-duration="23.60"></audio>
+      <audio id="vo-s2" src="assets/s2_fern_setup.wav" data-start="24.0" data-duration="26.80"></audio>
+      <audio id="vo-s2b" src="assets/s2b_exec_bridge.wav" data-start="51.0" data-duration="11.95"></audio>
+      <audio id="vo-s3" src="assets/s3_p1_review.wav" data-start="63.4" data-duration="51.33"></audio>
+      <audio id="vo-s4" src="assets/s4_p2_fix.wav" data-start="115.2" data-duration="13.03"></audio>
+      <audio id="vo-s5" src="assets/s5_outro_recap.wav" data-start="164.0" data-duration="30.23"></audio>
+
+      <!-- SCENE 1: Real Blender 3D Viewport UI -->
+      <div id="win-blender" class="app-win" data-track-index="1">
+        <div class="bl-menu">
+          <span style="color:#f97316;font-weight:900;">Blender 4.3</span>
+          <span class="bl-tab active">Layout</span><span>Modeling</span><span>Shading</span><span>Animation</span><span>Rendering</span>
+          <span style="margin-left:auto;font-family:var(--font-mono);">Cycles GPU · 1920×1080</span>
+        </div>
+        <div class="bl-main">
+          <div class="bl-view">
+            <canvas id="bl-canvas" width="1360" height="790" style="width:100%;height:100%;display:block;"></canvas>
+            <div style="position:absolute;bottom:14px;left:18px;right:18px;height:36px;background:rgba(20,20,23,0.9);border:1px solid #333;border-radius:8px;display:flex;align-items:center;padding:0 14px;gap:12px;font-family:var(--font-mono);font-size:12px;color:#a1a1aa;">
+              <span style="color:#f97316;font-weight:800;">TIMELINE</span>
+              <div style="flex:1;height:6px;background:#27272a;border-radius:3px;position:relative;overflow:hidden;"><div id="bl-play" style="position:absolute;top:0;bottom:0;left:0;width:0%;background:#f97316;"></div></div>
+              <span id="bl-frame">Frame 001 / 720</span>
+            </div>
+          </div>
+          <div class="bl-outliner">
+            <div style="color:#94a3b8;font-size:12px;">SCENE COLLECTION</div>
+            <div id="bl-cam" class="bl-row"><span>📷 Main_Camera</span><span style="color:#38bdf8;">Active</span></div>
+            <div id="bl-rig" class="bl-row"><span>🦴 Rig_Character</span><span style="color:#a1a1aa;">Armature</span></div>
+            <div id="bl-lgt" class="bl-row"><span>💡 Volumetric_Spot</span><span style="color:#f59e0b;">1200W</span></div>
+            <div class="bl-render-bar">
+              <div style="font-size:12px;color:#f97316;">Rendering Frame 142 / 1050 (Est. 2h 14m)</div>
+              <div class="bl-prog-track"><div id="bl-prog" class="bl-prog-fill"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 2a: Real YouTube Channel (@fern-tv) with Live Hover Video Preview -->
+      <div id="win-fern-ch" class="app-win" data-track-index="2">
+        <div class="yt-ch-header">
+          <div class="yt-ch-ava">fern</div>
+          <div>
+            <div style="font-size:32px;font-weight:900;color:#fff;">fern <span style="font-size:17px;color:#94a3b8;font-weight:600;">@fern-tv</span></div>
+            <div style="font-size:16px;color:#94a3b8;margin-top:4px;">5.77M subscribers · 760M+ views · 3D Isometric Documentaries</div>
+          </div>
+        </div>
+        <div id="fern-scroll" class="yt-ch-scroll">
+          <div id="fv-main" class="yt-vid-item">
+            <div class="yt-vid-thumb">
+              <img src="assets/card_fern-3d-crime-room.jpg" />
+              <video id="fv-preview" src="assets/fern-3d-crime-room.mp4" data-start="26.2" data-duration="7.0" muted loop style="opacity:0;"></video>
+            </div>
+            <div class="yt-vid-info">Seven Seconds in Room B<div class="yt-vid-sub">8.4M views · 2 months ago</div></div>
+          </div>
+          <div class="yt-vid-item">
+            <div class="yt-vid-thumb"><img src="assets/f_p1_cone.jpg" /></div>
+            <div class="yt-vid-info">The Vault Nobody Could Crack<div class="yt-vid-sub">12M views · 5 months ago</div></div>
+          </div>
+          <div class="yt-vid-item">
+            <div class="yt-vid-thumb"><img src="assets/f_p2_grab.jpg" /></div>
+            <div class="yt-vid-info">How One Blind Spot Broke Security<div class="yt-vid-sub">6.1M views · 8 months ago</div></div>
+          </div>
+        </div>
+        <svg id="fern-cursor" viewBox="0 0 24 24" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"><path d="M5 3l14 9-6.5 1.8L9 20z" /></svg>
+      </div>
+
+      <!-- SCENE 2b: Interactive Animated Blueprint Storyboard UI (33.1s - 43.65s) -->
+      <div id="win-bp" class="app-win" data-track-index="2">
+        <div class="nle-top">
+          <span>STORYBOARD BLUEPRINT — THE 90-SECOND MUSEUM HEIST (35s)</span>
+          <span style="color:#38bdf8;font-weight:800;">SECTION VIEW · SCALE 1:50</span>
+        </div>
+        <div style="flex:1;position:relative;background:#0b1320;">
+          <canvas id="bp-canvas" width="1700" height="842" style="width:100%;height:100%;display:block;"></canvas>
+        </div>
+      </div>
+
+      <!-- SCENE 2c & 4: Antigravity Execution Screen Recordings -->
+      <div id="win-exec" class="app-win" data-track-index="3">
+        <video id="vid-3d-p1" class="exec-vid" src="assets/exec_3d_p1.mp4" data-start="43.8" data-duration="19.6" muted></video>
+        <video id="vid-3d-p2" class="exec-vid" src="assets/exec_3d_p2.mp4" data-start="115.1" data-duration="13.4" muted></video>
+        <div id="chat-p1" class="ag-chat-overlay">
+          <div style="font-family:var(--font-mono);font-size:13px;color:#38bdf8;font-weight:800;">ANTIGRAVITY · PROMPT 1 (THREE.JS 3D)</div>
+          <div style="font-size:22px;font-weight:600;line-height:1.45;">"Follow @styles/fern-3d-crime-room/STYLE.md to build a 35s 3D museum heist in pure Three.js—sync TTS, run readcheck, and render MP4."</div>
+        </div>
+        <div id="chat-p2" class="ag-chat-overlay" style="border-color:#f59e0b;">
+          <div style="font-family:var(--font-mono);font-size:13px;color:#fde68a;font-weight:800;">ANTIGRAVITY · PASS 2 PHYSICS DEBUG PROMPT</div>
+          <div style="font-size:22px;font-weight:600;line-height:1.45;">"Fix 3 bugs: (1) Narrow the cyan camera cone to leave a real blind spot, (2) Wait for the glass case to lift before descending, (3) Add an articulated arm to grab and hold the artifact."</div>
+        </div>
+      </div>
+
+      <!-- REALISTIC YOUTUBE PLAYER (Pass 1 & Full 35s Pass 2 WITH AUDIO) -->
+      <div id="yt-player" data-track-index="4">
+        <div class="ytp-screen">
+          <video id="ytp-fern-p1" src="assets/test2_fern.mp4" data-start="63.4" data-duration="14.2" muted></video>
+          <video id="ytp-fern-p2" src="assets/test2_fern_v2.mp4" data-start="128.5" data-duration="35.0"></video>
+          <div class="ytp-bar-wrap"><div id="ytp-fill" class="ytp-bar-fill"></div></div>
+          <div class="ytp-controls">
+            <div style="display:flex;align-items:center;gap:18px;"><span>▶</span><span>🔊</span><span>0:35</span></div>
+            <div style="display:flex;align-items:center;gap:16px;"><span>CC</span><span>⚙ 1080p</span><span>⛶</span></div>
+          </div>
+        </div>
+        <div class="ytp-meta">
+          <div id="ytp-title">The 90-Second Museum Heist (Fern 3D · Pass 1)</div>
+          <div id="ytp-status" style="font-family:var(--font-mono);font-size:14px;color:#f59e0b;">PASS 1 · 1-PROMPT THREE.JS</div>
+        </div>
+      </div>
+
+      <!-- SCENE 3b: NLE Frame Inspector UI (3 Physics Bugs) -->
+      <div id="win-nle" class="app-win" data-track-index="3">
+        <div class="nle-top">
+          <span>FRAME INSPECTOR — test2_fern.mp4</span>
+          <span id="nle-tc" style="color:#ef4444;font-weight:800;">00:00:12:00 · BUG 1: NO BLIND SPOT</span>
+        </div>
+        <div class="nle-stage">
+          <img id="nle-cone" class="nle-img" src="assets/f_p1_cone.jpg" />
+          <img id="nle-clip" class="nle-img" src="assets/f_p1_clip.jpg" style="transform-origin:50% 60%;" />
+          <img id="nle-vanish" class="nle-img" src="assets/f_p1_vanish.jpg" style="transform-origin:50% 58%;" />
+        </div>
+        <div class="nle-timeline">
+          <div style="font-family:var(--font-mono);font-size:12px;color:#71717a;">TIMELINE SCRUBBER (30 FPS)</div>
+          <div class="nle-track"><div id="nle-head" class="nle-playhead"></div></div>
+        </div>
+      </div>
+
+      <!-- SCENE 5a: Before vs. After Frame Inspector UI -->
+      <div id="win-ba" class="app-win" data-track-index="3">
+        <div class="nle-top">
+          <span>COMPARE INSPECTOR — PASS 1 vs. PASS 2</span>
+          <span id="ba-step" style="color:#5eead4;font-weight:800;">FIX 1/3 · CAMERA BLIND SPOT</span>
+        </div>
+        <div class="ba-grid">
+          <div class="ba-pane">
+            <img id="ba-before" src="assets/f_p1_cone.jpg" style="border-color:#ef4444;" />
+            <div class="ba-lbl" style="color:#fca5a5;">PASS 1 (1-PROMPT)</div>
+          </div>
+          <div class="ba-pane">
+            <img id="ba-after" src="assets/f_p2_cone.jpg" style="border-color:#14b8a6;" />
+            <div class="ba-lbl" style="color:#5eead4;">PASS 2 (DIRECTED FIX)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 5b: 3D Character Turntable Viewer UI (A-Pose 45° arms, 179.2s - 194.7s) -->
+      <div id="win-turn" class="app-win" data-track-index="4">
+        <div class="nle-top">
+          <span>3D CHARACTER INSPECTOR — THREE.JS PURE-CODE RIG (A-POSE)</span>
+          <span style="color:#f59e0b;font-weight:800;">11 BOXES + 1 SPHERE · NO BLENDER MESH</span>
+        </div>
+        <div style="flex:1;display:grid;grid-template-columns:1.4fr 1fr;background:#0b101a;">
+          <canvas id="turn-canvas" width="990" height="842" style="width:100%;height:100%;display:block;"></canvas>
+          <div style="padding:36px 34px;border-left:1px solid #1e293b;display:flex;flex-direction:column;justify-content:center;gap:20px;font-family:var(--font-mono);">
+            <div style="font-size:14px;color:#38bdf8;font-weight:800;">GEOMETRY BREAKDOWN</div>
+            <div style="background:#141b2b;border:1px solid #26334d;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px;font-size:15px;">
+              <div style="display:flex;justify-content:space-between;"><span style="color:#94a3b8;">Head</span><span style="color:#f8fafc;">SphereGeometry(0.18)</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:#94a3b8;">Torso + Harness</span><span style="color:#f8fafc;">BoxGeometry(0.42×0.55)</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:#94a3b8;">Arms (45° A-Pose)</span><span style="color:#f8fafc;">4× BoxGeometry</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:#94a3b8;">Legs</span><span style="color:#f8fafc;">4× BoxGeometry</span></div>
+              <div style="display:flex;justify-content:space-between;border-top:1px solid #26334d;padding-top:10px;"><span style="color:#f59e0b;">Total Polygons</span><span style="color:#fde68a;font-weight:800;">148 Triangles</span></div>
+            </div>
+            <div style="font-size:15px;color:#94a3b8;line-height:1.55;font-family:var(--font-display);">Great for dark isometric crime reconstructions—but pure code primitives won't replace organic Blender sculpting and facial rigging.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const updatePip = window.createPipFloater ? window.createPipFloater("#pip-mascot", { pipSize: 110 }) : () => {};
+
+      // Scene 1: Same Architectural Vault object morphing from Flat 2D Blueprint (0-9.2s) -> Complex Multi-Tier 3D Blender Architecture (9.5-23.6s)
+      const blCanvas = document.getElementById("bl-canvas");
+      const blCtx = blCanvas ? blCanvas.getContext("2d") : null;
+      function drawBlenderViewport(t) {
+        if (!blCtx || t > 24.5) return;
+        const W = 1360, H = 790, cx = W * 0.5, cy = H * 0.56;
+        blCtx.clearRect(0, 0, W, H);
+
+        // Smooth morph factor m: 0 = Flat 2D Blueprint (0..9.2s), 1 = Full 3D Extruded Architecture (9.5..23.6s)
+        const m = Math.max(0, Math.min(1, (t - 9.2) / 1.4));
+
+        // Background smoothly shifts from clean 2D editorial blueprint to dark 3D Blender studio
+        blCtx.fillStyle = m < 0.5 ? "#1b2636" : "#18191d";
+        blCtx.fillRect(0, 0, W, H);
+        if (m > 0.05) {
+          const grad = blCtx.createRadialGradient(cx, cy - 60, 40, cx, cy, 620);
+          grad.addColorStop(0, `rgba(50,53,61,${m})`);
+          grad.addColorStop(1, `rgba(24,25,29,${m})`);
+          blCtx.fillStyle = grad;
+          blCtx.fillRect(0, 0, W, H);
+        }
+
+        // Camera smoothly tilts from top-down 2D (pitch = PI/2, ang = 0) into orbiting 3D isometric
+        const ang = m * (t - 9.2) * 0.36;
+        const pitch = (Math.PI / 2) * (1 - m) + (0.46 + Math.sin(t * 0.35) * 0.06) * m;
+        const proj = (x, y, z) => {
+          const hy = y * m; // Height extrudes from 0 (flat 2D) -> full 3D!
+          const rx = x * Math.cos(ang) - z * Math.sin(ang);
+          const rz = x * Math.sin(ang) + z * Math.cos(ang);
+          const ry = hy * Math.cos(pitch) - rz * Math.sin(pitch);
+          const dz = hy * Math.sin(pitch) + rz * Math.cos(pitch) + 760;
+          const sc = 820 / Math.max(220, dz);
+          return [cx + rx * sc, cy - ry * sc, sc];
+        };
+
+        // Blueprint / 3D Floor Grid
+        blCtx.strokeStyle = m < 0.5 ? "rgba(148,163,184,0.22)" : "rgba(148,163,184,0.14)";
+        blCtx.lineWidth = 1;
+        for (let i = -6; i <= 6; i++) {
+          const a = proj(i * 55, 0, -330), b = proj(i * 55, 0, 330);
+          blCtx.beginPath(); blCtx.moveTo(a[0], a[1]); blCtx.lineTo(b[0], b[1]); blCtx.stroke();
+          const c = proj(-330, 0, i * 55), d = proj(330, 0, i * 55);
+          blCtx.beginPath(); blCtx.moveTo(c[0], c[1]); blCtx.lineTo(d[0], d[1]); blCtx.stroke();
+        }
+
+        // Helper to draw a 3D box (which naturally appears as a flat 2D rectangle when m=0!)
+        const drawBox = (x0, z0, x1, z1, y0, y1, stroke, fill, lw = 1.6) => {
+          const b = [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]].map(p => proj(...p));
+          const tp = [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]].map(p => proj(...p));
+          if (fill) {
+            blCtx.fillStyle = fill;
+            blCtx.beginPath(); b.forEach((p,i)=> i?blCtx.lineTo(p[0],p[1]):blCtx.moveTo(p[0],p[1])); blCtx.closePath(); blCtx.fill();
+            if (m > 0.05) {
+              blCtx.beginPath(); tp.forEach((p,i)=> i?blCtx.lineTo(p[0],p[1]):blCtx.moveTo(p[0],p[1])); blCtx.closePath(); blCtx.fill();
+            }
+          }
+          blCtx.strokeStyle = stroke; blCtx.lineWidth = lw;
+          for (let i = 0; i < 4; i++) {
+            const j = (i + 1) % 4;
+            blCtx.beginPath(); blCtx.moveTo(b[i][0], b[i][1]); blCtx.lineTo(b[j][0], b[j][1]); blCtx.stroke();
+            if (m > 0.05) {
+              blCtx.beginPath(); blCtx.moveTo(tp[i][0], tp[i][1]); blCtx.lineTo(tp[j][0], tp[j][1]); blCtx.stroke();
+              blCtx.beginPath(); blCtx.moveTo(b[i][0], b[i][1]); blCtx.lineTo(tp[i][0], tp[i][1]); blCtx.stroke();
+            }
+          }
+        };
+
+        // 1. Base Floor Slab & Outer Museum Walls (2D floorplan -> 3D extruded gallery)
+        drawBox(-240, -170, 240, 170, 0, 18, m < 0.5 ? "#5eead4" : "#64748b", "rgba(30,41,59,0.45)", 2);
+        drawBox(-240, -170, 240, -155, 18, 165, "#94a3b8", "rgba(51,65,85,0.28)", 1.5);
+        drawBox(-240, -170, -225, 170, 18, 165, "#94a3b8", "rgba(51,65,85,0.28)", 1.5);
+
+        // 2. 8 Structural Columns + Upper Mezzanine Gallery
+        const cols = [[-190,-120],[0,-120],[190,-120],[-190,120],[0,120],[190,120],[-190,0],[190,0]];
+        cols.forEach(([cx0, cz0]) => {
+          drawBox(cx0 - 14, cz0 - 14, cx0 + 14, cz0 + 14, 18, 175, m < 0.5 ? "#38bdf8" : "#f97316", "rgba(249,115,22,0.12)", 1.6);
+        });
+
+        // 3. Central Glass Pedestal & Golden Artifact Core
+        drawBox(-48, -48, 48, 48, 18, 72, "#f59e0b", "rgba(245,158,11,0.2)", 2);
+        drawBox(-36, -36, 36, 36, 72, 138, "rgba(186,230,253,0.85)", "rgba(56,189,248,0.1)", 1.4);
+
+        // 4. Complex 3D Roof Space-Frame Truss + Volumetric Spotlight + Laser Grid (appears as it extrudes to 3D!)
+        if (m > 0.15) {
+          blCtx.globalAlpha = m;
+          // Space-frame roof trusses with cross-bracing
+          blCtx.strokeStyle = "rgba(56,189,248,0.55)"; blCtx.lineWidth = 1.2;
+          for (let x = -220; x <= 220; x += 55) {
+            const p1 = proj(x, 175, -155), p2 = proj(x, 215, 0), p3 = proj(x, 175, 155);
+            blCtx.beginPath(); blCtx.moveTo(p1[0], p1[1]); blCtx.lineTo(p2[0], p2[1]); blCtx.lineTo(p3[0], p3[1]); blCtx.stroke();
+            const q1 = proj(x, 175, -155), q3 = proj(x, 175, 155);
+            blCtx.beginPath(); blCtx.moveTo(q1[0], q1[1]); blCtx.lineTo(q3[0], q3[1]); blCtx.stroke();
+          }
+          // Volumetric Spotlight Cone
+          const lgt = proj(Math.sin(t * 0.9) * 110, 215, -30);
+          const fL = proj(-95, 18, 65), fR = proj(95, 18, -65);
+          const coneG = blCtx.createLinearGradient(lgt[0], lgt[1], cx, cy + 90);
+          coneG.addColorStop(0, "rgba(245,158,11,0.36)");
+          coneG.addColorStop(1, "rgba(245,158,11,0.01)");
+          blCtx.fillStyle = coneG;
+          blCtx.beginPath(); blCtx.moveTo(lgt[0], lgt[1]); blCtx.lineTo(fL[0], fL[1]); blCtx.lineTo(fR[0], fR[1]); blCtx.closePath(); blCtx.fill();
+          // Crimson 3D Laser Grid
+          blCtx.strokeStyle = "rgba(239,68,68,0.75)"; blCtx.lineWidth = 1.8;
+          [[-150,55,-110,150,55,110],[150,55,-110,-150,55,110],[-150,92,0,150,92,0],[0,92,-110,0,92,110]].forEach(([x1,y1,z1,x2,y2,z2]) => {
+            const a = proj(x1,y1,z1), b = proj(x2,y2,z2);
+            blCtx.beginPath(); blCtx.moveTo(a[0], a[1]); blCtx.lineTo(b[0], b[1]); blCtx.stroke();
+          });
+          blCtx.globalAlpha = 1;
+        }
+
+        // Clean technical label inside viewport corner (2D Blueprint -> 3D Extruded Mesh)
+        blCtx.font = "700 16px 'JetBrains Mono', monospace";
+        blCtx.fillStyle = m < 0.5 ? "#5eead4" : "#f97316";
+        blCtx.fillText(m < 0.5 ? "VIEW: 2D ORTHOGRAPHIC FLOOR PLAN (FLAT CANVAS)" : "VIEW: 3D EXTRUDED GALLERY + VOLUMETRICS (CYCLES)", 24, 34);
+
+        const fEl = document.getElementById("bl-frame");
+        if (fEl) fEl.textContent = `Frame ${String(Math.min(720, Math.floor(t * 30) + 1)).padStart(3, "0")} / 720`;
+      }
+
+      // Scene 2b: Live Animated Architectural Section Blueprint (33.1s -> 43.65s)
+      const bpCanvas = document.getElementById("bp-canvas");
+      const bpCtx = bpCanvas ? bpCanvas.getContext("2d") : null;
+      function drawBlueprintStory(t) {
+        if (!bpCtx || t < 32.8 || t > 44.2) return;
+        const W = 1700, H = 842, lt = Math.max(0, t - 33.1);
+        bpCtx.clearRect(0, 0, W, H);
+        bpCtx.fillStyle = "#0b1320"; bpCtx.fillRect(0, 0, W, H);
+        bpCtx.strokeStyle = "rgba(56,189,248,0.09)"; bpCtx.lineWidth = 1;
+        for (let x = 0; x < W; x += 48) { bpCtx.beginPath(); bpCtx.moveTo(x, 0); bpCtx.lineTo(x, H); bpCtx.stroke(); }
+        for (let y = 0; y < H; y += 48) { bpCtx.beginPath(); bpCtx.moveTo(0, y); bpCtx.lineTo(W, y); bpCtx.stroke(); }
+
+        const pRoom = Math.min(1, lt / 1.4);
+        bpCtx.strokeStyle = "#38bdf8"; bpCtx.lineWidth = 3;
+        bpCtx.strokeRect(240, 120, 1220 * pRoom, 600);
+
+        const pVent = Math.max(0, Math.min(1, (lt - 1.8) / 1.2));
+        if (pVent > 0) {
+          bpCtx.fillStyle = "#1e293b"; bpCtx.fillRect(770, 80, 160, 42);
+          bpCtx.strokeStyle = "#5eead4"; bpCtx.lineWidth = 3;
+          bpCtx.beginPath();
+          bpCtx.moveTo(770, 122);
+          bpCtx.lineTo(770 + 160 * Math.cos(pVent * 1.15), 122 + 160 * Math.sin(pVent * 1.15));
+          bpCtx.stroke();
+          bpCtx.font = "700 18px 'JetBrains Mono', monospace"; bpCtx.fillStyle = "#5eead4";
+          bpCtx.fillText("UNLOCKED CEILING VENT (4.2m)", 955, 108);
+        }
+
+        const pDrop = Math.max(0, Math.min(1, (lt - 3.5) / 2.2));
+        if (pDrop > 0) {
+          const dropY = 122 + pDrop * 390;
+          bpCtx.setLineDash([8, 6]); bpCtx.strokeStyle = "#f8fafc"; bpCtx.lineWidth = 2.5;
+          bpCtx.beginPath(); bpCtx.moveTo(850, 122); bpCtx.lineTo(850, dropY); bpCtx.stroke();
+          bpCtx.setLineDash([]);
+          bpCtx.fillStyle = "#38bdf8";
+          bpCtx.beginPath(); bpCtx.arc(850, dropY, 18, 0, Math.PI * 2); bpCtx.fill();
+          bpCtx.fillStyle = "#f8fafc"; bpCtx.fillText("VERTICAL HARNESS DESCENT", 890, dropY + 6);
+        }
+
+        const pLaser = Math.max(0, Math.min(1, (lt - 5.8) / 1.0));
+        if (pLaser > 0) {
+          bpCtx.globalAlpha = pLaser;
+          bpCtx.fillStyle = "rgba(245,158,11,0.18)"; bpCtx.strokeStyle = "#f59e0b"; bpCtx.lineWidth = 3;
+          bpCtx.fillRect(770, 580, 160, 140); bpCtx.strokeRect(770, 580, 160, 140);
+          bpCtx.fillStyle = "#fde68a"; bpCtx.fillText("$10M ARTIFACT", 778, 660);
+          const pulse = 0.65 + Math.sin(t * 9) * 0.35;
+          bpCtx.strokeStyle = `rgba(239,68,68,${pulse})`; bpCtx.lineWidth = 3;
+          [[240,560,1460,640],[240,660,1460,540],[240,610,1460,610],[240,480,750,720],[1460,480,950,720]].forEach(([x1,y1,x2,y2]) => {
+            bpCtx.beginPath(); bpCtx.moveTo(x1,y1); bpCtx.lineTo(x2,y2); bpCtx.stroke();
+          });
+          bpCtx.fillStyle = "#fca5a5"; bpCtx.fillText("$10M CRIMSON LASER GRID", 275, 465);
+          bpCtx.globalAlpha = 1;
+        }
+      }
+
+      // Scene 5b: 3D Character Turntable (A-Pose: straight legs, arms out at 45° rotating 360° on pedestal)
+      const turnCanvas = document.getElementById("turn-canvas");
+      const turnCtx = turnCanvas ? turnCanvas.getContext("2d") : null;
+      function drawCharacterTurntable(t) {
+        if (!turnCtx || t < 178.8) return;
+        const W = 990, H = 842, cx = W * 0.5, cy = H * 0.56;
+        turnCtx.clearRect(0, 0, W, H);
+        const bg = turnCtx.createRadialGradient(cx, cy - 40, 30, cx, cy, 520);
+        bg.addColorStop(0, "#1d273b"); bg.addColorStop(1, "#090d16");
+        turnCtx.fillStyle = bg; turnCtx.fillRect(0, 0, W, H);
+
+        const ang = (t - 179.2) * 0.85;
+        const pitch = 0.22;
+        const proj = (x, y, z) => {
+          const rx = x * Math.cos(ang) - z * Math.sin(ang);
+          const rz = x * Math.sin(ang) + z * Math.cos(ang);
+          const ry = y * Math.cos(pitch) - rz * Math.sin(pitch);
+          const dz = y * Math.sin(pitch) + rz * Math.cos(pitch) + 640;
+          const sc = 760 / Math.max(200, dz);
+          return [cx + rx * sc, cy - ry * sc, sc];
+        };
+
+        // Rotating Turntable Pedestal Disc
+        turnCtx.strokeStyle = "rgba(56,189,248,0.45)"; turnCtx.lineWidth = 2;
+        turnCtx.beginPath();
+        for (let i = 0; i <= 48; i++) {
+          const a = (i / 48) * Math.PI * 2;
+          const p = proj(165 * Math.cos(a), -180, 165 * Math.sin(a));
+          if (i === 0) turnCtx.moveTo(p[0], p[1]); else turnCtx.lineTo(p[0], p[1]);
+        }
+        turnCtx.stroke();
+
+        // Helper to draw a rotated 3D box (supports Z-tilt for 45° A-pose arms!)
+        const drawBox3 = (ox, oy, oz, bw, bh, bd, tiltZ, fill, stroke) => {
+          const hw = bw / 2, hh = bh / 2, hd = bd / 2;
+          const c = Math.cos(tiltZ), s = Math.sin(tiltZ);
+          const verts = [[-hw,-hh,-hd],[hw,-hh,-hd],[hw,hh,-hd],[-hw,hh,-hd],[-hw,-hh,hd],[hw,-hh,hd],[hw,hh,hd],[-hw,hh,hd]].map(([vx,vy,vz]) => {
+            const tx = vx * c - vy * s + ox;
+            const ty = vx * s + vy * c + oy;
+            return proj(tx, ty, vz + oz);
+          });
+          const faces = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+          turnCtx.fillStyle = fill; turnCtx.strokeStyle = stroke; turnCtx.lineWidth = 1.6;
+          faces.forEach(f => {
+            turnCtx.beginPath();
+            f.forEach((vi, i) => i ? turnCtx.lineTo(verts[vi][0], verts[vi][1]) : turnCtx.moveTo(verts[vi][0], verts[vi][1]));
+            turnCtx.closePath(); turnCtx.fill(); turnCtx.stroke();
+          });
+        };
+
+        // Straight Legs (left & right)
+        drawBox3(-26, -105, 0, 32, 145, 34, 0, "rgba(30,41,59,0.82)", "#64748b");
+        drawBox3( 26, -105, 0, 32, 145, 34, 0, "rgba(30,41,59,0.82)", "#64748b");
+        // Torso + Harness Box
+        drawBox3(0, 35, 0, 88, 130, 48, 0, "rgba(15,23,42,0.92)", "#94a3b8");
+        drawBox3(0, 40, 0, 94, 18, 54, 0, "rgba(245,158,11,0.35)", "#f59e0b");
+        // Arms angled out at exactly 45° (PI/4) on each side — A-Pose!
+        const a45 = Math.PI / 4;
+        drawBox3(-88, 42, 0, 26, 128, 26, -a45, "rgba(30,41,59,0.85)", "#38bdf8");
+        drawBox3( 88, 42, 0, 26, 128, 26,  a45, "rgba(30,41,59,0.85)", "#38bdf8");
+        // White Sphere Head
+        const hd = proj(0, 142, 0);
+        const hGrad = turnCtx.createRadialGradient(hd[0] - 10, hd[1] - 12, 4, hd[0], hd[1], 36 * hd[2]);
+        hGrad.addColorStop(0, "#ffffff"); hGrad.addColorStop(1, "#94a3b8");
+        turnCtx.fillStyle = hGrad;
+        turnCtx.beginPath(); turnCtx.arc(hd[0], hd[1], 34 * hd[2], 0, Math.PI * 2); turnCtx.fill();
+      }
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          updatePip(t);
+          drawBlenderViewport(t);
+          drawBlueprintStory(t);
+          drawCharacterTurntable(t);
+        },
+      });
+
+      // SCENE 1 (0.00s - 23.60s): Live Animated Blender 3D Viewport UI
+      tl.to("#win-blender", { opacity: 1, duration: 0.45 }, 0.2);
+      tl.to("#bl-play", { width: "100%", duration: 23.0, ease: "none" }, 0.2);
+      tl.to("#bl-rig", { borderColor: "#f97316", backgroundColor: "#3f2e21", duration: 0.3 }, 16.5);
+      tl.to("#bl-lgt", { borderColor: "#f59e0b", backgroundColor: "#3f3521", duration: 0.3 }, 18.8);
+      tl.to("#bl-prog", { width: "42%", duration: 4.5, ease: "none" }, 19.0);
+      tl.to("#win-blender", { opacity: 0, duration: 0.35 }, 23.65);
+
+      // SCENE 2 (24.00s - 50.80s): @fern-tv YouTube Hover Video Preview -> Live Animated Blueprint -> Antigravity Prompt 1
+      tl.to("#win-fern-ch", { opacity: 1, duration: 0.4 }, 24.0);
+      tl.fromTo("#fern-cursor", { opacity: 0, x: 0, y: 0 }, { opacity: 1, x: -960, y: -270, duration: 1.6, ease: "power2.inOut" }, 24.6);
+      tl.to("#fv-main", { borderColor: "#38bdf8", scale: 1.04, duration: 0.3 }, 26.2);
+      tl.to("#fv-preview", { opacity: 1, duration: 0.3 }, 26.2);
+      tl.to("#fern-cursor", { scale: 0.85, duration: 0.1 }, 32.2);
+      tl.to("#win-fern-ch", { opacity: 0, duration: 0.35 }, 32.85);
+      tl.to("#win-bp", { opacity: 1, duration: 0.35 }, 33.05);
+      tl.to("#win-bp", { opacity: 0, duration: 0.35 }, 43.65);
+      tl.to("#win-exec", { opacity: 1, duration: 0.35 }, 43.85);
+      tl.set("#vid-3d-p1", { opacity: 1, filter: "blur(7px) brightness(0.4)" }, 43.85);
+      tl.fromTo("#chat-p1", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.35 }, 44.0);
+      tl.to("#chat-p1", { opacity: 0, duration: 0.25 }, 50.6);
+      tl.to("#vid-3d-p1", { filter: "blur(0px) brightness(1)", duration: 0.35 }, 50.8);
+      tl.to(["#win-exec", "#vid-3d-p1"], { opacity: 0, duration: 0.3 }, 63.1);
+
+      // SCENE 3a (63.40s - 77.37s): Pass 1 inside YouTube Player
+      tl.to("#yt-player", { opacity: 1, duration: 0.35 }, 63.4);
+      tl.set("#ytp-fern-p1", { opacity: 1 }, 63.4);
+      tl.fromTo("#ytp-fill", { width: "0%" }, { width: "42%", duration: 14.0, ease: "none" }, 63.4);
+      tl.to(["#yt-player", "#ytp-fern-p1"], { opacity: 0, duration: 0.3 }, 77.4);
+
+      // SCENE 3b (77.62s - 114.73s): NLE Frame Inspector UI (3 Physics Bugs)
+      tl.to("#win-nle", { opacity: 1, duration: 0.35 }, 77.65);
+      tl.set("#nle-cone", { opacity: 1, scale: 1, transformOrigin: "70% 60%" }, 77.65);
+      tl.to("#nle-cone", { scale: 1.55, duration: 0.65, ease: "power2.out" }, 86.6);
+      tl.to("#nle-head", { left: "34%", duration: 0.6 }, 86.6);
+      // Bug 2: Glass Clipping at 97.42s
+      tl.call(() => { const e = document.getElementById("nle-tc"); if (e) e.textContent = "00:00:20:15 · BUG 2: CLIPS THROUGH CLOSED GLASS"; }, null, 97.3);
+      tl.to("#nle-cone", { opacity: 0, duration: 0.25 }, 97.35);
+      tl.to("#nle-clip", { opacity: 1, scale: 1.38, duration: 0.55 }, 97.35);
+      tl.to("#nle-head", { left: "58%", duration: 0.6 }, 97.35);
+      // Bug 3: Artifact Vanishes at 106.85s
+      tl.call(() => { const e = document.getElementById("nle-tc"); if (e) e.textContent = "00:00:26:00 · BUG 3: ARTIFACT VANISHES INTO CHEST"; }, null, 106.75);
+      tl.to("#nle-clip", { opacity: 0, duration: 0.25 }, 106.8);
+      tl.to("#nle-vanish", { opacity: 1, scale: 1.45, duration: 0.55 }, 106.8);
+      tl.to("#nle-head", { left: "75%", duration: 0.6 }, 106.8);
+      tl.to("#win-nle", { opacity: 0, duration: 0.3 }, 114.8);
+
+      // SCENE 4 (115.20s - 128.23s): Antigravity Pass 2 Physics Debug Prompt
+      tl.to("#win-exec", { opacity: 1, duration: 0.35 }, 115.15);
+      tl.set("#vid-3d-p2", { opacity: 1, filter: "blur(7px) brightness(0.4)" }, 115.15);
+      tl.fromTo("#chat-p2", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.35 }, 115.4);
+      tl.to("#chat-p2", { opacity: 0, duration: 0.25 }, 123.7);
+      tl.to("#vid-3d-p2", { filter: "blur(0px) brightness(1)", duration: 0.3 }, 123.8);
+      tl.to(["#win-exec", "#vid-3d-p2"], { opacity: 0, duration: 0.3 }, 128.2);
+
+      // FULL 35s PASS 2 PLAYBACK WITH ORIGINAL AUDIO (128.50s - 163.50s)
+      tl.call(() => {
+        const t = document.getElementById("ytp-title");
+        const s = document.getElementById("ytp-status");
+        if (t) t.textContent = "The 90-Second Museum Heist (Fern 3D · Pass 2 Full 35s)";
+        if (s) { s.textContent = "PASS 2 · FULL DEMO WITH AUDIO"; s.style.color = "#5eead4"; }
+      }, null, 128.4);
+      tl.to("#yt-player", { opacity: 1, duration: 0.35 }, 128.45);
+      tl.set("#ytp-fern-p2", { opacity: 1 }, 128.5);
+      tl.fromTo("#ytp-fill", { width: "0%" }, { width: "100%", duration: 35.0, ease: "none" }, 128.5);
+      tl.to(["#yt-player", "#ytp-fern-p2"], { opacity: 0, duration: 0.35 }, 163.55);
+
+      // SCENE 5 (164.00s - 194.23s): Before vs. After Frame Inspector UI
+      tl.to("#win-ba", { opacity: 1, duration: 0.4 }, 164.0);
+      tl.call(() => {
+        document.getElementById("ba-before").src = "assets/f_p1_clip.jpg";
+        document.getElementById("ba-after").src = "assets/f_p2_clip.jpg";
+        document.getElementById("ba-step").textContent = "FIX 2/3 · WAITS FOR GLASS LIFT";
+      }, null, 170.2);
+      tl.call(() => {
+        document.getElementById("ba-before").src = "assets/f_p1_vanish.jpg";
+        document.getElementById("ba-after").src = "assets/f_p2_grab.jpg";
+        document.getElementById("ba-step").textContent = "FIX 3/3 · ARTICULATED ARM GRAB (7.5/10)";
+      }, null, 175.2);
+      // Scene 5b (179.2s - 194.7s): Transition to 3D Character Turntable (A-Pose 45° arms)
+      tl.to("#win-ba", { opacity: 0, duration: 0.35 }, 179.0);
+      tl.to("#win-turn", { opacity: 1, duration: 0.4 }, 179.2);
+
+      drawBg(0);
+      updatePip(0);
+      drawBlenderViewport(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,1 +1,479 @@
-﻿<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" /></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="10.0" data-width="1920" data-height="1080"></div></body></html>
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>EP05 Batch 3 — Gallery &amp; Style 1 (Vox 2D)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --ink: #0f172a;
+        --teal: #14b8a6;
+        --amber: #f59e0b;
+        --red: #ef4444;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--bg);
+        font-family: var(--font-display); color: var(--ink);
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+      .hud-corner { position: absolute; width: 34px; height: 34px; border-color: rgba(15, 23, 42, 0.72); border-style: solid; z-index: 40; pointer-events: none; }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px; display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: 0.14em; color: #0d9488; z-index: 40;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+      #pip-mascot { position: absolute; width: 110px; height: 110px; z-index: 45; pointer-events: none; filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.25)); }
+      #pip-mascot img { width: 100%; height: 100%; object-fit: contain; }
+
+      .stage-window {
+        position: absolute; top: 96px; left: 110px; width: 1700px; height: 888px;
+        border-radius: 20px; overflow: hidden; background: #0d1117;
+        border: 2.5px solid #1e293b; box-shadow: 0 32px 80px rgba(15, 23, 42, 0.28);
+        opacity: 0; z-index: 10;
+      }
+
+      /* Stage 1 & 4: Real Explainer Video Gallery UI */
+      .gal-topbar {
+        height: 68px; background: #161b22; border-bottom: 1px solid #30363d;
+        display: flex; align-items: center; justify-content: space-between; padding: 0 28px; color: #f0f6fc;
+      }
+      .gal-brand { display: flex; align-items: center; gap: 14px; font-weight: 800; font-size: 20px; }
+      .gal-pill { padding: 4px 12px; border-radius: 999px; background: #14b8a6; color: #0f172a; font-family: var(--font-mono); font-size: 13px; font-weight: 800; }
+      .gal-search {
+        width: 360px; height: 40px; border-radius: 10px; background: #0d1117; border: 1.5px solid #30363d;
+        display: flex; align-items: center; padding: 0 14px; gap: 10px; color: #8b949e; font-family: var(--font-mono); font-size: 15px;
+      }
+      .gal-cats {
+        display: flex; gap: 10px; padding: 16px 28px; background: #0d1117; border-bottom: 1px solid #21262d; overflow: hidden;
+      }
+      .cat-chip {
+        padding: 7px 14px; border-radius: 999px; background: #161b22; border: 1px solid #30363d;
+        color: #c9d1d9; font-size: 13px; font-weight: 600; white-space: nowrap;
+      }
+      .cat-chip.active { background: #14b8a6; color: #0f172a; border-color: #14b8a6; font-weight: 800; }
+      .gal-grid {
+        display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; padding: 26px 40px;
+      }
+      .gal-card {
+        background: #161b22; border: 2px solid #30363d; border-radius: 16px; overflow: hidden;
+        transition: none; position: relative;
+      }
+      .gal-card img { width: 100%; height: 280px; object-fit: cover; display: block; }
+      .gal-meta { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; color: #f0f6fc; font-weight: 700; font-size: 17px; }
+      .gal-sub { font-family: var(--font-mono); font-size: 13px; color: #5eead4; }
+
+      /* Vox Spotlight Overlay inside Gallery */
+      #vox-focus {
+        position: absolute; inset: 68px 0 0 0; background: rgba(13, 17, 23, 0.94);
+        display: flex; align-items: center; justify-content: center; gap: 48px; padding: 0 70px; opacity: 0;
+      }
+      #vox-focus img { width: 780px; height: 460px; object-fit: cover; border-radius: 16px; border: 3px solid #ffdb26; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+      .vox-info { display: flex; flex-direction: column; gap: 18px; color: #f8fafc; max-width: 580px; }
+
+      /* Stage 2: Real Software UI (Upload Error + VS Code File Tree + Split IDE) */
+      #stage-mech { display: flex; align-items: center; justify-content: center; background: #0f172a; }
+      .ui-panel {
+        position: absolute; width: 1380px; height: 680px; border-radius: 18px;
+        background: #1e1e1e; border: 2px solid #334155; box-shadow: 0 28px 70px rgba(0,0,0,0.5);
+        overflow: hidden; opacity: 0; display: flex; flex-direction: column; color: #e2e8f0;
+      }
+      .win-bar { height: 42px; background: #252526; border-bottom: 1px solid #333; display: flex; align-items: center; padding: 0 18px; gap: 8px; font-family: var(--font-mono); font-size: 13px; color: #94a3b8; }
+      .dot { width: 12px; height: 12px; border-radius: 50%; }
+      .ide-split { flex: 1; display: grid; grid-template-columns: 1fr 1fr; }
+      .ide-pane { padding: 26px 30px; font-family: var(--font-mono); font-size: 17px; line-height: 1.65; border-right: 1px solid #333; }
+      .folder-strike-row { position: relative; display: inline-block; padding-left: 24px; color: #cbd5e1; margin-top: 8px; }
+      .folder-strike-line {
+        position: absolute; left: 20px; right: -8px; top: 52%; height: 3.5px; background: #ef4444;
+        transform: scaleX(0); transform-origin: left; border-radius: 2px;
+      }
+      .code-line { clip-path: inset(0 100% 0 0); white-space: nowrap; }
+
+      /* Stage 3: Screen Recording Execution + Prompt Overlay */
+      .exec-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+      .prompt-card {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        width: 1120px; background: rgba(15, 23, 42, 0.95); border: 2.5px solid #14b8a6;
+        border-radius: 20px; padding: 34px 40px; color: #f8fafc; z-index: 20; opacity: 0;
+        box-shadow: 0 32px 80px rgba(0,0,0,0.65); display: flex; flex-direction: column; gap: 18px;
+      }
+      .p-tag { font-family: var(--font-mono); font-size: 14px; font-weight: 800; color: #5eead4; letter-spacing: 0.1em; }
+      .p-body { font-size: 24px; font-weight: 600; line-height: 1.45; }
+      .p-chips { display: flex; gap: 12px; flex-wrap: wrap; }
+      .p-chip { padding: 8px 16px; border-radius: 10px; background: #1e293b; border: 1.5px solid #334155; font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: #94a3b8; }
+
+      #pipe-tracker {
+        position: absolute; top: 140px; right: 140px; width: 390px;
+        background: rgba(15, 23, 42, 0.94); border: 2px solid #14b8a6; border-radius: 16px;
+        padding: 20px 24px; color: #f8fafc; z-index: 22; opacity: 0; display: flex; flex-direction: column; gap: 12px;
+      }
+      .pipe-step { font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: #64748b; display: flex; align-items: center; gap: 10px; }
+
+      /* Cursor inside Gallery */
+      #gal-cursor {
+        position: absolute; top: 520px; left: 1120px; width: 34px; height: 34px;
+        z-index: 30; pointer-events: none; opacity: 0;
+        filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+      }
+
+      /* Task Box Highlight (expanded to cover all 5 AI tasks at 04:20) */
+      #task-ring {
+        position: absolute; top: 488px; left: 618px; width: 320px; height: 162px;
+        border: 3.5px solid #14b8a6; border-radius: 12px;
+        box-shadow: 0 0 24px rgba(20, 184, 166, 0.7); z-index: 18; opacity: 0; pointer-events: none;
+      }
+
+      /* Realistic YouTube Video Player Frame for Pass 1 & Pass 2 */
+      #yt-player {
+        position: absolute; top: 100px; left: 180px; width: 1560px; height: 890px;
+        background: #0f0f0f; border-radius: 18px; border: 2px solid #272727;
+        box-shadow: 0 32px 84px rgba(15, 23, 42, 0.45); overflow: hidden;
+        display: flex; flex-direction: column; z-index: 25; opacity: 0;
+      }
+      .ytp-screen { position: relative; flex: 1; background: #000; overflow: hidden; }
+      .ytp-screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+      .ytp-bar-wrap { position: absolute; left: 18px; right: 18px; bottom: 52px; height: 5px; background: rgba(255,255,255,0.28); border-radius: 3px; z-index: 10; }
+      .ytp-bar-fill { height: 100%; width: 0%; background: #ff0000; border-radius: 3px; position: relative; }
+      .ytp-bar-fill::after { content: ""; position: absolute; right: -6px; top: -4px; width: 13px; height: 13px; border-radius: 50%; background: #ff0000; }
+      .ytp-controls {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 48px;
+        background: linear-gradient(transparent, rgba(0,0,0,0.88));
+        display: flex; align-items: center; justify-content: space-between; padding: 0 22px;
+        color: #fff; font-family: "Roboto", sans-serif; font-size: 15px; z-index: 10;
+      }
+      .ytp-meta {
+        height: 66px; background: #0f0f0f; border-top: 1px solid #272727;
+        display: flex; align-items: center; justify-content: space-between; padding: 0 24px; color: #f1f1f1;
+      }
+      .ytp-title { font-size: 20px; font-weight: 700; }
+      .ytp-badge { padding: 5px 14px; border-radius: 999px; font-family: var(--font-mono); font-size: 14px; font-weight: 800; }
+
+      /* Stage 5: Pass 1 & Pass 2 Demo Reviews */
+      .flaw-grid {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 26px;
+        padding: 0 44px; background: rgba(15, 23, 42, 0.94); z-index: 22; opacity: 0;
+      }
+      .flaw-item { flex: 1; display: flex; flex-direction: column; gap: 12px; opacity: 0; }
+      .flaw-item img { width: 100%; height: 320px; object-fit: cover; border-radius: 14px; border: 3px solid #ef4444; }
+      .flaw-lbl { text-align: center; font-family: var(--font-mono); font-size: 17px; font-weight: 800; color: #fca5a5; }
+
+      #map-warn {
+        position: absolute; top: 220px; left: 260px; width: 1180px; height: 500px;
+        border: 4px dashed #ef4444; border-radius: 18px; z-index: 25; opacity: 0; pointer-events: none;
+      }
+      #verdict-bar {
+        position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%);
+        padding: 16px 36px; border-radius: 999px; background: rgba(15, 23, 42, 0.96);
+        border: 3px solid #14b8a6; color: #f8fafc; font-family: var(--font-mono); font-size: 22px; font-weight: 800;
+        z-index: 30; opacity: 0; white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="166.0" data-width="1920" data-height="1080">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+      <div class="hud-corner hud-tl"></div><div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div><div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span><span>EP05 // 03_GALLERY_&_2D_TEST</span></div>
+      <div id="pip-mascot" data-track-index="6"><img src="assets/pip_transparent.svg" alt="Pip" /></div>
+
+      <audio id="vo-p1" src="assets/audio_batch3_p1.wav" data-start="0" data-duration="105.72"></audio>
+      <audio id="vo-outro" src="assets/audio_batch3_outro.wav" data-start="141.6" data-duration="23.73"></audio>
+
+      <!-- STAGE 1 & 4: Real Explainer Video Gallery UI -->
+      <div id="stage-gallery" class="stage-window" data-track-index="1">
+        <div class="gal-topbar">
+          <div class="gal-brand"><span>Explainer Video Studio</span><span class="gal-pill">132 STYLES · 8 CATEGORIES</span></div>
+          <div class="gal-search"><span>🔍</span><span id="gal-search-txt">Search 132 styles...</span></div>
+        </div>
+        <div class="gal-cats">
+          <span id="cat-1" class="cat-chip">01 · Product &amp; SaaS</span>
+          <span id="cat-2" class="cat-chip">02 · Viral Shorts</span>
+          <span class="cat-chip">03 · AI &amp; Tech</span>
+          <span id="cat-4" class="cat-chip">04 · True Crime</span>
+          <span id="cat-5" class="cat-chip">05 · Global Maps</span>
+          <span class="cat-chip">06 · 3D Cutaways</span>
+          <span class="cat-chip">07 · Mindset</span>
+          <span class="cat-chip">08 · Cinematic</span>
+        </div>
+        <div class="gal-grid">
+          <div id="gc-saas" class="gal-card"><img src="assets/card_macbook-3d-showcase.jpg" /><div class="gal-meta"><span>Titanium Laptop Reveal</span><span class="gal-sub">01 · SAAS LAUNCH</span></div></div>
+          <div id="gc-short" class="gal-card"><img src="assets/card_kinetic-stomp-drums.jpg" /><div class="gal-meta"><span>Percussion Type Stomp</span><span class="gal-sub">02 · VIRAL SHORTS</span></div></div>
+          <div id="gc-crime" class="gal-card"><img src="assets/card_fern-3d-crime-room.jpg" /><div class="gal-meta"><span>3D Isometric Crime Scene</span><span class="gal-sub">04 · @FERN-TV</span></div></div>
+          <div id="gc-map" class="gal-card"><img src="assets/card_geopolitics-chokepoint.jpg" /><div class="gal-meta"><span>3D Geopolitical Globe</span><span class="gal-sub">05 · GLOBAL MAPS</span></div></div>
+        </div>
+        <div id="vox-focus">
+          <img src="assets/card_vox-halftone.jpg" alt="Vox Halftone" />
+          <div class="vox-info">
+            <span class="gal-pill" style="width:fit-content;background:#ffdb26;">VOX-HALFTONE · 12.7M SUBS</span>
+            <div id="vox-title" style="font-size:44px;font-weight:900;line-height:1.15;color:#f8fafc;">35s Test: Why Tokyo Has Zero Traffic Jams</div>
+            <div style="font-size:20px;color:#94a3b8;">Editorial halftone paper, #FFDB26 yellow strips, Georgia italic &amp; animated rail schematics.</div>
+          </div>
+        </div>
+        <svg id="gal-cursor" viewBox="0 0 24 24" fill="#ffffff" stroke="#0f172a" stroke-width="1.6">
+          <path d="M5 3l14 9-6.5 1.8L9 20z" />
+        </svg>
+      </div>
+
+      <!-- STAGE 2: Real Software UI (No Cloning / No Character Library / Split IDE) -->
+      <div id="stage-mech" class="stage-window" data-track-index="2">
+        <!-- Panel A: Upload Dropzone Rejected + File Tree -->
+        <div id="ui-noclone" class="ui-panel">
+          <div class="win-bar"><span class="dot" style="background:#ef4444;"></span><span class="dot" style="background:#f59e0b;"></span><span class="dot" style="background:#22c55e;"></span><span style="margin-left:10px;">Antigravity IDE — d:\explainer-video\styles\vox-halftone</span></div>
+          <div class="ide-split">
+            <div class="ide-pane" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;text-align:center;">
+              <div style="padding:28px 36px;border:2px dashed #ef4444;border-radius:16px;background:rgba(239,68,68,0.08);width:90%;">
+                <div style="font-size:22px;font-weight:800;color:#fca5a5;">reference_video.mp4</div>
+                <div style="font-size:15px;color:#f87171;margin-top:8px;">✕ Error: Engine does NOT clone raw video files</div>
+              </div>
+            </div>
+            <div class="ide-pane" style="background:#181818;">
+              <div style="color:#94a3b8;font-size:14px;margin-bottom:12px;">EXPLORER · STYLES/VOX-HALFTONE</div>
+              <div>📂 styles/vox-halftone/</div>
+              <div style="padding-left:24px;color:#5eead4;">📄 STYLE.md</div>
+              <div style="padding-left:24px;color:#38bdf8;">📄 demo/index.html</div>
+              <div><span id="f-char" class="folder-strike-row">📁 characters/  (none)<span id="fs-1" class="folder-strike-line"></span></span></div>
+              <div><span id="f-svg" class="folder-strike-row">📁 svg_assets/  (none)<span id="fs-2" class="folder-strike-line"></span></span></div>
+            </div>
+          </div>
+        </div>
+        <!-- Panel B: Split-Pane IDE reading STYLE.md -> Writing Canvas Code -->
+        <div id="ui-splitide" class="ui-panel">
+          <div class="win-bar"><span class="dot" style="background:#ef4444;"></span><span class="dot" style="background:#f59e0b;"></span><span class="dot" style="background:#22c55e;"></span><span style="margin-left:10px;">STYLE.md  ⇄  projects/test1_vox/index.html</span></div>
+          <div class="ide-split">
+            <div class="ide-pane" style="background:#161b22;">
+              <div style="color:#ffdb26;font-weight:800;"># Vox Documentary Editorial</div>
+              <div style="color:#94a3b8;margin-top:8px;">- Water: <span style="color:#38bdf8;">#183953</span></div>
+              <div style="color:#94a3b8;">- Paper: <span style="color:#e9dbbe;">#E9DBBE</span></div>
+              <div style="color:#94a3b8;">- Accent: <span style="color:#ffdb26;">#FFDB26</span></div>
+              <div style="color:#94a3b8;">- Type: Georgia italic + Helvetica</div>
+            </div>
+            <div class="ide-pane" style="background:#0d1117;color:#a5f3fc;">
+              <div id="cl-1" class="code-line" style="color:#5eead4;">// Written from scratch for your topic</div>
+              <div id="cl-2" class="code-line">const stage = new ExplainerStage({</div>
+              <div id="cl-3" class="code-line" style="padding-left:20px;">id: "tokyo-zero-traffic",</div>
+              <div id="cl-4" class="code-line" style="padding-left:20px;">duration: 35, fps: 30,</div>
+              <div id="cl-5" class="code-line" style="padding-left:20px;">bgm: "editorial_pulse"</div>
+              <div id="cl-6" class="code-line">});</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 3 & 5: Execution Screen Recordings & Demo Outputs -->
+      <div id="stage-exec" class="stage-window" data-track-index="3">
+        <div id="exec-zoom" style="position:relative;width:100%;height:100%;transform-origin:50% 50%;">
+          <video id="vid-exec1-send" class="exec-vid" src="assets/exec_p1_send.mp4" data-start="39.6" data-duration="8.1" muted></video>
+          <img id="img-tasks" class="exec-vid" src="assets/freeze_tasks.jpg" />
+          <video id="vid-exec1-tasks" class="exec-vid" src="assets/exec_p1_tasks.mp4" data-start="51.2" data-duration="7.4" muted></video>
+          <video id="vid-exec2" class="exec-vid" src="assets/exec_p2.mp4" data-start="95.3" data-duration="10.6" muted></video>
+          <img id="img-p2-map" class="exec-vid" src="assets/p2_act3.jpg" />
+          <div id="task-ring"></div>
+        </div>
+
+        <!-- Prompt 1 Condensed Card -->
+        <div id="card-p1" class="prompt-card">
+          <div class="p-tag">PROMPT 1 · VOX-HALFTONE (35s)</div>
+          <div class="p-body">"Follow @styles/vox-halftone/STYLE.md to build a 35s explainer on Why Tokyo Has Zero Traffic Jams—sync TTS, run readcheck, and render MP4."</div>
+          <div class="p-chips">
+            <span id="pc-1" class="p-chip">Vox Palette</span>
+            <span id="pc-2" class="p-chip">Script + TTS</span>
+            <span id="pc-3" class="p-chip">readcheck QA</span>
+            <span id="pc-4" class="p-chip">Render MP4</span>
+          </div>
+        </div>
+
+        <!-- Prompt 2 Condensed Card -->
+        <div id="card-p2" class="prompt-card" style="border-color:#f59e0b;">
+          <div class="p-tag" style="color:#fde68a;">PASS 2 · TARGETED FIX PROMPT</div>
+          <div class="p-body">"Acts 1, 4 &amp; 5 are too abstract. Smooth Tokyo Bay coastline, draw real gridlocked cars vs. Tokyo street (Shako Shomeisho), and add a 9,000 vs 50,000 rail throughput chart."</div>
+        </div>
+
+        <!-- Pass 1 3-Flaw Comparison Grid -->
+        <div id="flaw-grid" class="flaw-grid">
+          <div id="fl-1" class="flaw-item"><img src="assets/p1_act1.jpg" /><div class="flaw-lbl">ACT 1 · JAGGED COASTLINE</div></div>
+          <div id="fl-2" class="flaw-item"><img src="assets/p1_act4.jpg" /><div class="flaw-lbl">ACT 4 · FLAT RECTANGLES</div></div>
+          <div id="fl-3" class="flaw-item"><img src="assets/p1_act5.jpg" /><div class="flaw-lbl">ACT 5 · ABSTRACT CIRCLES</div></div>
+        </div>
+
+        <!-- Pass 2 3-Upgrade Recap Grid (after full 35s playback) -->
+        <div id="win-grid" class="flaw-grid">
+          <div id="wn-1" class="flaw-item"><img src="assets/p2_act1.jpg" style="border-color:#14b8a6;" /><div class="flaw-lbl" style="color:#5eead4;">✓ ACT 1 · SMOOTH COASTLINE</div></div>
+          <div id="wn-2" class="flaw-item"><img src="assets/p2_act4.jpg" style="border-color:#14b8a6;" /><div class="flaw-lbl" style="color:#5eead4;">✓ ACT 4 · REAL TRAFFIC &amp; STREET</div></div>
+          <div id="wn-3" class="flaw-item"><img src="assets/p2_act5.jpg" style="border-color:#14b8a6;" /><div class="flaw-lbl" style="color:#5eead4;">✓ ACT 5 · 9K vs 50K CHART</div></div>
+        </div>
+
+        <div id="map-warn"></div>
+        <div id="verdict-bar">PASS 1: 5/10  →  PASS 2: 8.5/10  ·  NEEDS REAL MAP ASSETS</div>
+      </div>
+
+      <!-- Realistic YouTube Player Frame for Pass 1 & Pass 2 Full Playback -->
+      <div id="yt-player" data-track-index="5">
+        <div class="ytp-screen">
+          <video id="ytp-vid-p1" src="assets/test1_vox.mp4" data-start="58.6" data-duration="18.3" data-playback-rate="1.2" muted></video>
+          <video id="ytp-vid-p2" src="assets/test1_vox_v2.mp4" data-start="106.0" data-duration="35.0"></video>
+          <div class="ytp-bar-wrap"><div id="ytp-fill" class="ytp-bar-fill"></div></div>
+          <div class="ytp-controls">
+            <div style="display:flex;align-items:center;gap:18px;"><span>▶</span><span>🔊</span><span id="ytp-clock">0:00 / 0:35</span></div>
+            <div style="display:flex;align-items:center;gap:16px;"><span>CC</span><span>⚙ 1080p</span><span>⛶</span></div>
+          </div>
+        </div>
+        <div class="ytp-meta">
+          <div id="ytp-title" class="ytp-title">Why Tokyo Has Almost Zero Traffic Jams (Vox-Halftone · Pass 1)</div>
+          <div id="ytp-badge" class="ytp-badge" style="background:#f59e0b;color:#0f172a;">PASS 1 · RAW 1-PROMPT</div>
+        </div>
+      </div>
+
+      <!-- Right-Side Live Pipeline Tracker -->
+      <div id="pipe-tracker" data-track-index="4">
+        <div style="font-family:var(--font-mono);font-size:13px;color:#5eead4;font-weight:800;">ANTIGRAVITY PIPELINE</div>
+        <div id="ps-1" class="pipe-step">○ 1. tts_align.py (Audio Sync)</div>
+        <div id="ps-2" class="pipe-step">○ 2. readcheck.mjs (Overlap QA)</div>
+        <div id="ps-3" class="pipe-step">○ 3. build-film.mjs (Render MP4)</div>
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg ? window.initAntigravityBg("agy-ripple") : () => {};
+      const updatePip = window.createPipFloater ? window.createPipFloater("#pip-mascot", { pipSize: 110 }) : () => {};
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          updatePip(t);
+        },
+      });
+
+      // Line 1 (0.00s - 13.20s): Live Gallery UI + 4 Category Spotlights
+      tl.to("#stage-gallery", { opacity: 1, duration: 0.4 }, 0.1);
+      tl.to("#gc-saas", { borderColor: "#14b8a6", scale: 1.03, duration: 0.3 }, 6.2);
+      tl.to("#cat-1", { backgroundColor: "#14b8a6", color: "#0f172a", duration: 0.2 }, 6.2);
+      tl.to("#gc-saas", { borderColor: "#30363d", scale: 1, duration: 0.25 }, 7.6);
+      tl.to("#gc-short", { borderColor: "#14b8a6", scale: 1.03, duration: 0.3 }, 7.7);
+      tl.to("#cat-2", { backgroundColor: "#14b8a6", color: "#0f172a", duration: 0.2 }, 7.7);
+      tl.to("#gc-short", { borderColor: "#30363d", scale: 1, duration: 0.25 }, 9.1);
+      tl.to("#gc-crime", { borderColor: "#14b8a6", scale: 1.03, duration: 0.3 }, 9.2);
+      tl.to("#cat-4", { backgroundColor: "#14b8a6", color: "#0f172a", duration: 0.2 }, 9.2);
+      tl.to("#gc-crime", { borderColor: "#30363d", scale: 1, duration: 0.25 }, 10.6);
+      tl.to("#gc-map", { borderColor: "#14b8a6", scale: 1.03, duration: 0.3 }, 10.7);
+      tl.to("#cat-5", { backgroundColor: "#14b8a6", color: "#0f172a", duration: 0.2 }, 10.7);
+      tl.to("#stage-gallery", { opacity: 0, duration: 0.3 }, 13.1);
+
+      // Line 2 & 3 (13.48s - 28.16s): Real Software UI (Animated strike-through on folders + Typing code lines)
+      tl.to("#stage-mech", { opacity: 1, duration: 0.35 }, 13.4);
+      tl.fromTo("#ui-noclone", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45 }, 13.5);
+      // Animated red strike-through when audio says "doesn't ship with a library of pre-made characters"
+      tl.to("#fs-1", { scaleX: 1, duration: 0.35, ease: "power2.out" }, 19.0);
+      tl.to("#f-char", { color: "#f87171", duration: 0.25 }, 19.0);
+      tl.to("#fs-2", { scaleX: 1, duration: 0.35, ease: "power2.out" }, 19.8);
+      tl.to("#f-svg", { color: "#f87171", duration: 0.25 }, 19.8);
+      tl.to("#ui-noclone", { opacity: 0, duration: 0.3 }, 22.3);
+      tl.fromTo("#ui-splitide", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45 }, 22.55);
+      // Animated typing reveal of each code line
+      tl.to("#cl-1", { clipPath: "inset(0 0% 0 0)", duration: 0.65, ease: "none" }, 23.6);
+      tl.to("#cl-2", { clipPath: "inset(0 0% 0 0)", duration: 0.65, ease: "none" }, 24.3);
+      tl.to("#cl-3", { clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: "none" }, 25.0);
+      tl.to("#cl-4", { clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: "none" }, 25.6);
+      tl.to("#cl-5", { clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: "none" }, 26.2);
+      tl.to("#cl-6", { clipPath: "inset(0 0% 0 0)", duration: 0.35, ease: "none" }, 26.8);
+      tl.to("#stage-mech", { opacity: 0, duration: 0.3 }, 28.1);
+
+      // Line 4 (28.44s - 39.36s): Back to Live Gallery -> Cursor moves & clicks vox-halftone -> Title Glows
+      tl.to("#stage-gallery", { opacity: 1, duration: 0.35 }, 28.4);
+      tl.call(() => { const s = document.getElementById("gal-search-txt"); if (s) { s.textContent = "vox-halftone"; s.style.color = "#5eead4"; } }, null, 28.7);
+      tl.fromTo("#gal-cursor", { opacity: 0, x: 0, y: 0 }, { opacity: 1, x: -580, y: -140, duration: 0.65, ease: "power2.inOut" }, 28.75);
+      tl.to("#gal-cursor", { scale: 0.8, duration: 0.1 }, 29.45);
+      tl.to("#gal-cursor", { scale: 1, opacity: 0, duration: 0.2 }, 29.55);
+      tl.to("#vox-focus", { opacity: 1, duration: 0.4 }, 29.55);
+      // "on a 35-second explainer about Tokyo's zero traffic jams" -> bright yellow title highlight + glow
+      tl.to("#vox-title", { color: "#ffdb26", textShadow: "0 0 28px rgba(255,219,38,0.65)", scale: 1.04, duration: 0.45, ease: "power2.out" }, 34.4);
+      tl.to("#stage-gallery", { opacity: 0, duration: 0.3 }, 39.3);
+
+      // Line 5 (39.64s - 47.62s): Blurred exec_p1_send (ends at exact 03:55 send!) + Condensed Prompt 1 Card
+      tl.to("#stage-exec", { opacity: 1, duration: 0.35 }, 39.6);
+      tl.set("#vid-exec1-send", { opacity: 1, filter: "blur(8px) brightness(0.38)" }, 39.6);
+      tl.fromTo("#card-p1", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.4 }, 39.8);
+      tl.to("#pc-1", { borderColor: "#ffdb26", color: "#ffdb26", duration: 0.25 }, 42.2);
+      tl.to("#pc-2", { borderColor: "#14b8a6", color: "#5eead4", duration: 0.25 }, 43.8);
+      tl.to("#pc-3", { borderColor: "#14b8a6", color: "#5eead4", duration: 0.25 }, 45.2);
+      tl.to("#pc-4", { borderColor: "#14b8a6", color: "#5eead4", duration: 0.25 }, 46.4);
+      tl.to("#card-p1", { opacity: 0, duration: 0.25 }, 47.4);
+
+      // Line 6 (47.90s - 58.40s): OCR-Exact Zoom onto "Write narration and generate aligned TTS" at 04:20 -> Speed-up
+      tl.to("#vid-exec1-send", { opacity: 0, duration: 0.2 }, 47.8);
+      tl.to("#img-tasks", { opacity: 1, duration: 0.2 }, 47.8);
+      tl.to("#exec-zoom", { scale: 1.95, transformOrigin: "45.5% 63.5%", duration: 0.55, ease: "power2.out" }, 48.0);
+      tl.to("#task-ring", { opacity: 1, duration: 0.25 }, 48.4);
+      tl.fromTo("#pipe-tracker", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.4 }, 48.6);
+      tl.to("#ps-1", { color: "#5eead4", duration: 0.25 }, 50.8);
+      // Seamless handoff from 04:20 freeze -> speed-up exec_p1_tasks
+      tl.to(["#task-ring", "#img-tasks"], { opacity: 0, duration: 0.25 }, 51.2);
+      tl.to("#vid-exec1-tasks", { opacity: 1, duration: 0.25 }, 51.2);
+      tl.to("#exec-zoom", { scale: 1.0, transformOrigin: "50% 50%", duration: 0.5 }, 51.4);
+      tl.to("#ps-2", { color: "#5eead4", duration: 0.25 }, 53.8);
+      tl.to("#ps-3", { color: "#5eead4", duration: 0.25 }, 56.5);
+      tl.to(["#pipe-tracker", "#vid-exec1-tasks"], { opacity: 0, duration: 0.3 }, 58.35);
+
+      // Line 7 (58.68s - 76.78s): Pass 1 inside Realistic YouTube Player
+      tl.to("#yt-player", { opacity: 1, duration: 0.35 }, 58.65);
+      tl.set("#ytp-vid-p1", { opacity: 1 }, 58.65);
+      tl.fromTo("#ytp-fill", { width: "0%" }, { width: "65%", duration: 18.0, ease: "none" }, 58.65);
+      tl.to(["#yt-player", "#ytp-vid-p1"], { opacity: 0, duration: 0.3 }, 76.7);
+
+      // Line 8 (77.06s - 95.11s): Deep Pass 1 Critique — 3 Flaw Freeze-Frames
+      tl.to("#flaw-grid", { opacity: 1, duration: 0.35 }, 77.0);
+      tl.fromTo("#fl-1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 81.2);
+      tl.fromTo("#fl-2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 85.2);
+      tl.fromTo("#fl-3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 89.2);
+      tl.to("#flaw-grid", { opacity: 0, duration: 0.3 }, 95.05);
+
+      // Line 9 (95.39s - 105.72s): Blurred exec_p2 + Pass 2 Fix Prompt
+      tl.set("#vid-exec2", { opacity: 1, filter: "blur(7px) brightness(0.4)" }, 95.35);
+      tl.fromTo("#card-p2", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.4 }, 95.6);
+      tl.to(["#card-p2", "#vid-exec2"], { opacity: 0, duration: 0.3 }, 105.65);
+
+      // Full 35s Pass 2 Demo WITH ORIGINAL AUDIO inside Realistic YouTube Player (106.0s - 141.0s)
+      tl.call(() => {
+        const t = document.getElementById("ytp-title");
+        const b = document.getElementById("ytp-badge");
+        if (t) t.textContent = "Why Tokyo Has Almost Zero Traffic Jams (Vox-Halftone · Pass 2 Full 35s)";
+        if (b) { b.textContent = "PASS 2 · FULL DEMO WITH AUDIO"; b.style.background = "#14b8a6"; }
+      }, null, 105.9);
+      tl.to("#yt-player", { opacity: 1, duration: 0.35 }, 105.95);
+      tl.set("#ytp-vid-p2", { opacity: 1 }, 106.0);
+      tl.fromTo("#ytp-fill", { width: "0%" }, { width: "100%", duration: 35.0, ease: "none" }, 106.0);
+      tl.to(["#yt-player", "#ytp-vid-p2"], { opacity: 0, duration: 0.35 }, 141.05);
+
+      // Outro Line 1 (141.60s - 154.05s): 3 Upgrade Recap Cards (Act 1, Act 4, Act 5)
+      tl.to("#win-grid", { opacity: 1, duration: 0.35 }, 141.6);
+      tl.fromTo("#wn-1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 145.0);
+      tl.fromTo("#wn-2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 147.8);
+      tl.fromTo("#wn-3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 151.0);
+      tl.to("#win-grid", { opacity: 0, duration: 0.3 }, 154.0);
+
+      // Outro Line 2 (154.33s - 165.33s): Act 3 No Real Map Underlay + Verdict Bar
+      tl.to("#img-p2-map", { opacity: 1, duration: 0.3 }, 154.3);
+      tl.to("#map-warn", { opacity: 1, duration: 0.35 }, 156.8);
+      tl.fromTo("#verdict-bar", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.4)" }, 160.5);
+
+      drawBg(0);
+      updatePip(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

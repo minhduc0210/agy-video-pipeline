@@ -78,26 +78,33 @@
   - **Remaining Limitations:** Act 1's coastline is still a stylized Bezier approximation, Act 3 (`YAMANOTE LOOP`) lacks a real street/map underlay (only a generic corner labeled `Tokyo Bay`), and Act 4 remains flat top-down 2D. **Key Insight:** Pure code alone cannot invent geographically accurate maps—you must supply real map images or GeoJSON coordinates (just like the repo's Vancouver demo embeds 4 real JPEGs).
   - **Takeaway:** Pass 1 ("1-prompt") feels like a rough draft (~5/10), but a single targeted critique prompt (Pass 2) jumps it to broadcast-usable ~8.5/10—proving you still need director-level prompting, not 1-click magic.
 
-### Batch 4: TEST STYLE 2 — 3D (`fern-3d-crime-room`)
-- **Transition Hook:** `[PLACEHOLDER based on Batch 3 result]`
-- **Pass 1 (`out/test2_fern.mp4` — 35s, Real Critique):**
-  - **What worked:** Strong Fern-style atmosphere—dark concrete museum room, amber spotlight, crimson laser grid, HUD timecode (`00:01:30:00`), distance ruler (`0.00 m -> 4.20 m`), and smooth transition to the overhead `FLOOR PLAN` in Act 5.
-  - **Critical Flaws (Pure-Code 3D Limits):**
-    1. **Broken stealth logic:** The cyan security camera light cone sweeps almost the entire floor and covers the pedestal area—contradicting the narration *"camera's blind spot"*.
-    2. **Crude blocky character:** The thief is just basic boxes + a white sphere with zero articulated arm/hand animation.
-    3. **Physics / Clipping bugs:** At `20–21s`, the thief clips straight through the closed glass case before it lifts; at `25–27s`, the golden artifact floats straight into the thief's chest and vanishes with no hand grab.
-- **Pass 2 (`out/test2_fern_v2.mp4` — Major Fix, Ready to Conclude):**
-  - **What improved:**
-    1. **Fixed stealth logic:** Cyan camera cone narrowed strictly to the left corridor, creating a genuine dark blind spot over the central pedestal matching the Act 5 `CAMERA BLIND SPOT` callout.
-    2. **Fixed glass clipping:** The thief now pauses safely above the glass case (`20–21s`) until the case lifts clear before descending.
-    3. **Articulated arm & grab:** Added arm/knee joints and an actual reach-and-grab motion (`23–28s`) lifting the golden artifact in-hand instead of letting it vanish into the chest.
-  - **Remaining pure-code 3D ceiling:** The character remains stylized geometric boxes (not organic rigged Blender anatomy), and the grabbed artifact flips slightly in-hand (`25–28s`).
-- **Short Verdict:** No Pass 3 needed—Pass 2 proves Three.js code can fix logic/physics bugs when directed properly, while honestly showing the geometric ceiling of pure-code characters vs. real Blender rigging.
+### Batch 4: TEST STYLE 2 — 3D (`fern-3d-crime-room`) [DONE & RENDERED · 60fps · high · 3m 14.7s]
+- **Final Render:** `batches/batch_04/renders/batch_04_2026-12-29_17-20-12_c832b7d9c98d.mp4` (`126.8 MB`)
+- **Final Visual Structure:**
+  - **Scene 1 (2D → 3D Transition):** Shared object rendered first in flat 2D, then transitioning into a detailed multi-part 3D model when narration shifts to 3D.
+  - **Scene 2 (Style Intro):** Animated `@fern-tv` YouTube Channel UI + Gallery UI.
+  - **Scene 3 (Prompt & Execution):** Smooth bridge narration + pre-trimmed `20.1s` `exec_3d_p1.mp4` (fixed `00:57` loop stutter).
+  - **Pass 1 (`out/test2_fern.mp4` — 35s, Real Critique):**
+    - **What worked:** Strong Fern-style atmosphere—dark concrete museum room, amber spotlight, crimson laser grid, HUD timecode (`00:01:30:00`), distance ruler (`0.00 m -> 4.20 m`), and smooth transition to the overhead `FLOOR PLAN` in Act 5.
+    - **Critical Flaws (Pure-Code 3D Limits):**
+      1. **Broken stealth logic:** Captured at `00:03` of `test2_fern.mp4` with `+20% right, +10% down` zoom—the cyan security camera light cone sweeps almost the entire floor right over the pedestal, contradicting *"camera's blind spot"*.
+      2. **Crude blocky character:** Stiff geometric boxes + white sphere with zero articulated arm/hand animation.
+      3. **Physics / Clipping bugs:** At `20–21s`, thief clips straight through the closed glass case before it lifts; at `25–27s`, golden artifact floats into the chest and vanishes.
+  - **Pass 2 (`out/test2_fern_v2.mp4` — Full 35s Playback with Original Audio + Critique):**
+    - Played full 35s with original audio inside realistic YouTube Player UI, followed by Before/After Frame Inspector UI.
+    - **What improved:** Narrowed cyan camera cone leaving a genuine dark blind spot; thief pauses safely until glass lifts; articulated arm reaches out and grabs the artifact.
+    - **Closing Visual:** Rotating 3D showcase of the actual pure-code thief character standing upright with arms angled at 45° to illustrate *"the ceiling of pure code"*.
 
-### Batch 5: HONEST VERDICT (~60–75s)
-- Animated comparison: **README Promise vs. Screen Reality**.
-- `[PLACEHOLDER: Synthesize real findings from Style 1 & Style 2]`
-- What's genuinely great ($0 API, crisp 1080p text/charts, `readcheck` QA, 132 layout references) vs. realistic limits (still needs multi-turn prompting, pure code struggles with complex characters/footage—even `SKILL.md` admits this).
+### Batch 5: HONEST VERDICT (~50–55s) [SCRIPT & VISUAL PLAN READY]
+- **Narrative Flow:**
+  1. **Scene 1 — The Good News:** 100% free, accessible to anyone with just an AI Agent, 132 styles ready to pick from (`GitHub MIT License UI` → `Antigravity Chat + Style Gallery Drawer UI`).
+  2. **Scene 2 — The Reality Check:** Do NOT expect a publish-ready video from a single prompt—you must iterate back and forth like a real edit (`Antigravity Multi-Turn Chat + Git Diff Viewer UI`). Plus the 3D pure-code ceiling without real character rigs/models (`Three.js 3D Viewport Inspector UI`).
+  3. **Scene 3 — Personal Scorecard (After Just 2 Prompts Each):**
+     - **Style 1 (2D — `vox-halftone`):** **`7.5 / 10`** (pacing, typography, layout already close to a real YouTube explainer).
+     - **Style 2 (3D — `fern-3d-crime-room`):** **`6.0 / 10`** (cool atmosphere & camera work for free code, but character animation still needs manual polish).
+     - Presented in a **Side-by-Side Review / Benchmark Dashboard UI** with muted live loops of `test1_vox_v2.mp4` & `test2_fern_v2.mp4` and `TEST CONDITION: 2 PROMPTS PER STYLE`.
+  4. **Scene 4 — Final Takeaway:** Won't replace a full-time motion designer overnight, but one of the best free starting points for Data Explainers, Tech Breakdowns, SaaS Demos, and 2D Faceless channels (`YouTube Studio Content Niche Matrix UI`).
+- Full word-for-word Voiceover + Visual Plan is saved in `videos/ep05/script_base.md`.
 
 ### Batch 6: OUTRO & CTA (~25–30s)
 - YouTube Description UI mockup (GitHub repo link, Git/Node links, ElevenLabs link).
@@ -105,13 +112,17 @@
 
 ---
 
-## 4. Production Rules & Current State (Updated 2026-12-28)
-- **Voiceover:** Kokoro (`brand/channel_voice.pt`, `speed=1.03`) per batch, synced to exact timestamps.
-- **Screen Recordings Audio:** All screen recordings contain background music—**MUST mute (`muted`) all screen-recording `<video>` clips** during editing.
-- **Pixel-Exact Zoom & Highlight Workflow (`tools/find_box.py`):** Always use `python tools/find_box.py <video> <time> "<text>" --out-img <freeze.jpg>` (RapidOCR + 1700x900 freeze-frame) combined with **Solution C** (linear `trim-start` continuity, slow Ken Burns drift on freeze-frames, and `0.22s–0.25s` crossfades; pre-trim speed-up clips via FFmpeg if needed). Convert animated `.webp` cards to `.mp4` for HyperFrames.
-- **Render Rule:** Render each batch at `--fps 60 --quality high` immediately after approval so state is never lost, then merge all batches with FFmpeg `dissolve` + `acrossfade`.
+## 4. Production Rules & Current State (Updated 2026-12-29)
+- **Visual Design Rule (STRICT — Permanent for EP05 & Future Videos):** Every scene that is NOT a screen recording MUST be presented through a **realistic software, website, IDE, or app UI** (e.g., YouTube Player, Blender Viewport, VS Code/Antigravity IDE, Gallery UI, GitHub) — NEVER plain text cards or generic icons ("AI slop"). Minimize floating annotation badges to keep frames clean.
+- **Modular Per-Scene Audio Architecture:** Generate separate `.wav` files per scene via Kokoro (`brand/channel_voice.pt`, `speed=0.98`) so approved scenes are preserved untouched when editing other scenes.
+- **Screen Recordings Audio:** All screen recordings contain background music—**MUST mute (`muted`) all screen-recording `<video>` clips** during editing. Full 35s Pass 2 demo playbacks inside the YouTube Player (`test1_vox_v2.mp4`, `test2_fern_v2.mp4`) keep their original audio.
+- **Pixel-Exact Zoom & Highlight Workflow (`tools/find_box.py`):** Always use `python tools/find_box.py <video> <time> "<text>" --out-img <freeze.jpg>` (RapidOCR + 1700x900 freeze-frame) combined with **Solution C** (pre-trimmed FFmpeg clips instead of `data-trim-start`, linear continuity, slow Ken Burns drift on freeze-frames, and `0.22s–0.25s` crossfades). Convert animated `.webp` cards to `.mp4` for HyperFrames.
+- **Render Rule:** Render each batch at `--fps 60 --quality high` immediately after approval so state is never lost, then merge all batches with FFmpeg `xfade=transition=dissolve:duration=0.35` + `acrossfade`.
 - **Current Progress:**
   - **Raw Recordings (`videos/ep05/raw_recordings/`):** `01_github_repo.mp4` → `10_pass_two_style_2.mp4` (all 10 recordings ready).
   - **Demo Outputs (`videos/ep05/demos/`):** `test1_vox.mp4`, `test1_vox_v2.mp4`, `test2_fern.mp4`, `test2_fern_v2.mp4`.
   - **Batch 1:** **DONE & RENDERED** (`60fps · high` → `batches/batch_01/renders/batch_01_2026-12-28_17-08-48.mp4`, `39.8 MB · 43.5s`).
-  - **Next Step:** Build & render **Batch 2 → Batch 6** on personal machine (`script_base.md` is ready).
+  - **Batch 2:** **DONE & RENDERED** (`60fps · high` · `78.05s`, completed on personal PC).
+  - **Batch 3:** **DONE & RENDERED** (`60fps · high` → `batches/batch_03/renders/batch_03_2026-12-29_15-20-53_6c280e34ca85.mp4`, `77.2 MB · 166.0s`).
+  - **Batch 4:** **DONE & RENDERED** (`60fps · high` → `batches/batch_04/renders/batch_04_2026-12-29_17-20-12_c832b7d9c98d.mp4`, `126.8 MB · 194.7s`).
+  - **Next Step (on personal PC):** Pull latest `main`, confirm/generate modular Kokoro audio for **Batch 5** (`gen_voice_batch5.py`), build & render `batch_05` (`60fps · high`), then **Batch 6**, and finally merge all 6 batches into `videos/ep05/ep05_final.mp4`.

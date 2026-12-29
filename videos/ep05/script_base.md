@@ -60,38 +60,107 @@
 
 ---
 
-## Batch 3: GALLERY (`/docs`) & STYLE 1 — 2D (`vox-halftone`) (~100s)
-**Visual Plan:**
-- `06_gallery_view.mp4`: Ask Antigravity for the gallery link → browse the 8 dropdown categories in `README.md` + live previews in `/docs/index.html` (brief creator insights on which category fits which niche). Explain the real mechanism: it generates *new* scenes from `STYLE.md` rules (it doesn't clone raw videos or pull from a character asset library).
-- `07_style_vox_first_prompt.mp4`: Search `vox` in gallery, preview the Vancouver demo, then **blur screen recording + overlay condensed short prompt** as typing completes and Enter is pressed.
-- Speed-up execution with real insights (Agent writes narration, runs `tts_align.py`, runs `readcheck.mjs`, renders MP4).
-- **Zoom right side (`test1_vox.mp4`) — Pass 1 Critique:** Show Act 2 (`12%` vs `51%+`) & Act 3 (`Yamanote Loop`), then call out the flaws: jagged coastline in Act 1, flat rectangles/dots in Act 4, abstract circles in Act 5.
-- `08_pass_two_style_1.mp4` → **Zoom `test1_vox_v2.mp4` — Pass 2 Upgrade:** Before/After comparison showing bumper-to-bumper cars vs. Tokyo street (`Shako Shomeisho`) and the `9,000 vs 50,000+` throughput chart—plus the honest catch (screenshot of Act 3 `Yamanote Loop` lacking a real street map underlay).
+## Batch 3: GALLERY (`/docs`) & STYLE 1 — 2D (`vox-halftone`)
+**Visual Plan (Phrase-by-Phrase — all screen recordings `muted`):**
+
+| Phrase (Voiceover) | Detailed Visual Plan |
+| :--- | :--- |
+| *"Before picking a style, you can browse **all 132 templates** organized into **eight categories**—"* | `06_gallery_view.mp4` (muted): HUD `AGY // 03_GALLERY_&_2D_TEST` activates; zoom onto `132` badge + animated category strip flashing **1 → 8**. |
+| *"—from **SaaS launches** and **viral Shorts** to **True Crime** and **global maps**—"* | 4 category icon pills pop in sequentially on exact words: **`SaaS Launches`** → **`Viral Shorts`** → **`True Crime`** → **`Global Maps`**. |
+| *"—or ask **Antigravity** to launch the **live gallery**."* | `06_gallery_view.mp4` speed-up showing Antigravity returning clickable `http://127.0.0.1:4173/docs/index.html` → browser opens live gallery grid. |
+| *"Here's the **first thing to know**: this repo **doesn't clone** an existing video,"* | **Code-Animated Diagram:** Reference MP4 icon + `CLONE` arrow gets crossed out with red **`✕ NO VIDEO CLONING`**. |
+| *"and it **doesn't ship** with a library of **pre-made characters**."* | Empty asset folder icon with **`✕ NO CHARACTER LIBRARY`** stamp. |
+| *"Instead, AI reads a style's **rulebook** and **writes code from scratch** for your topic."* | `STYLE.md` icon → flows into **`Canvas / SVG Code`** block → renders a fresh scene (`✓ GENERATED FROM SCRATCH`). |
+| *"Let's test **`vox-halftone`**—inspired by **Vox's 12-million-sub editorial style**—"* | `07_style_vox_first_prompt.mp4` (muted): search **`vox`** in gallery search bar → click `vox-halftone` card → preview Vancouver demo + **`12.7M SUBS`** badge. |
+| *"—on a **35-second explainer** about **Tokyo's zero traffic jams**."* | Clean title card slides over dimmed preview: **`35s TEST · WHY TOKYO HAS ZERO TRAFFIC`**. |
+| *"I'm feeding it a **clean prompt** telling it to follow the **Vox palette**, **write the script**, **sync TTS**, **run `readcheck`**, and **render**."* | Blur `07_style_vox_first_prompt.mp4` as typing starts; overlay **condensed readable prompt card**; 4 checklist chips light up on exact words (**`Vox Palette`** → **`Script + TTS`** → **`readcheck`** → **`Render`**), finishing right as Enter is pressed. |
+| *"While **Antigravity works**, notice how **thorough** it is: it builds **audio alignment** first, checks **text overlaps** automatically, and only then **renders the MP4**."* | Speed-up `07_style_vox_first_prompt.mp4` execution; right-side live progress tracker lights up: **`1. tts_align.py ✓`** → **`2. readcheck.mjs ✓`** → **`3. build-film.mjs ✓`**. |
+| *"Here's **Pass 1**."* | Zoom into the **demo video player on the right side** (`test1_vox.mp4` plays). |
+| *"The **colors**, **typography**, and **`Yamanote Loop`** chart look **great**—"* | Highlight green checkmarks over Act 2 (`12%` vs `51%+`) and Act 3 (`YAMANOTE LOOP` with station tags). |
+| *"—but look at **Acts 1, 4, and 5**: **jagged coastlines**, **flat rectangles** instead of cars, and **abstract circles** that mean nothing without narration."* | Cut/freeze onto the 3 flaws with red callout rings: **`Jagged Coastline`** (Act 1) → **`Flat Rectangles`** (Act 4) → **`Abstract Circles`** (Act 5). |
+| *"That's the **pure-code trap**."* | Bold amber stamp **`PURE-CODE TRAP ⚠`** slams center-screen. |
+| *"So I ran **one follow-up prompt** telling it **exactly what to fix**."* | `08_pass_two_style_1.mp4` (muted): blur screen + overlay condensed **Pass 2 Fix Prompt** (`Fix Acts 1, 4 & 5`), speed-up execution. |
+| *"Look at **Pass 2**: **real traffic with brake lights**, a **Tokyo street** with **crosswalks and parking bays**, and a crisp **9,000 vs 50,000** chart."* | Zoom into `test1_vox_v2.mp4`: side-by-side **Before vs. After** flash on Act 4 (cars + *Shako Shomeisho* street) and Act 5 (`~9,000` vs `50,000+` people/hr). |
+| *"Still, **pure code can't invent real geography**—look at the **Yamanote Loop** with **no actual street map** underneath."* | Freeze Act 3 (`YAMANOTE LOOP`) + red dashed box around empty background: **`NO REAL MAP UNDERLAY`**. |
+| *"Without supplying **real map images**, you **hit a ceiling**."* | Clean verdict bar: **`PASS 1: 5/10 → PASS 2: 8.5/10`** + **`NEEDS REAL MAP ASSETS`**. |
 
 **Voiceover:**
 > *"Before picking a style, you can browse all one hundred thirty-two templates organized into eight categories—from SaaS launches and viral Shorts to True Crime and global maps—or ask Antigravity to launch the live gallery. Here's the first thing to know: this repo doesn't take an existing video and clone it, and it doesn't ship with a library of pre-made characters. Instead, AI reads a style's rulebook and writes code from scratch for your topic. Let's test `vox-halftone`—inspired by Vox's twelve-million-sub editorial style—on a thirty-five-second explainer about Tokyo's zero traffic jams. I'm feeding it a clean prompt telling it to follow the Vox palette, write the script, sync TTS, run `readcheck`, and render. While Antigravity works, notice how thorough it is: it builds audio alignment first, checks text overlaps automatically, and only then renders the MP4. Here's Pass 1. The colors, typography, and `Yamanote Loop` chart look great—but look at Acts 1, 4, and 5: jagged blocky coastlines, flat rectangles instead of cars, and abstract circles that mean nothing without narration. That's the pure-code trap. So I ran one follow-up prompt telling it exactly what to fix. Look at Pass 2: real traffic with brake lights, a Tokyo street with crosswalks and parking bays, and a crisp `9,000` versus `50,000` people-per-hour chart. Still, pure code can't invent real geography—look at the Yamanote Loop with no actual street map underneath. Without supplying real map images, you hit a ceiling."*
 
 ---
 
-## Batch 4: STYLE 2 — 3D (`fern-3d-crime-room`) (~95s)
-**Visual Plan:**
-- `09_first_prompt_style_2.mp4`: Blur screen + overlay condensed 3D prompt (*"The 90-Second Museum Heist"*), speed-up Three.js generation.
-- **Zoom `test2_fern.mp4` — Pass 1 Critique:** Show the moody Act 1 & Act 5 `FLOOR PLAN` (very Fern-like), then freeze/highlight the 3 bugs: giant cyan camera cone covering the whole floor (breaking "blind spot"), thief clipping through the closed glass case (`20–21s`), and golden artifact floating into chest & vanishing (`25–27s`).
-- `10_pass_two_style_2.mp4` → **Zoom `test2_fern_v2.mp4` — Pass 2 Upgrade:** Show narrowed camera cone (real blind spot), thief pausing above glass case until it lifts, and articulated arm grabbing the artifact—while noting the boxy character ceiling.
+## Batch 4: STYLE 2 — 3D (`fern-3d-crime-room` — Core 3D Reality Test) [DONE & RENDERED · 60fps · high · 3m 14.7s]
+**Final Render:** `batches/batch_04/renders/batch_04_2026-12-29_17-20-12_c832b7d9c98d.mp4` (`126.8 MB`)
+**Key Final Visual Enhancements Applied:**
+- **Scene 1 (2D → 3D Transition):** Shared object represented first in crisp 2D flat geometry, then transforming into a detailed, multi-layered 3D architectural/geometric model when narration shifts to 3D.
+- **Scene 2 (Style Intro):** Animated `@fern-tv` YouTube channel & Gallery UI with live motion and hover/click states.
+- **Scene 3 (Prompt & Execution):** Added smooth bridge narration + pre-trimmed `20.1s` `exec_3d_p1.mp4` (no loop stutter).
+- **Scene 5 (Pass 1 Critique):** Used `00:03` frame of `test2_fern.mp4` for the camera blind-spot critique, zooming `+20% right, +10% down` from center to clearly show the oversized cyan floor sweep.
+- **Scene 7 (Pass 2 Full Playback & Critique):** Full 35s `test2_fern_v2.mp4` with original audio inside YouTube Player UI, followed by Before/After Frame Inspector, ending on a rotating 3D showcase of the actual pure-code thief character standing upright with arms angled at 45° to illustrate *"the ceiling of pure code"*.
+
+**Visual Plan (Phrase-by-Phrase — Real Software/Web UIs Only, Minimal Badges, All Screen Recordings `muted`):**
+
+| Phrase (Voiceover) | Detailed Visual Plan |
+| :--- | :--- |
+| *"2D editorial graphics worked well once we gave clear direction—because Canvas excels at typography, charts, and flat motion."* | Clean split transition: left side shows the finished `test1_vox_v2.mp4` YouTube frame sliding out, fading into a **3D Coordinate Grid**. |
+| *"Now comes the real test that everyone actually cares about: **3D**."* | Full-screen **Blender 3D Viewport UI** (dark grey viewport, top menu `Layout · Modeling · Shading · Animation`, right-hand Scene Outliner & Properties panel) fades in. |
+| *"Usually, building a 3D documentary means opening **Blender**, rigging characters, setting volumetric lights, and waiting hours to render."* | Inside the **Blender UI**, highlight the Scene Outliner (`Camera`, `Spotlight`, `Rig_Character`, `Render Engine: Cycles`) with a render progress bar crawling slowly. |
+| *"Can pure **Three.js code** inside Antigravity pull off **Fern's** signature dark isometric crime style—with zero Blender?"* | Smooth transition from Blender UI to a realistic **YouTube Channel Page for `@fern-tv`** (`5.77M subscribers · 760M+ views`, dark crime thumbnails) → cursor clicks into the **Explainer Video Gallery** on **`fern-3d-crime-room`**. |
+| *"For this test, I gave it a completely fresh thirty-five-second heist story: a thief dropping through an unlocked ceiling vent to beat a ten-million-dollar laser grid."* | Inside the Gallery preview window, **`card_fern-3d-crime-room.jpg`** opens cleanly with the mission brief typed directly in the gallery's description pane. |
+| *"Same workflow: write the narration, sync the audio, build the Three.js scene, run `readcheck`, and render."* | `09_first_prompt_style_2.mp4` (muted) blurred behind a clean **Antigravity Chat Input UI** showing the condensed 3D prompt, then unblurs into speed-up execution as Three.js builds the scene. |
+| *"Here's **Pass 1**."* | Realistic **YouTube Player UI** opens playing `test2_fern.mp4` (`Pass 1 · 1-Prompt Three.js`). |
+| *"Honestly, the opening second looks impressive. The dark concrete room, amber pedestal light, crimson lasers, and overhead floor plan prove Three.js can nail static mood and lighting."* | Video plays smoothly through Act 1 (`0–7s`) and jumps briefly to Act 5 (`29s` overhead floor plan) inside the YouTube Player. |
+| *"Here's the catch: once objects have to **move and interact** in 3D space, pure code starts breaking down in three obvious ways."* | YouTube Player pauses; transitions into an **NLE / Frame Inspector UI** (dark video review interface with frame counter & timeline scrubber). |
+| *"First, look at the **cyan security camera cone**—it sweeps almost the entire floor right over the pedestal, completely contradicting the 'blind spot' narration."* | Frame Inspector scrubs to `00:12` of `test2_fern.mp4`; clean red outline highlights the oversized cyan cone hitting the pedestal. |
+| *"Second, the thief is built from **stiff geometric boxes**, and at twenty seconds, **clips straight through the closed glass case** before it even lifts."* | Frame Inspector scrubs to `00:20.5` and zooms into the thief's legs intersecting the glass wall. |
+| *"Third, when it's time to steal the artifact, there's **no hand grab**—the gold object just floats into his chest and vanishes."* | Frame Inspector scrubs to `00:26` and zooms into the artifact disappearing into the torso. |
+| *"This is why one-click 3D tutorials are misleading. You have to act like a real 3D director and debug the physics."* | `10_pass_two_style_2.mp4` (muted) fades in behind a clean **Antigravity Follow-up Prompt UI** listing the 3 exact physics/logic fixes (`Narrow camera cone`, `Wait for glass lift`, `Articulated arm grab`), then speeds up execution. |
+| *"Now watch the **full 35-second Pass 2** with its original audio."* | Realistic **YouTube Player UI** plays **full 35s `test2_fern_v2.mp4` with original audio** (`1.0x`, red progress bar `0% → 100%`). |
+| *"That's a massive jump in logic. The camera cone now hugs the outer corridor leaving a genuine dark blind spot, the thief pauses safely until the glass lifts, and an articulated arm actually reaches out to grab the artifact."* | **Before vs. After Frame Inspector UI** cleanly compares Pass 1 vs. Pass 2 on those 3 exact moments (`00:12`, `00:21`, `00:25`). |
+| *"Still, notice the ceiling of pure code: the character remains stylized geometric blocks—great for isometric diagrams and crime reconstructions, but it won't replace organic Blender character animation anytime soon."* | Split **Three.js Viewport vs. Blender Character Rig** comparison closing cleanly into Batch 5. |
 
 **Voiceover:**
-> *"2D charts and maps recovered nicely after one revision—but 3D Three.js with real lighting, shadows, and camera choreography is a much harder test. Can one prompt pull off Fern's signature dark isometric crime style? Let's find out. Same rules, fresh thirty-five-second heist story, and again—no Blender. Here's Pass 1. At first glance, the dark concrete room, laser grid, HUD timecode, and overhead floor plan look surprisingly cinematic. But watch closely—three big bugs break the illusion. First, that cyan security camera cone sweeps almost the entire floor, meaning the thief would've been caught immediately. Second, the thief is stiff boxes—and at twenty seconds, clips straight through the closed glass case. Third, the artifact floats into his chest and vanishes with no grab animation. So I gave Antigravity one targeted fix prompt. Pass 2 fixes the logic: the camera cone narrows to the outer corridor leaving a real blind spot, the thief waits above the glass case until it lifts, and an articulated arm actually reaches out to grab the artifact. It's a huge improvement—though the character is still geometric boxes, not organic Blender rigging."*
+> *"2D editorial graphics worked well once we gave clear direction—because Canvas excels at typography, charts, and flat motion. Now comes the real test that everyone actually cares about: 3D. Usually, building a 3D documentary means opening Blender, rigging characters, setting volumetric lights, and waiting hours to render. Can pure Three.js code inside Antigravity pull off Fern's signature dark isometric crime style—with zero Blender? For this test, I gave it a completely fresh thirty-five-second heist story: a thief dropping through an unlocked ceiling vent to beat a ten-million-dollar laser grid. Same workflow: write the narration, sync the audio, build the Three.js scene, run readcheck, and render. Here's Pass 1. Honestly, the opening second looks impressive. The dark concrete room, amber pedestal light, crimson lasers, and overhead floor plan prove Three.js can nail static mood and lighting. Here's the catch: once objects have to move and interact in 3D space, pure code starts breaking down in three obvious ways. First, look at the cyan security camera cone—it sweeps almost the entire floor right over the pedestal, completely contradicting the 'blind spot' narration. Second, the thief is built from stiff geometric boxes, and at twenty seconds, clips straight through the closed glass case before it even lifts. Third, when it's time to steal the artifact, there's no hand grab—the gold object just floats into his chest and vanishes. This is why one-click 3D tutorials are misleading. You have to act like a real 3D director and debug the physics. Now watch the full 35-second Pass 2 with its original audio. [35s FULL PLAYBACK] That's a massive jump in logic. The camera cone now hugs the outer corridor leaving a genuine dark blind spot, the thief pauses safely until the glass lifts, and an articulated arm actually reaches out to grab the artifact. Still, notice the ceiling of pure code: the character remains stylized geometric blocks—great for isometric diagrams and crime reconstructions, but it won't replace organic Blender character animation anytime soon."*
 
 ---
 
-## Batch 5: HONEST VERDICT — HYPE VS. REALITY (~65s)
-**Visual Plan:**
-- Animated split-screen comparison: **README Promise** (*"1 Prompt · $0 · 132 Styles"*) vs. **Screen Reality** (Pass 1 rough drafts → Pass 2 directed fixes).
-- Animated scorecard: **Cost ($0)** · **2D Typography & Charts (8.5/10)** · **3D Atmosphere (7.5/10)** · **1-Click Myth (Busted)**.
-- Highlight the `SKILL.md` detail: even the repo's own docs link out to paid tools (**Renoise AI** / **OpenSpeaker**) when pure code or free TTS hits its ceiling.
+## Batch 5: HONEST VERDICT — HYPE VS. REALITY (~50–55s) [SCRIPT & VISUAL PLAN READY]
+**Visual Plan (Scene-by-Scene — 100% Real Software/Website/App UIs, Minimal Badges):**
 
-**Voiceover:**
-> *"So after testing both 2D and 3D end-to-end, is this repo legit or just hype? Here's the honest breakdown. First, the good: it is genuinely zero dollars, text and charts render razor-sharp at 1080p with zero AI gibberish, and `readcheck` catches overlapping labels automatically. The one hundred thirty-two templates are also a goldmine for studying layout and pacing. Now the reality check: 'one prompt equals a viral video' is exaggerated. Pass 1 only gave us rough drafts—getting broadcast-usable results required clear art direction in Pass 2. Pure code also hits a wall with accurate geographic maps unless you supply real images, and 3D characters stay boxy compared to Blender. Even the repo's own `SKILL.md` admits this, linking out to paid AI tools when pure code isn't enough. If you run a data, finance, tech, or 2D explainer channel, this repo will save you hours. Just don't expect one-click magic."*
+### Scene 1: The Good News (Free · Accessible · 132 Styles)
+- **Voiceover:**
+  > *"So, after putting both 2D and 3D to the test, what's the honest verdict? First, the hype gets a few things right. This repo is completely free, anyone can use it with just an AI agent, and having over a hundred styles ready to pick from is genuinely impressive."*
+- **Visual Plan:**
+  - *"what's the honest verdict? First, the hype gets a few things right."* → **GitHub Repo UI** (`doorlessai/explainer-video`) showing `MIT License` / `$0.00 Open Source` with a clean highlight on the free/open-source license.
+  - *"anyone can use it with just an AI agent"* → Smooth split into **Antigravity Chat UI** on the left, ready to accept prompts with zero coding required.
+  - *"having over a hundred styles ready to pick from is genuinely impressive."* → **Style Gallery Drawer UI** on the right scrolling smoothly through live style cards (`Vox`, `Kurzgesagt`, `Fern`, `SaaS`, `Shorts`, etc.).
+
+### Scene 2: The Reality Check (Not a 1-Shot Button + 3D Pure-Code Ceiling)
+- **Voiceover:**
+  > *"But here's the reality check: do not expect a publish-ready video from a single prompt. You have to treat it like a real edit — chatting back and forth, catching mistakes, and iterating over and over until it actually looks right. And if you're aiming for heavy 3D storytelling, pure code hits a ceiling fast. Without real character rigs or custom models, you'll always be fighting boxy shapes and stiff motion."*
+- **Visual Plan:**
+  - *"do not expect a publish-ready video from a single prompt."* → **Antigravity Chat Thread UI** showing `Prompt #1` completing with status `Draft — Needs Fixes`.
+  - *"chatting back and forth, catching mistakes, and iterating over and over until it actually looks right."* → Chat thread scrolls through multi-turn refinement (`Pass 1 → Pass 2 → Pass 3 → Pass 4`) paired with a **Git Diff Viewer UI** showing red/green code edits updating live.
+  - *"And if you're aiming for heavy 3D storytelling, pure code hits a ceiling fast. Without real character rigs or custom models, you'll always be fighting boxy shapes and stiff motion."* → **Three.js / 3D Viewport Inspector UI** displaying a wireframe/boxy character model rotating slowly in a grid with inspector properties (`Rigging: None`, `Geometry: Primitive`) hitting a hard ceiling.
+
+### Scene 3: Personal Scorecard (`7.5 / 10` vs. `6.0 / 10` — After Just 2 Prompts)
+- **Voiceover:**
+  > *"If I had to score both tests — keeping in mind this was after just two prompts each — I'd give the 2D Vox style a solid seven point five out of ten. The pacing, typography, and layout already feel close to a real YouTube explainer. The 3D Fern style gets a six out of ten. The atmosphere and camera work are cool, especially for free code, but the character animation still needs a lot of manual polish."*
+- **Visual Plan:**
+  - **Side-by-Side Review / Benchmark Dashboard UI** with header status: `TEST CONDITION: 2 PROMPTS PER STYLE`.
+  - **Left Column (2D — `vox-halftone`):** Looping muted preview of `test1_vox_v2.mp4`; on *"seven point five out of ten"*, rating bar animates to **`7.5 / 10`** (teal/gold) as `Pacing`, `Typography`, and `Layout` metrics light up in sync.
+  - **Right Column (3D — `fern-3d-crime-room`):** Looping muted preview of `test2_fern_v2.mp4`; on *"six out of ten"*, rating bar animates to **`6.0 / 10`** (amber/orange) as `Atmosphere & Camera` lights up green while `Character Rig` shows an amber warning.
+
+### Scene 4: Final Takeaway — Who Should Actually Use It?
+- **Voiceover:**
+  > *"Bottom line: it won't replace a full-time motion designer overnight. But for data explainers, tech breakdowns, SaaS demos, or faceless 2D channels, it's easily one of the best free starting points you can grab right now."*
+- **Visual Plan:**
+  - **YouTube Studio / Content Niche Matrix UI** listing real channel categories:
+    - `Data & Map Explainers` · `Tech Breakdowns` · `SaaS Product Demos` · `2D Faceless Channels` sequentially light up as `Recommended` (green).
+    - `3D Character Storytelling` dims slightly with status `Hybrid Workflow`.
+
+**Full Combined Voiceover:**
+> *"So, after putting both 2D and 3D to the test, what's the honest verdict? First, the hype gets a few things right. This repo is completely free, anyone can use it with just an AI agent, and having over a hundred styles ready to pick from is genuinely impressive. But here's the reality check: do not expect a publish-ready video from a single prompt. You have to treat it like a real edit — chatting back and forth, catching mistakes, and iterating over and over until it actually looks right. And if you're aiming for heavy 3D storytelling, pure code hits a ceiling fast. Without real character rigs or custom models, you'll always be fighting boxy shapes and stiff motion. If I had to score both tests — keeping in mind this was after just two prompts each — I'd give the 2D Vox style a solid seven point five out of ten. The pacing, typography, and layout already feel close to a real YouTube explainer. The 3D Fern style gets a six out of ten. The atmosphere and camera work are cool, especially for free code, but the character animation still needs a lot of manual polish. Bottom line: it won't replace a full-time motion designer overnight. But for data explainers, tech breakdowns, SaaS demos, or faceless 2D channels, it's easily one of the best free starting points you can grab right now."*
 
 ---
 
