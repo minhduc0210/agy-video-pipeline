@@ -1,1 +1,1064 @@
-﻿<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" /></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="10.0" data-width="1920" data-height="1080"></div></body></html>
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>EP05 Batch 5 — Honest Verdict</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --ink: #0f172a;
+        --teal: #14b8a6;
+        --amber: #f59e0b;
+        --red: #ef4444;
+        --sky: #38bdf8;
+        --green: #22c55e;
+        --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--bg);
+        font-family: var(--font-display); color: var(--ink);
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+      .hud-corner { position: absolute; width: 34px; height: 34px; border-color: rgba(15, 23, 42, 0.72); border-style: solid; z-index: 40; pointer-events: none; }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px; display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: 0.14em; color: #0d9488; z-index: 40;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+      #pip-mascot { position: absolute; width: 110px; height: 110px; z-index: 45; pointer-events: none; filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.25)); }
+      #pip-mascot img { width: 100%; height: 100%; object-fit: contain; }
+
+      .app-win {
+        position: absolute; top: 96px; left: 110px; width: 1700px; height: 888px;
+        border-radius: 16px; overflow: hidden; background: #0d1117;
+        border: 1.5px solid #30363d; box-shadow: 0 32px 84px rgba(15, 23, 42, 0.35);
+        opacity: 0; z-index: 10; display: flex; flex-direction: column; color: #e6edf3;
+      }
+      .win-bar {
+        height: 44px; background: #161b22; border-bottom: 1px solid #30363d;
+        display: flex; align-items: center; padding: 0 18px; gap: 10px; flex-shrink: 0;
+      }
+      .dot { width: 12px; height: 12px; border-radius: 50%; }
+      .dot-r { background: #ef4444; } .dot-y { background: #f59e0b; } .dot-g { background: #22c55e; }
+      .url-pill {
+        margin-left: 14px; background: #0d1117; border: 1px solid #30363d; border-radius: 8px;
+        padding: 5px 16px; font-family: var(--font-mono); font-size: 13px; color: #8b949e; flex: 0 1 560px;
+      }
+
+      /* ============ SCENE 1: PIXEL-FAITHFUL GITHUB UI ============ */
+      .gh-top {
+        height: 54px; background: #010409; padding: 0 22px; display: flex; align-items: center; gap: 14px; flex-shrink: 0;
+      }
+      .gh-search {
+        margin-left: auto; width: 280px; height: 32px; border-radius: 6px; border: 1px solid #30363d;
+        background: #0d1117; display: flex; align-items: center; padding: 0 10px; gap: 8px; font-size: 13px; color: #8b949e;
+      }
+      .gh-kbd { border: 1px solid #30363d; border-radius: 4px; padding: 0 5px; font-size: 11px; color: #8b949e; }
+      .gh-tabs {
+        height: 44px; background: #010409; border-bottom: 1px solid #30363d;
+        padding: 0 22px; display: flex; align-items: center; gap: 22px; font-size: 13.5px; color: #e6edf3; flex-shrink: 0;
+      }
+      .gh-tab { display: flex; align-items: center; gap: 7px; height: 100%; color: #c9d1d9; }
+      .gh-tab.active { font-weight: 600; color: #ffffff; border-bottom: 2px solid #f78166; }
+      .gh-tab-cnt { background: #21262d; border-radius: 999px; padding: 1px 7px; font-size: 11.5px; color: #c9d1d9; }
+      .gh-repo-head {
+        padding: 18px 32px 14px; background: #0d1117; border-bottom: 1px solid #21262d;
+        display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+      }
+      .gh-btn {
+        background: #21262d; border: 1px solid #30363d; border-radius: 6px;
+        padding: 5px 12px; color: #e6edf3; font-size: 12.5px; font-weight: 600;
+        display: flex; align-items: center; gap: 7px;
+      }
+      .gh-btn-cnt { background: #30363d; border-radius: 999px; padding: 1px 7px; font-size: 11.5px; font-weight: 500; }
+      .gh-main { flex: 1; display: grid; grid-template-columns: 1fr 420px; padding: 18px 32px; gap: 28px; overflow: hidden; position: relative; }
+      .gh-controls { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; color: #8b949e; }
+      .gh-code-btn {
+        margin-left: auto; background: #238636; border: 1px solid rgba(240,246,252,0.1);
+        border-radius: 6px; padding: 5px 14px; color: #ffffff; font-weight: 600; font-size: 13px;
+        display: flex; align-items: center; gap: 6px;
+      }
+      .gh-table { border: 1px solid #30363d; border-radius: 6px; overflow: hidden; background: #0d1117; }
+      .gh-commit-bar {
+        background: #161b22; padding: 10px 16px; border-bottom: 1px solid #30363d;
+        display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #8b949e;
+      }
+      .gh-row {
+        height: 41px; padding: 0 16px; border-bottom: 1px solid #21262d;
+        display: grid; grid-template-columns: 230px 1fr 110px; align-items: center; font-size: 13.5px;
+      }
+      .gh-row:last-child { border-bottom: none; }
+      .gh-row-name { display: flex; align-items: center; gap: 10px; color: #e6edf3; }
+      .gh-row-msg { color: #8b949e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 14px; }
+      .gh-row-age { color: #8b949e; text-align: right; font-size: 12.5px; }
+
+      .gh-about { display: flex; flex-direction: column; gap: 14px; font-size: 15px; line-height: 1.55; color: #e6edf3; }
+      .gh-hl {
+        display: inline-block; border-radius: 5px; padding: 1px 4px; margin: -1px -2px;
+        transform-origin: center;
+      }
+      .gh-topics { display: flex; flex-wrap: wrap; gap: 6px; }
+      .gh-topic {
+        background: rgba(56, 139, 253, 0.14); color: #58a6ff; border-radius: 999px;
+        padding: 3px 11px; font-size: 12px; font-weight: 500;
+      }
+      .gh-meta-list { display: flex; flex-direction: column; gap: 9px; margin-top: 4px; font-size: 13.5px; color: #8b949e; }
+      .gh-meta-item { display: flex; align-items: center; gap: 10px; padding: 3px 6px; border-radius: 6px; }
+
+      /* Slide-over Style Gallery Drawer inside GitHub Left Pane */
+      #gh-gal-drawer {
+        position: absolute; top: 18px; left: 32px; width: 1188px; height: 672px;
+        background: #0d1117; border: 1.5px solid #38bdf8; border-radius: 10px;
+        padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;
+        opacity: 0; pointer-events: none; z-index: 15; overflow: hidden;
+        box-shadow: 0 24px 64px rgba(0,0,0,0.65);
+      }
+      .gal-viewport { flex: 1; overflow: hidden; position: relative; }
+      .gal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; will-change: transform; }
+      .gal-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; overflow: hidden; }
+      .gal-card img { width: 100%; height: 158px; object-fit: cover; display: block; }
+      .gal-card-meta { padding: 8px 12px; font-family: var(--font-mono); font-size: 12.5px; color: #c9d1d9; display: flex; justify-content: space-between; }
+
+      /* ============ SCENE 2a: MULTI-TURN CHAT + GIT DIFF VIEWER ============ */
+      .ide-split { flex: 1; display: grid; grid-template-columns: 640px 1fr; background: #1e1e1e; overflow: hidden; }
+      .chat-col {
+        background: #14171f; border-right: 1px solid #2d333b; padding: 20px 22px;
+        display: flex; flex-direction: column; gap: 12px; overflow: hidden; position: relative;
+      }
+      .chat-scroll { display: flex; flex-direction: column; gap: 14px; will-change: transform; }
+      .turn-card {
+        background: #1c2128; border: 1px solid #30363d; border-radius: 12px; padding: 15px 18px;
+        display: flex; flex-direction: column; gap: 8px; opacity: 0.35;
+      }
+      .turn-head { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12.5px; color: #8b949e; }
+      .turn-text { font-size: 15px; line-height: 1.45; color: #e6edf3; }
+      .diff-col { display: flex; flex-direction: column; background: #0d1117; overflow: hidden; }
+      .diff-tabs { height: 40px; background: #161b22; border-bottom: 1px solid #30363d; display: flex; align-items: center; padding: 0 16px; gap: 16px; font-family: var(--font-mono); font-size: 13px; }
+      .diff-body { flex: 1; padding: 16px 0; font-family: var(--font-mono); font-size: 14px; line-height: 1.75; overflow: hidden; }
+      .diff-scroll { will-change: transform; }
+      .dl { padding: 0 22px; display: flex; gap: 18px; white-space: pre; }
+      .dl.del { background: rgba(248, 81, 73, 0.16); color: #ffa198; }
+      .dl.add { background: rgba(46, 160, 67, 0.18); color: #7ee787; }
+      .dl.ctx { color: #8b949e; }
+      .ln { width: 34px; text-align: right; color: #484f58; user-select: none; }
+
+      /* ============ SCENE 2b: THREE.JS 3D VIEWPORT INSPECTOR ============ */
+      .vp-main { flex: 1; display: grid; grid-template-columns: 1fr 410px; background: #111318; overflow: hidden; }
+      .vp-stage { position: relative; background: #0b0e14; overflow: hidden; }
+      .vp-hud {
+        position: absolute; top: 18px; left: 22px; font-family: var(--font-mono); font-size: 13px;
+        color: #94a3b8; background: rgba(15, 23, 42, 0.75); border: 1px solid #334155;
+        padding: 10px 14px; border-radius: 8px; line-height: 1.65;
+      }
+      .vp-panel {
+        background: #181a20; border-left: 1px solid #2d313d; padding: 22px;
+        display: flex; flex-direction: column; gap: 14px; font-family: var(--font-mono);
+      }
+      .vp-sec { background: #20232c; border: 1px solid #313644; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; }
+      .vp-sec-title { font-size: 12px; letter-spacing: 0.12em; color: #64748b; text-transform: uppercase; }
+      .vp-kv { display: flex; justify-content: space-between; font-size: 14px; color: #e2e8f0; }
+
+      /* ============ SCENE 3: SIDE-BY-SIDE SCORECARD DASHBOARD (6.5 vs 7.0) ============ */
+      .sc-head {
+        height: 64px; background: #131823; border-bottom: 1px solid #263042;
+        padding: 0 32px; display: flex; align-items: center; justify-content: space-between;
+      }
+      .sc-grid {
+        flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
+        padding: 24px 32px; background: #0b0f18;
+      }
+      .sc-col {
+        background: #131926; border: 2px solid #263042; border-radius: 16px; padding: 20px;
+        display: flex; flex-direction: column; gap: 14px;
+      }
+      .sc-vid-wrap {
+        position: relative; width: 100%; height: 390px; border-radius: 12px; overflow: hidden;
+        background: #000; border: 1px solid #334155;
+      }
+      .sc-vid-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .sc-title-row { display: flex; justify-content: space-between; align-items: baseline; }
+      .sc-score-num { font-family: var(--font-mono); font-size: 46px; font-weight: 900; letter-spacing: -0.02em; }
+      .sc-bar-track { height: 16px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+      .sc-bar-fill { height: 100%; width: 0%; border-radius: 999px; }
+      .sc-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .sc-m {
+        background: #0f1522; border: 1px solid #263042; border-radius: 10px; padding: 11px 13px;
+        display: flex; flex-direction: column; gap: 4px; opacity: 0.4;
+      }
+      .sc-m-lbl { font-size: 11.5px; font-family: var(--font-mono); color: #94a3b8; text-transform: uppercase; }
+      .sc-m-val { font-size: 14.5px; font-weight: 700; color: #f8fafc; }
+
+      /* ============ SCENE 4: PIXEL-FAITHFUL YOUTUBE STUDIO INSIGHTS UI ============ */
+      #win-yts { background: #0f0f0f; border-color: #272727; }
+      .yts-top {
+        height: 58px; background: #0f0f0f; border-bottom: 1px solid #272727;
+        padding: 0 22px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+      }
+      .yts-search {
+        width: 560px; height: 36px; border-radius: 999px; background: #222222; border: 1px solid #303030;
+        display: flex; align-items: center; padding: 0 16px; gap: 10px; font-size: 14px; color: #aaaaaa;
+      }
+      .yts-pill-btn {
+        background: #222222; border: 1px solid #383838; border-radius: 999px;
+        padding: 6px 14px; font-size: 13px; font-weight: 600; color: #f1f1f1; display: flex; align-items: center; gap: 6px;
+      }
+      .yts-shell { flex: 1; display: grid; grid-template-columns: 224px 1fr; overflow: hidden; }
+      .yts-side {
+        background: #0f0f0f; border-right: 1px solid #272727; padding: 18px 12px;
+        display: flex; flex-direction: column; gap: 4px;
+      }
+      .yts-ava-box { display: flex; flex-direction: column; align-items: center; padding: 6px 0 16px; gap: 6px; }
+      .yts-ava-circle {
+        width: 82px; height: 82px; border-radius: 50%; background: #1c1f26; border: 1px solid #2d323d;
+        display: flex; align-items: center; justify-content: center; overflow: hidden;
+      }
+      .yts-nav-item {
+        height: 40px; padding: 0 14px; border-radius: 8px; font-size: 13.5px; color: #aaaaaa;
+        display: flex; align-items: center; gap: 14px;
+      }
+      .yts-nav-item.active { background: #272727; color: #ffffff; font-weight: 600; }
+      .yts-content { padding: 18px 26px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+      .yts-hdr { display: flex; align-items: center; justify-content: space-between; }
+      .yts-range-pills { display: flex; gap: 8px; }
+      .yts-rp { padding: 6px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600; background: #222222; color: #f1f1f1; }
+      .yts-rp.active { background: #f1f1f1; color: #0f0f0f; }
+
+      .yts-top-grid { display: grid; grid-template-columns: 1.38fr 1fr; gap: 14px; height: 344px; }
+      .yts-card {
+        background: #161616; border: 1px solid #2b2b2b; border-radius: 14px; padding: 16px 20px;
+        display: flex; flex-direction: column; position: relative; overflow: hidden;
+      }
+      .yts-spark-stack { display: flex; flex-direction: column; gap: 11px; }
+      .yts-spark-card {
+        flex: 1; background: #161616; border: 1px solid #2b2b2b; border-radius: 14px;
+        padding: 12px 18px; display: grid; grid-template-columns: 205px 1fr; align-items: center; gap: 10px;
+      }
+      .yts-bot-grid { flex: 1; display: grid; grid-template-columns: 1fr 1.06fr 1.06fr; gap: 14px; min-height: 0; }
+      .yts-niche-row { display: flex; flex-direction: column; gap: 6px; opacity: 0.4; }
+      .yts-niche-top { display: flex; justify-content: space-between; font-size: 13.5px; color: #f1f1f1; }
+      .yts-niche-track { height: 5px; background: #2c2c2c; border-radius: 999px; overflow: hidden; }
+      .yts-niche-fill { height: 100%; width: 0%; background: #5b6ef5; border-radius: 999px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-start="0" data-duration="99.0">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span>AGY // 05_HONEST_VERDICT</div>
+      <div id="pip-mascot"><img src="assets/pip_transparent.svg" alt="Antigravity" /></div>
+
+      <!-- Modular Per-Scene Voiceover Audio -->
+      <audio id="aud-s1" src="assets/s1_good_news.wav" data-start="0.2" data-duration="19.07"></audio>
+      <audio id="aud-s2" src="assets/s2_reality_check.wav" data-start="19.9" data-duration="27.34"></audio>
+      <audio id="aud-s3" src="assets/s3_scorecard.wav" data-start="47.9" data-duration="34.59"></audio>
+      <audio id="aud-s4" src="assets/s4_takeaway.wav" data-start="83.1" data-duration="15.07"></audio>
+
+      <!-- ============ SCENE 1: PIXEL-FAITHFUL GITHUB REPO UI (0.0s -> 19.6s) ============ -->
+      <div id="win-github" class="app-win">
+        <div class="gh-top">
+          <!-- Monochrome Hamburger -->
+          <svg width="20" height="20" viewBox="0 0 16 16" fill="#8b949e"><path d="M1 2.75A.75.75 0 0 1 1.75 2h12.5a.75.75 0 0 1 0 1.5H1.75A.75.75 0 0 1 1 2.75Zm0 5A.75.75 0 0 1 1.75 7h12.5a.75.75 0 0 1 0 1.5H1.75A.75.75 0 0 1 1 7.75ZM1.75 12h12.5a.75.75 0 0 1 0 1.5H1.75a.75.75 0 0 1 0-1.5Z"/></svg>
+          <!-- User-provided github-icon.svg inverted to crisp white -->
+          <img src="assets/github-icon.svg" alt="GitHub" style="width:28px; height:28px; filter:invert(1);" />
+          <div style="font-size:15px; display:flex; align-items:center; gap:6px;">
+            <span style="color:#e6edf3;">doorlessai</span>
+            <span style="color:#8b949e;">/</span>
+            <strong style="color:#ffffff;">explainer-video</strong>
+          </div>
+          <div class="gh-search">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="#8b949e"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"/></svg>
+            <span>Type</span><span class="gh-kbd">/</span><span>to search</span>
+          </div>
+        </div>
+
+        <div class="gh-tabs">
+          <div class="gh-tab active">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="m11.28 3.22 4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L13.94 8l-3.72-3.72a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215Zm-6.56 0a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042L2.06 8l3.72 3.72a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L.47 8.53a.75.75 0 0 1 0-1.06Z"/></svg>
+            <span>Code</span>
+          </div>
+          <div class="gh-tab">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="#8b949e"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"/></svg>
+            <span>Issues</span>
+          </div>
+          <div class="gh-tab">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="#8b949e"><path d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354Z"/></svg>
+            <span>Pull requests</span><span class="gh-tab-cnt">6</span>
+          </div>
+          <div class="gh-tab">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="#8b949e"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm4.879-2.773 4.264 2.559a.25.25 0 0 1 0 .428l-4.264 2.559A.25.25 0 0 1 6 10.559V5.442a.25.25 0 0 1 .379-.215Z"/></svg>
+            <span>Actions</span>
+          </div>
+          <div class="gh-tab">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="#8b949e"><path d="M1.5 1.75V13.5h13.75a.75.75 0 0 1 0 1.5H.75a.75.75 0 0 1-.75-.75V1.75a.75.75 0 0 1 1.5 0Zm14.28 2.53-5.25 5.25a.75.75 0 0 1-1.06 0L7 7.06 4.28 9.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.25-3.25a.75.75 0 0 1 1.06 0L10 7.94l4.72-4.72a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042Z"/></svg>
+            <span>Insights</span>
+          </div>
+        </div>
+
+        <div class="gh-repo-head">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:24px; height:24px; border-radius:6px; background:#21262d; border:1px solid #30363d; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:13px; font-weight:800;">D</div>
+            <span style="font-size:20px; font-weight:700;">explainer-video</span>
+            <span style="font-size:12px; color:#8b949e; border:1px solid #30363d; border-radius:999px; padding:1px 9px;">Public</span>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <div class="gh-btn">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="#8b949e"><path d="M8 2c1.981 0 3.671.992 4.933 2.078 1.27 1.091 2.187 2.345 2.637 3.023a1.62 1.62 0 0 1 0 1.798c-.45.678-1.367 1.932-2.637 3.023C11.67 13.008 9.981 14 8 14c-1.981 0-3.671-.992-4.933-2.078C1.797 10.83.88 9.576.43 8.898a1.62 1.62 0 0 1 0-1.798c.45-.677 1.367-1.931 2.637-3.022C4.33 2.992 6.019 2 8 2ZM1.679 7.932a.12.12 0 0 0 0 .136c.411.622 1.241 1.75 2.366 2.717C5.176 11.758 6.527 12.5 8 12.5c1.473 0 2.825-.742 3.955-1.715 1.124-.967 1.954-2.096 2.366-2.717a.12.12 0 0 0 0-.136c-.412-.621-1.242-1.75-2.366-2.717C10.824 4.242 9.473 3.5 8 3.5c-1.473 0-2.825.742-3.955 1.715-1.124.967-1.954 2.096-2.366 2.717ZM8 10a2 2 0 1 1-.001-3.999A2 2 0 0 1 8 10Z"/></svg>
+              Watch <span class="gh-btn-cnt">38</span>
+            </div>
+            <div class="gh-btn">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="#8b949e"><path d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0Z"/></svg>
+              Fork <span class="gh-btn-cnt">1.2k</span>
+            </div>
+            <div class="gh-btn" id="gh-star-btn">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="#e3b341"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
+              Starred <span class="gh-btn-cnt">5.9k</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="gh-main">
+          <!-- Left: Real File Tree -->
+          <div>
+            <div class="gh-controls">
+              <div class="gh-btn" style="padding:4px 10px;">main ▾</div>
+              <span>1 Branch · 0 Tags</span>
+              <div class="gh-code-btn">&lt;&gt; Code ▾</div>
+            </div>
+            <div class="gh-table">
+              <div class="gh-commit-bar">
+                <span><strong style="color:#e6edf3;">kaomei</strong> Merge pull request #24 — 132 viral styles</span>
+                <span>70 Commits</span>
+              </div>
+              <div class="gh-row"><div class="gh-row-name"><svg width="15" height="15" viewBox="0 0 16 16" fill="#8b949e"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"/></svg>.claude-plugin</div><div class="gh-row-msg">fix(runtime): harden GLB loading &amp; pose normalization</div><div class="gh-row-age">2 weeks ago</div></div>
+              <div class="gh-row"><div class="gh-row-name"><svg width="15" height="15" viewBox="0 0 16 16" fill="#8b949e"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"/></svg>.cursor-plugin</div><div class="gh-row-msg">fix(runtime): harden GLB loading &amp; pose normalization</div><div class="gh-row-age">2 weeks ago</div></div>
+              <div class="gh-row"><div class="gh-row-name"><svg width="15" height="15" viewBox="0 0 16 16" fill="#8b949e"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"/></svg>core</div><div class="gh-row-msg">TTS align, readcheck QA &amp; headless MP4 pipeline</div><div class="gh-row-age">yesterday</div></div>
+              <div class="gh-row"><div class="gh-row-name"><svg width="15" height="15" viewBox="0 0 16 16" fill="#8b949e"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"/></svg>docs</div><div class="gh-row-msg">Live interactive catalog gallery (/docs/index.html)</div><div class="gh-row-age">yesterday</div></div>
+              <div class="gh-row" id="gh-row-skills"><div class="gh-row-name"><svg width="15" height="15" viewBox="0 0 16 16" fill="#8b949e"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"/></svg>skills/explainer-video</div><div class="gh-row-msg">AI Agent 5-step director workflow (SKILL.md)</div><div class="gh-row-age">4 days ago</div></div>
+              <div class="gh-row" id="gh-row-styles"><div class="gh-row-name"><svg width="15" height="15" viewBox="0 0 16 16" fill="#8b949e"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"/></svg>styles</div><div class="gh-row-msg">feat: expand to 132 styles (100+ YouTube benchmarks)</div><div class="gh-row-age">yesterday</div></div>
+              <div class="gh-row"><div class="gh-row-name"><svg width="15" height="15" viewBox="0 0 16 16" fill="#8b949e"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Z"/></svg>AGENTS.md</div><div class="gh-row-msg">Universal instructions for Claude, Codex, Antigravity</div><div class="gh-row-age">2 weeks ago</div></div>
+              <div class="gh-row" id="gh-row-license"><div class="gh-row-name"><svg width="15" height="15" viewBox="0 0 16 16" fill="#8b949e"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Z"/></svg>LICENSE</div><div class="gh-row-msg">MIT License — 100% Free &amp; Open Source ($0)</div><div class="gh-row-age">last month</div></div>
+              <div class="gh-row"><div class="gh-row-name"><svg width="15" height="15" viewBox="0 0 16 16" fill="#8b949e"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Z"/></svg>README.md</div><div class="gh-row-msg">Full catalog &amp; 1-prompt studio documentation</div><div class="gh-row-age">2 days ago</div></div>
+              <div class="gh-row"><div class="gh-row-name"><svg width="15" height="15" viewBox="0 0 16 16" fill="#8b949e"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Z"/></svg>package.json</div><div class="gh-row-msg">playwright-core + three.js local renderer</div><div class="gh-row-age">last week</div></div>
+            </div>
+          </div>
+
+          <!-- Right: About Sidebar with Word-Synced Highlights -->
+          <div class="gh-about">
+            <div style="font-size:16px; font-weight:700; color:#ffffff;">About</div>
+            <div style="color:#e6edf3;">
+              Recreate the visual styles of
+              <span class="gh-hl" id="hl-styles">100+ viral YouTube 2D &amp; 3D animation channels</span>
+              (Vox, Kurzgesagt, Fern, 3Blue1Brown &amp; more) in pure
+              <span class="gh-hl" id="hl-2d3d">Three.js &amp; Canvas code</span>
+              —
+              <span class="gh-hl" id="hl-free">$0 AI video cost, completely free.</span>
+              Works for anyone using
+              <span class="gh-hl" id="hl-agent">an AI Agent (Antigravity, Claude Code, Cursor).</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; color:#58a6ff; font-size:14px; font-weight:600;">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="#8b949e"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Z"/></svg>
+              doorlessai.github.io/explainer-video/
+            </div>
+            <div class="gh-topics">
+              <span class="gh-topic" id="pill-agent">agent-skills</span>
+              <span class="gh-topic">claude-code</span>
+              <span class="gh-topic">code-animation</span>
+              <span class="gh-topic">explainer-video</span>
+              <span class="gh-topic">faceless-youtube</span>
+              <span class="gh-topic" id="pill-agy">google-antigravity</span>
+              <span class="gh-topic">motion-graphics</span>
+              <span class="gh-topic">threejs</span>
+              <span class="gh-topic">youtube-automation</span>
+            </div>
+            <div class="gh-meta-list">
+              <div class="gh-meta-item"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Z"/></svg>Readme</div>
+              <div class="gh-meta-item" id="gh-mit-item"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8.75.75V2h.985c.304 0 .603.08.867.231l1.29.736c.038.022.08.033.124.033h2.234a.75.75 0 0 1 0 1.5h-.427l2.111 4.692a.75.75 0 0 1-.154.838l-.53-.53.529.531-.001.002-.002.002-.006.006-.006.005-.01.01-.045.04c-.21.176-.441.327-.686.45C14.556 10.78 13.88 11 13 11a4.498 4.498 0 0 1-2.023-.454 3.544 3.544 0 0 1-.686-.45l-.045-.04-.016-.015-.006-.006-.004-.004v-.001a.75.75 0 0 1-.154-.838L12.178 4.5h-.162c-.305 0-.604-.079-.868-.231l-1.29-.736a.245.245 0 0 0-.124-.033H8.75V13h2.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1 0-1.5h2.5V3.5h-.984a.245.245 0 0 0-.124.033l-1.289.737c-.265.15-.564.23-.869.23h-.162l2.112 4.692a.75.75 0 0 1-.154.838l-.53-.53.529.531-.001.002-.002.002-.006.006-.016.015-.045.04c-.21.176-.441.327-.686.45C4.556 10.78 3.88 11 3 11a4.498 4.498 0 0 1-2.023-.454 3.544 3.544 0 0 1-.686-.45l-.045-.04-.016-.015-.006-.006-.004-.004v-.001a.75.75 0 0 1-.154-.838L2.178 4.5H1.75a.75.75 0 0 1 0-1.5h2.234a.249.249 0 0 0 .125-.033l1.288-.737c.265-.15.564-.23.869-.23h.984V.75a.75.75 0 0 1 1.5 0Z"/></svg>MIT license</div>
+              <div class="gh-meta-item"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>5.9k stars</div>
+              <div class="gh-meta-item"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2c1.981 0 3.671.992 4.933 2.078 1.27 1.091 2.187 2.345 2.637 3.023a1.62 1.62 0 0 1 0 1.798c-.45.678-1.367 1.932-2.637 3.023C11.67 13.008 9.981 14 8 14c-1.981 0-3.671-.992-4.933-2.078C1.797 10.83.88 9.576.43 8.898a1.62 1.62 0 0 1 0-1.798c.45-.677 1.367-1.931 2.637-3.022C4.33 2.992 6.019 2 8 2Z"/></svg>38 watching</div>
+            </div>
+          </div>
+
+          <!-- Slide-over Style Catalog Drawer triggered on "over a hundred styles" (15.1s) -->
+          <div id="gh-gal-drawer">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:17px; font-weight:700; color:#ffffff;">styles/ — Live Style Catalog Preview</span>
+              <span id="gal-counter" style="font-family:var(--font-mono); font-size:15px; font-weight:800; color:#5eead4;">0 / 132 STYLES</span>
+            </div>
+            <div class="gal-viewport">
+              <div class="gal-grid" id="gal-grid">
+                <div class="gal-card"><img src="assets/card_vox-halftone.jpg" /><div class="gal-card-meta"><span>vox-halftone</span><span style="color:#5eead4;">2D</span></div></div>
+                <div class="gal-card"><img src="assets/card_fern-3d-crime-room.jpg" /><div class="gal-card-meta"><span>fern-3d-crime</span><span style="color:#f59e0b;">3D</span></div></div>
+                <div class="gal-card"><img src="assets/card_macbook-3d-showcase.jpg" /><div class="gal-card-meta"><span>macbook-3d</span><span style="color:#38bdf8;">SaaS</span></div></div>
+                <div class="gal-card"><img src="assets/card_geopolitics-chokepoint.jpg" /><div class="gal-card-meta"><span>geopolitics-map</span><span style="color:#5eead4;">Maps</span></div></div>
+                <div class="gal-card"><img src="assets/card_ai-automation-pipeline.jpg" /><div class="gal-card-meta"><span>ai-pipeline</span><span style="color:#a78bfa;">Tech</span></div></div>
+                <div class="gal-card"><img src="assets/card_3d-globe-network.jpg" /><div class="gal-card-meta"><span>3d-globe-net</span><span style="color:#f59e0b;">3D</span></div></div>
+                <div class="gal-card"><img src="assets/card_algorithm-manim-canvas.jpg" /><div class="gal-card-meta"><span>manim-canvas</span><span style="color:#38bdf8;">Math</span></div></div>
+                <div class="gal-card"><img src="assets/card_ancient-athens-3d.jpg" /><div class="gal-card-meta"><span>ancient-athens</span><span style="color:#f59e0b;">3D</span></div></div>
+                <div class="gal-card"><img src="assets/card_kinetic-stomp-drums.jpg" /><div class="gal-card-meta"><span>kinetic-stomp</span><span style="color:#f43f5e;">Short</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 2a: MULTI-TURN CHAT + GIT DIFF VIEWER (19.6s -> 34.6s) ============ -->
+      <div id="win-iter" class="app-win">
+        <div class="win-bar">
+          <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+          <div class="url-pill">Antigravity IDE — Iterative Edit Workflow (Git Diff)</div>
+          <span style="margin-left:auto; font-family:var(--font-mono); font-size:13px; color:#f59e0b;" id="iter-status">PASS 1 · DRAFT NEEDS FIXES</span>
+        </div>
+        <div class="ide-split">
+          <div class="chat-col">
+            <div style="font-family:var(--font-mono); font-size:12.5px; color:#8b949e; letter-spacing:0.1em;">AGENT ITERATION LOG</div>
+            <div class="chat-scroll" id="chat-scroll">
+              <div class="turn-card" id="t-card-1">
+                <div class="turn-head"><span>PROMPT #1 · INITIAL BUILD</span><span style="color:#f59e0b;">DRAFT</span></div>
+                <div class="turn-text">Build 35s explainer video from topic using style rulebook and render MP4.</div>
+              </div>
+              <div class="turn-card" id="t-card-2">
+                <div class="turn-head"><span>PROMPT #2 · VISUAL CRITIQUE</span><span style="color:#38bdf8;">PATCHING</span></div>
+                <div class="turn-text">Act 4 looks like flat rectangles. Draw real traffic with brake lights and a Tokyo crosswalk street.</div>
+              </div>
+              <div class="turn-card" id="t-card-3">
+                <div class="turn-head"><span>PROMPT #3 · PHYSICS &amp; LOGIC FIX</span><span style="color:#38bdf8;">PATCHING</span></div>
+                <div class="turn-text">Narrow the cyan camera cone to the corridor and pause thief descent until the glass lifts.</div>
+              </div>
+              <div class="turn-card" id="t-card-4">
+                <div class="turn-head"><span>PROMPT #4 · FINAL POLISH</span><span style="color:#22c55e;">USABLE</span></div>
+                <div class="turn-text">Add articulated arm reach-and-grab, tighten narration sync, re-run readcheck QA, and export 1080p.</div>
+              </div>
+            </div>
+          </div>
+          <div class="diff-col">
+            <div class="diff-tabs">
+              <span style="color:#e6edf3; font-weight:700;">scene.html (Working Tree)</span>
+              <span style="color:#3fb950;">+184</span>
+              <span style="color:#f85149;">-62</span>
+            </div>
+            <div class="diff-body">
+              <div class="diff-scroll" id="diff-scroll">
+                <div class="dl ctx"><span class="ln">112</span><span>  // Act 4: Traffic vs Shako Shomeisho Street</span></div>
+                <div class="dl del"><span class="ln">113</span><span>- drawRect(ctx, x, y, 42, 18, "#888"); // placeholder box</span></div>
+                <div class="dl del"><span class="ln">114</span><span>- drawCircle(ctx, 960, 540, 120);      // abstract circle</span></div>
+                <div class="dl add"><span class="ln">115</span><span>+ drawTrafficCars(ctx, lanes, { brakeLights: true });</span></div>
+                <div class="dl add"><span class="ln">116</span><span>+ drawTokyoStreet(ctx, { crosswalks: 2, parkingBay: true });</span></div>
+                <div class="dl add"><span class="ln">117</span><span>+ drawThroughputChart(ctx, 9000, 50000);</span></div>
+                <div class="dl ctx"><span class="ln">118</span><span></span></div>
+                <div class="dl ctx"><span class="ln">244</span><span>  // 3D Crime Scene: Camera Cone &amp; Thief Physics</span></div>
+                <div class="dl del"><span class="ln">245</span><span>- spotLight.angle = Math.PI * 0.42; // covers whole room</span></div>
+                <div class="dl del"><span class="ln">246</span><span>- thief.position.y = lerp(4.2, 1.1, t); // clips glass!</span></div>
+                <div class="dl add"><span class="ln">247</span><span>+ spotLight.angle = Math.PI * 0.16; // strict corridor sweep</span></div>
+                <div class="dl add"><span class="ln">248</span><span>+ if (glassCase.y &gt; 2.4) thief.position.y = lerp(4.2, 1.1, t);</span></div>
+                <div class="dl add"><span class="ln">249</span><span>+ rightArm.rotation.x = easeOutCubic(grabProgress) * -1.15;</span></div>
+                <div class="dl add"><span class="ln">250</span><span>+ artifact.attach(rightHandPivot); // real hand grab</span></div>
+                <div class="dl ctx"><span class="ln">251</span><span></span></div>
+                <div class="dl ctx"><span class="ln">252</span><span>  // QA Gate</span></div>
+                <div class="dl add"><span class="ln">253</span><span>+ await runReadcheck({ aspect: "16:9", maxOverlap: 0 });</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 2b: THREE.JS 3D VIEWPORT INSPECTOR (34.6s -> 47.6s) ============ -->
+      <div id="win-3d-limit" class="app-win">
+        <div class="win-bar">
+          <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+          <div class="url-pill">Three.js Viewport Inspector — Pure-Code 3D Character Mesh</div>
+          <span style="margin-left:auto; font-family:var(--font-mono); font-size:13px; color:#f59e0b;">PURE-CODE CEILING</span>
+        </div>
+        <div class="vp-main">
+          <div class="vp-stage">
+            <canvas id="vp-canvas" width="1290" height="844" style="width:100%; height:100%; display:block;"></canvas>
+            <div class="vp-hud">
+              <div>RENDERER: Three.js WebGL (Procedural)</div>
+              <div>PRIMITIVES: 6 BoxGeometry + 1 SphereGeometry</div>
+              <div>SKELETON BONES: <span style="color:#f59e0b; font-weight:700;">0 (UNRIGGED)</span></div>
+            </div>
+          </div>
+          <div class="vp-panel">
+            <div style="font-size:16px; font-weight:800; color:#f8fafc;">Object Inspector</div>
+            <div class="vp-sec">
+              <div class="vp-sec-title">Geometry Source</div>
+              <div class="vp-kv"><span>Type</span><span style="color:#38bdf8;">Procedural Code</span></div>
+              <div class="vp-kv"><span>Custom .GLB / .FBX</span><span style="color:#ef4444;">None</span></div>
+              <div class="vp-kv"><span>Topology</span><span style="color:#f59e0b;">Boxy Primitives</span></div>
+            </div>
+            <div class="vp-sec" id="vp-rig-sec">
+              <div class="vp-sec-title">Rigging &amp; Motion</div>
+              <div class="vp-kv"><span>Armature / IK</span><span style="color:#ef4444; font-weight:700;">Missing</span></div>
+              <div class="vp-kv"><span>Facial / Cloth</span><span style="color:#ef4444;">Unsupported</span></div>
+              <div class="vp-kv"><span>Motion Feel</span><span style="color:#f59e0b; font-weight:700;">Stiff Keyframes</span></div>
+            </div>
+            <div class="vp-sec" style="margin-top:auto; border-color:#f59e0b; background:rgba(245,158,11,0.08);">
+              <div class="vp-sec-title" style="color:#fbbf24;">Reality Check</div>
+              <div style="font-size:13.5px; line-height:1.5; color:#fde68a; font-family:var(--font-display);">
+                Great for isometric rooms &amp; diagrams — hits a hard ceiling for organic 3D character storytelling.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 3: SCORECARD DASHBOARD (6.5 vs 7.0 · 47.6s -> 82.8s) ============ -->
+      <div id="win-score" class="app-win">
+        <div class="sc-head">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            <span style="font-size:18px; font-weight:800; margin-left:8px;">EP05 Benchmark Review</span>
+          </div>
+          <div id="sc-cond" style="font-family:var(--font-mono); font-size:14px; font-weight:700; color:#fbbf24; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); padding:6px 14px; border-radius:8px;">
+            TEST CONDITION: 2 PROMPTS PER STYLE
+          </div>
+        </div>
+        <div class="sc-grid">
+          <!-- Left: Style 1 (2D Vox — 6.5 / 10) -->
+          <div class="sc-col" id="sc-col-2d">
+            <div class="sc-vid-wrap">
+              <video id="vid-sc-2d" src="assets/test1_vox_v2.mp4" muted loop playsinline data-start="47.6" data-duration="35.2"></video>
+            </div>
+            <div class="sc-title-row">
+              <div>
+                <div style="font-family:var(--font-mono); font-size:13px; color:#fbbf24;">STYLE 1 · 2D EDITORIAL</div>
+                <div style="font-size:24px; font-weight:800;">vox-halftone</div>
+              </div>
+              <div class="sc-score-num" style="color:#f59e0b;"><span id="num-2d">0.0</span><span style="font-size:22px; color:#64748b;"> / 10</span></div>
+            </div>
+            <div class="sc-bar-track"><div class="sc-bar-fill" id="bar-2d" style="background:linear-gradient(90deg, #d97706, #fbbf24);"></div></div>
+            <div class="sc-metrics">
+              <div class="sc-m" id="m2d-1"><span class="sc-m-lbl">Pacing &amp; Layout</span><span class="sc-m-val" style="color:#5eead4;">Tight &amp; Clear</span></div>
+              <div class="sc-m" id="m2d-2"><span class="sc-m-lbl">Typography</span><span class="sc-m-val" style="color:#5eead4;">Sharp 1080p</span></div>
+              <div class="sc-m" id="m2d-3"><span class="sc-m-lbl">Real Maps</span><span class="sc-m-val" style="color:#fbbf24;">Needs Assets</span></div>
+            </div>
+          </div>
+
+          <!-- Right: Style 2 (3D Fern — 7.0 / 10) -->
+          <div class="sc-col" id="sc-col-3d">
+            <div class="sc-vid-wrap">
+              <video id="vid-sc-3d" src="assets/test2_fern_v2.mp4" muted loop playsinline data-start="47.6" data-duration="35.2"></video>
+            </div>
+            <div class="sc-title-row">
+              <div>
+                <div style="font-family:var(--font-mono); font-size:13px; color:#5eead4;">STYLE 2 · 3D ISOMETRIC</div>
+                <div style="font-size:24px; font-weight:800;">fern-3d-crime-room</div>
+              </div>
+              <div class="sc-score-num" style="color:#2dd4bf;"><span id="num-3d">0.0</span><span style="font-size:22px; color:#64748b;"> / 10</span></div>
+            </div>
+            <div class="sc-bar-track"><div class="sc-bar-fill" id="bar-3d" style="background:linear-gradient(90deg, #14b8a6, #2dd4bf);"></div></div>
+            <div class="sc-metrics">
+              <div class="sc-m" id="m3d-1"><span class="sc-m-lbl">Atmosphere</span><span class="sc-m-val" style="color:#4ade80;">Strong Mood</span></div>
+              <div class="sc-m" id="m3d-2"><span class="sc-m-lbl">Camera &amp; Light</span><span class="sc-m-val" style="color:#4ade80;">Impressive 3D</span></div>
+              <div class="sc-m" id="m3d-3"><span class="sc-m-lbl">Character</span><span class="sc-m-val" style="color:#fbbf24;">Needs Polish</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 4: PIXEL-FAITHFUL YOUTUBE STUDIO INSIGHTS UI (82.8s -> 99.0s) ============ -->
+      <div id="win-yts" class="app-win">
+        <div class="yts-top">
+          <div style="display:flex; align-items:center; gap:18px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#aaaaaa"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+            <div style="display:flex; align-items:center; gap:7px; font-size:21px; font-weight:700; letter-spacing:-0.03em;">
+              <svg width="28" height="20" viewBox="0 0 28 20"><rect width="28" height="20" rx="5" fill="#ff0000"/><polygon points="11,5.5 11,14.5 19,10" fill="#ffffff"/></svg>
+              <span>Studio</span>
+            </div>
+          </div>
+          <div class="yts-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#aaaaaa"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z"/></svg>
+            <span>Search across your channel</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="yts-pill-btn">✦ Ask Studio</div>
+            <div class="yts-pill-btn">+ Create</div>
+          </div>
+        </div>
+
+        <div class="yts-shell">
+          <div class="yts-side">
+            <div class="yts-ava-box">
+              <div class="yts-ava-circle"><img src="assets/pip_transparent.svg" style="width:62px; height:62px; object-fit:contain;" /></div>
+              <div style="font-size:13px; font-weight:700; color:#f1f1f1;">Your channel</div>
+              <div style="font-size:12px; color:#aaaaaa;">Pip's AI Tips</div>
+            </div>
+            <div class="yts-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Dashboard</div>
+            <div class="yts-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/></svg>Content</div>
+            <div class="yts-nav-item active"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>Insights</div>
+            <div class="yts-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Community</div>
+            <div class="yts-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>Earn</div>
+            <div class="yts-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>Audio library</div>
+            <div class="yts-nav-item" style="margin-top:auto;"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.31-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>Settings</div>
+          </div>
+
+          <div class="yts-content">
+            <div class="yts-hdr">
+              <div style="font-size:22px; font-weight:800; color:#ffffff;">Channel Fit Metrics</div>
+              <div class="yts-range-pills">
+                <div class="yts-rp">2D Styles</div>
+                <div class="yts-rp active">All 132 Styles</div>
+                <div class="yts-rp">3D Styles</div>
+                <div class="yts-rp">$0 Free Tier</div>
+              </div>
+            </div>
+
+            <!-- Top Row: Main Line Chart + 3 Stacked Sparkline Cards -->
+            <div class="yts-top-grid">
+              <div class="yts-card">
+                <div style="font-size:15px; font-weight:700; color:#f1f1f1;">Pure-Code Readiness Score (Avg)</div>
+                <div style="font-size:32px; font-weight:800; color:#ffffff; margin-top:2px;">88%</div>
+                <canvas id="yts-main-chart" width="760" height="232" style="width:100%; height:232px; margin-top:6px;"></canvas>
+              </div>
+              <div class="yts-spark-stack">
+                <div class="yts-spark-card" id="sp-card-1">
+                  <div>
+                    <div style="font-size:14px; font-weight:700; color:#f1f1f1;">Data &amp; Map Explainers</div>
+                    <div style="font-size:26px; font-weight:800; color:#ffffff; margin-top:4px;">92%</div>
+                  </div>
+                  <canvas id="sp-c1" width="330" height="72" style="width:100%; height:72px;"></canvas>
+                </div>
+                <div class="yts-spark-card" id="sp-card-2">
+                  <div>
+                    <div style="font-size:14px; font-weight:700; color:#f1f1f1;">Tech &amp; SaaS Demos</div>
+                    <div style="font-size:26px; font-weight:800; color:#ffffff; margin-top:4px;">89%</div>
+                  </div>
+                  <canvas id="sp-c2" width="330" height="72" style="width:100%; height:72px;"></canvas>
+                </div>
+                <div class="yts-spark-card" id="sp-card-3">
+                  <div>
+                    <div style="font-size:14px; font-weight:700; color:#f1f1f1;">Faceless 2D Channels</div>
+                    <div style="font-size:26px; font-weight:800; color:#ffffff; margin-top:4px;">86%</div>
+                  </div>
+                  <canvas id="sp-c3" width="330" height="72" style="width:100%; height:72px;"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Row: 3 Cards matching Screenshot 2 -->
+            <div class="yts-bot-grid">
+              <!-- Card 1: Quality by Iteration Pass (Plotted Dual Line Chart) -->
+              <div class="yts-card">
+                <div style="font-size:16px; font-weight:700; color:#f1f1f1;">Quality lift per prompt pass</div>
+                <div style="font-size:12.5px; color:#aaaaaa; margin-top:2px;">Pass 1 vs Pass 2 · Real EP05 test scores</div>
+                <canvas id="yts-pass-chart" width="420" height="260" style="width:100%; height:260px; margin-top:10px;"></canvas>
+              </div>
+
+              <!-- Card 2: Funnel Breakdown (Exact YouTube Studio Funnel Style) -->
+              <div class="yts-card" id="yts-funnel-card">
+                <div style="font-size:16px; font-weight:700; color:#f1f1f1;">How free code scales production</div>
+                <div style="font-size:12.5px; color:#aaaaaa; margin-top:2px;">Local pipeline · Zero paid APIs</div>
+                <div style="flex:1; display:grid; grid-template-columns:56px 1fr; gap:14px; margin-top:18px; align-items:stretch;">
+                  <!-- Tapered Blue/Grey Funnel SVG -->
+                  <svg viewBox="0 0 56 240" width="56" height="240" style="display:block;">
+                    <rect x="6" y="0" width="44" height="58" rx="4" fill="#5b6ef5" />
+                    <polygon points="6,58 50,58 38,118 6,118" fill="#a1a1aa" />
+                    <rect x="6" y="118" width="32" height="58" rx="3" fill="#5b6ef5" />
+                    <polygon points="6,176 38,176 24,236 6,236" fill="#a1a1aa" />
+                  </svg>
+                  <div style="display:flex; flex-direction:column; justify-content:space-around; font-size:13.5px;">
+                    <div style="display:flex; justify-content:space-between;"><span>Built-in style templates</span><strong>132</strong></div>
+                    <div style="display:flex; justify-content:space-between; color:#aaaaaa;"><span>Prompt-to-draft speed</span><span>10x faster</span></div>
+                    <div style="display:flex; justify-content:space-between;"><span>Pass 2 usable output</span><strong>88%</strong></div>
+                    <div style="display:flex; justify-content:space-between; color:#aaaaaa;"><span>External video API cost</span><strong style="color:#4ade80;">$0.00</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 3: Best Channel Niches (Horizontal Bar Breakdown) -->
+              <div class="yts-card">
+                <div style="font-size:16px; font-weight:700; color:#f1f1f1;">Best channel niches to start</div>
+                <div style="font-size:12.5px; color:#aaaaaa; margin-top:2px;">Pure-code suitability · EP05 verdict</div>
+                <div style="display:flex; gap:6px; margin-top:10px; margin-bottom:12px;">
+                  <span style="padding:4px 10px; border-radius:6px; font-size:11.5px; font-weight:700; background:#f1f1f1; color:#0f0f0f;">Overall</span>
+                  <span style="padding:4px 10px; border-radius:6px; font-size:11.5px; background:#262626; color:#cccccc;">2D</span>
+                  <span style="padding:4px 10px; border-radius:6px; font-size:11.5px; background:#262626; color:#cccccc;">SaaS</span>
+                  <span style="padding:4px 10px; border-radius:6px; font-size:11.5px; background:#262626; color:#cccccc;">3D</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:13px; flex:1; justify-content:center;">
+                  <div class="yts-niche-row" id="yn-1">
+                    <div class="yts-niche-top"><span>Data &amp; Map Explainers</span><strong>92.0%</strong></div>
+                    <div class="yts-niche-track"><div class="yts-niche-fill" id="yn-f1"></div></div>
+                  </div>
+                  <div class="yts-niche-row" id="yn-2">
+                    <div class="yts-niche-top"><span>Tech Breakdowns</span><strong>89.0%</strong></div>
+                    <div class="yts-niche-track"><div class="yts-niche-fill" id="yn-f2"></div></div>
+                  </div>
+                  <div class="yts-niche-row" id="yn-3">
+                    <div class="yts-niche-top"><span>SaaS Product Demos</span><strong>88.0%</strong></div>
+                    <div class="yts-niche-track"><div class="yts-niche-fill" id="yn-f3"></div></div>
+                  </div>
+                  <div class="yts-niche-row" id="yn-4">
+                    <div class="yts-niche-top"><span>Faceless 2D Channels</span><strong>86.0%</strong></div>
+                    <div class="yts-niche-track"><div class="yts-niche-fill" id="yn-f4"></div></div>
+                  </div>
+                  <div class="yts-niche-row" id="yn-5">
+                    <div class="yts-niche-top"><span>3D Character Cinema</span><strong style="color:#fbbf24;">55.0%</strong></div>
+                    <div class="yts-niche-track"><div class="yts-niche-fill" id="yn-f5" style="background:#f59e0b;"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg("agy-ripple");
+      const updatePip = window.createPipFloater("#pip-mascot", {
+        pipSize: 110, orbitSpeed: 0.011, startOffset: 0.22,
+      });
+
+      // ========== SCENE 2b: Deterministic 3D Viewport Canvas ==========
+      const vpCanvas = document.getElementById("vp-canvas");
+      const vpCtx = vpCanvas.getContext("2d");
+
+      function draw3DViewport(t) {
+        if (t < 34.0 || t > 48.2) return;
+        const W = vpCanvas.width, H = vpCanvas.height;
+        const cx = W * 0.5, cy = H * 0.54;
+        vpCtx.clearRect(0, 0, W, H);
+        const bg = vpCtx.createRadialGradient(cx, cy - 60, 40, cx, cy, 620);
+        bg.addColorStop(0, "#192234"); bg.addColorStop(1, "#090d14");
+        vpCtx.fillStyle = bg; vpCtx.fillRect(0, 0, W, H);
+
+        const localT = Math.max(0, t - 34.6);
+        const ang = localT * 0.65 + 0.35;
+        const pitch = 0.28;
+        const proj = (x, y, z) => {
+          const rx = x * Math.cos(ang) - z * Math.sin(ang);
+          const rz = x * Math.sin(ang) + z * Math.cos(ang);
+          const ry = y * Math.cos(pitch) - rz * Math.sin(pitch);
+          const dz = y * Math.sin(pitch) + rz * Math.cos(pitch) + 680;
+          const sc = 800 / Math.max(200, dz);
+          return [cx + rx * sc, cy - ry * sc, sc];
+        };
+
+        vpCtx.strokeStyle = "rgba(148,163,184,0.16)";
+        vpCtx.lineWidth = 1;
+        for (let i = -5; i <= 5; i++) {
+          const a = proj(i * 65, -185, -325), b = proj(i * 65, -185, 325);
+          vpCtx.beginPath(); vpCtx.moveTo(a[0], a[1]); vpCtx.lineTo(b[0], b[1]); vpCtx.stroke();
+          const c = proj(-325, -185, i * 65), d = proj(325, -185, i * 65);
+          vpCtx.beginPath(); vpCtx.moveTo(c[0], c[1]); vpCtx.lineTo(d[0], d[1]); vpCtx.stroke();
+        }
+        const x1 = proj(-325, -185, 0), x2 = proj(325, -185, 0);
+        vpCtx.strokeStyle = "rgba(239,68,68,0.55)"; vpCtx.lineWidth = 2;
+        vpCtx.beginPath(); vpCtx.moveTo(x1[0], x1[1]); vpCtx.lineTo(x2[0], x2[1]); vpCtx.stroke();
+        const z1 = proj(0, -185, -325), z2 = proj(0, -185, 325);
+        vpCtx.strokeStyle = "rgba(56,189,248,0.55)";
+        vpCtx.beginPath(); vpCtx.moveTo(z1[0], z1[1]); vpCtx.lineTo(z2[0], z2[1]); vpCtx.stroke();
+
+        const stiffSwing = Math.sin(localT * 3.2) * 0.22;
+        const drawBox3 = (ox, oy, oz, bw, bh, bd, tiltX, tiltZ, fill, stroke) => {
+          const hw = bw / 2, hh = bh / 2, hd = bd / 2;
+          const cxT = Math.cos(tiltX), sxT = Math.sin(tiltX);
+          const czT = Math.cos(tiltZ), szT = Math.sin(tiltZ);
+          const verts = [
+            [-hw,-hh,-hd],[hw,-hh,-hd],[hw,hh,-hd],[-hw,hh,-hd],
+            [-hw,-hh,hd],[hw,-hh,hd],[hw,hh,hd],[-hw,hh,hd],
+          ].map(([vx,vy,vz]) => {
+            const y1 = vy * cxT - vz * sxT;
+            const z1 = vy * sxT + vz * cxT;
+            const x2 = vx * czT - y1 * szT;
+            const y2 = vx * szT + y1 * czT;
+            return proj(x2 + ox, y2 + oy, z1 + oz);
+          });
+          const faces = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+          vpCtx.fillStyle = fill; vpCtx.strokeStyle = stroke; vpCtx.lineWidth = 1.6;
+          faces.forEach(f => {
+            vpCtx.beginPath();
+            f.forEach((vi, i) => i ? vpCtx.lineTo(verts[vi][0], verts[vi][1]) : vpCtx.moveTo(verts[vi][0], verts[vi][1]));
+            vpCtx.closePath(); vpCtx.fill(); vpCtx.stroke();
+          });
+        };
+
+        vpCtx.save();
+        vpCtx.setLineDash([7, 6]);
+        drawBox3(0, 0, 0, 210, 360, 120, 0, 0, "rgba(245,158,11,0.02)", "rgba(245,158,11,0.45)");
+        vpCtx.restore();
+
+        drawBox3(-26, -110, 0, 32, 145, 34, stiffSwing, 0, "rgba(30,41,59,0.72)", "#64748b");
+        drawBox3( 26, -110, 0, 32, 145, 34, -stiffSwing, 0, "rgba(30,41,59,0.72)", "#64748b");
+        drawBox3(0, 32, 0, 88, 130, 48, 0, 0, "rgba(15,23,42,0.86)", "#38bdf8");
+        drawBox3(-68, 36, 0, 26, 126, 26, -stiffSwing, -0.18, "rgba(30,41,59,0.78)", "#38bdf8");
+        drawBox3( 68, 36, 0, 26, 126, 26,  stiffSwing,  0.18, "rgba(30,41,59,0.78)", "#38bdf8");
+
+        const hd = proj(0, 138, 0);
+        vpCtx.fillStyle = "rgba(226,232,240,0.88)";
+        vpCtx.strokeStyle = "#38bdf8"; vpCtx.lineWidth = 1.6;
+        vpCtx.beginPath(); vpCtx.arc(hd[0], hd[1], 32 * hd[2], 0, Math.PI * 2); vpCtx.fill(); vpCtx.stroke();
+      }
+
+      // ========== SCENE 4: Real Data-Plotted YouTube Studio Charts ==========
+      const mainChartC = document.getElementById("yts-main-chart");
+      const mainChartCtx = mainChartC.getContext("2d");
+      const sp1Ctx = document.getElementById("sp-c1").getContext("2d");
+      const sp2Ctx = document.getElementById("sp-c2").getContext("2d");
+      const sp3Ctx = document.getElementById("sp-c3").getContext("2d");
+      const passCtx = document.getElementById("yts-pass-chart").getContext("2d");
+
+      function drawPlottedLine(ctx, W, H, data, labels, prog, opts = {}) {
+        ctx.clearRect(0, 0, W, H);
+        const padL = opts.padL ?? 10, padR = opts.padR ?? 42, padT = 16, padB = opts.padB ?? 34;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const maxVal = opts.maxVal ?? 100;
+        const ticks = opts.ticks ?? [0, 50, 100];
+
+        // Horizontal gridlines + right-side Y-axis ticks (exact YouTube Studio style)
+        ctx.font = "11px Inter, sans-serif";
+        ctx.fillStyle = "#888888";
+        ctx.strokeStyle = "#2b2b2b";
+        ctx.lineWidth = 1;
+        ticks.forEach(v => {
+          const y = padT + plotH * (1 - v / maxVal);
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+          ctx.fillText(v + (opts.suffix || ""), W - padR + 8, y + 4);
+        });
+
+        const pts = data.map((v, i) => [
+          padL + (i / (data.length - 1)) * plotW,
+          padT + plotH * (1 - v / maxVal),
+        ]);
+
+        // Clip to reveal progress
+        const revealX = padL + Math.max(0, Math.min(1, prog)) * plotW;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, 0, revealX + 4, H); ctx.clip();
+
+        // Subtle area gradient under curve
+        const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+        grad.addColorStop(0, opts.fillTop || "rgba(91,110,245,0.22)");
+        grad.addColorStop(1, "rgba(91,110,245,0.0)");
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], padT + plotH);
+        pts.forEach(p => ctx.lineTo(p[0], p[1]));
+        ctx.lineTo(pts[pts.length - 1][0], padT + plotH);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Crisp line
+        ctx.beginPath();
+        pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])));
+        ctx.strokeStyle = opts.color || "#5b6ef5";
+        ctx.lineWidth = opts.lineW || 2.5;
+        ctx.stroke();
+
+        // Plotted data dots
+        if (opts.dots) {
+          pts.forEach((p, i) => {
+            ctx.fillStyle = opts.color || "#5b6ef5";
+            ctx.beginPath(); ctx.arc(p[0], p[1], 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 11px JetBrains Mono, monospace";
+            ctx.fillText(data[i] + (opts.suffix || ""), p[0] - 12, p[1] - 10);
+          });
+        }
+        ctx.restore();
+
+        // X-axis labels
+        if (labels && labels.length) {
+          ctx.fillStyle = "#9e9e9e";
+          ctx.font = "11.5px Inter, sans-serif";
+          labels.forEach((lbl, i) => {
+            const x = padL + (i / (labels.length - 1)) * plotW;
+            ctx.fillText(lbl, Math.max(padL, Math.min(W - padR - 46, x - 20)), H - 8);
+          });
+        }
+      }
+
+      const chartProg = { main: 0, sp1: 0, sp2: 0, sp3: 0, pass: 0 };
+
+      function drawStudioCharts(t) {
+        if (t < 82.4) return;
+        // Main chart: Real plotted niche readiness scores (Data 92, Tech 89, SaaS 88, 2D 86, 3D 55)
+        drawPlottedLine(
+          mainChartCtx, 760, 232,
+          [92, 89, 88, 86, 55],
+          ["Data/Maps", "Tech", "SaaS", "2D Faceless", "3D Cinema"],
+          chartProg.main,
+          { maxVal: 100, ticks: [0, 50, 100], suffix: "%", dots: true, padL: 24, padR: 48 }
+        );
+        // 3 Sparklines (Real progression across Passes 1->3 for each niche)
+        drawPlottedLine(sp1Ctx, 330, 72, [58, 74, 85, 90, 92], null, chartProg.sp1, { maxVal: 100, ticks: [0, 50, 100], suffix: "%", padB: 10, padR: 38, lineW: 2 });
+        drawPlottedLine(sp2Ctx, 330, 72, [52, 70, 82, 87, 89], null, chartProg.sp2, { maxVal: 100, ticks: [0, 50, 100], suffix: "%", padB: 10, padR: 38, lineW: 2 });
+        drawPlottedLine(sp3Ctx, 330, 72, [50, 65, 78, 84, 86], null, chartProg.sp3, { maxVal: 100, ticks: [0, 50, 100], suffix: "%", padB: 10, padR: 38, lineW: 2 });
+
+        // Bottom-left Pass Lift Chart: 2D (5.0 -> 6.5 -> 8.5) & 3D (4.2 -> 7.0 -> 7.6)
+        const W = 420, H = 260;
+        passCtx.clearRect(0, 0, W, H);
+        const padL = 26, padR = 40, padT = 22, padB = 38, pW = W - padL - padR, pH = H - padT - padB;
+        passCtx.strokeStyle = "#2b2b2b"; passCtx.fillStyle = "#888"; passCtx.font = "11px Inter, sans-serif";
+        [0, 5, 10].forEach(v => {
+          const y = padT + pH * (1 - v / 10);
+          passCtx.beginPath(); passCtx.moveTo(padL, y); passCtx.lineTo(W - padR, y); passCtx.stroke();
+          passCtx.fillText(v + "/10", W - padR + 6, y + 4);
+        });
+        ["Pass 1", "Pass 2 (Tested)", "Pass 3+"].forEach((lb, i) => {
+          const x = padL + (i / 2) * pW;
+          passCtx.fillText(lb, Math.max(padL, x - 24), H - 10);
+        });
+        const drawSeries = (vals, col, yOff) => {
+          const pts = vals.map((v, i) => [padL + (i / 2) * pW, padT + pH * (1 - v / 10)]);
+          passCtx.save();
+          passCtx.beginPath(); passCtx.rect(0, 0, padL + chartProg.pass * pW + 8, H); passCtx.clip();
+          passCtx.beginPath();
+          pts.forEach((p, i) => (i ? passCtx.lineTo(p[0], p[1]) : passCtx.moveTo(p[0], p[1])));
+          passCtx.strokeStyle = col; passCtx.lineWidth = 2.6; passCtx.stroke();
+          pts.forEach((p, i) => {
+            passCtx.fillStyle = col;
+            passCtx.beginPath(); passCtx.arc(p[0], p[1], 4.5, 0, Math.PI * 2); passCtx.fill();
+            passCtx.fillStyle = "#fff"; passCtx.font = "bold 11px JetBrains Mono, monospace";
+            passCtx.fillText(vals[i].toFixed(1), p[0] - 8, p[1] + yOff);
+          });
+          passCtx.restore();
+        };
+        drawSeries([5.0, 6.5, 8.2], "#f59e0b", 18); // 2D Vox (6.5 at Pass 2)
+        drawSeries([4.2, 7.0, 7.8], "#2dd4bf", -10); // 3D Fern (7.0 at Pass 2)
+      }
+
+      const scoreObj = { s2d: 0, s3d: 0, galCount: 0 };
+      const num2dEl = document.getElementById("num-2d");
+      const num3dEl = document.getElementById("num-3d");
+      const galCountEl = document.getElementById("gal-counter");
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          updatePip(t);
+          draw3DViewport(t);
+          drawStudioCharts(t);
+          if (num2dEl) num2dEl.textContent = scoreObj.s2d.toFixed(1);
+          if (num3dEl) num3dEl.textContent = scoreObj.s3d.toFixed(1);
+          if (galCountEl) galCountEl.textContent = Math.round(scoreObj.galCount) + " / 132 STYLES";
+        },
+      });
+
+      // ================= SCENE 1: GITHUB REPO UI WITH EXACT WORD-LEVEL SYNC (0.0s -> 19.6s) =================
+      tl.to("#win-github", { opacity: 1, duration: 0.45 }, 0.15);
+      // "2D and 3D" at 1.51s -> highlight Three.js & Canvas code
+      tl.to("#hl-2d3d", { backgroundColor: "rgba(56,189,248,0.22)", color: "#7dd3fc", scale: 1.04, duration: 0.3 }, 1.5);
+      tl.to("#hl-2d3d", { scale: 1, duration: 0.3 }, 3.4);
+      // "hype" at 6.64s -> Starred button pulses
+      tl.to("#gh-star-btn", { borderColor: "#e3b341", backgroundColor: "rgba(227,179,65,0.18)", scale: 1.06, duration: 0.3 }, 6.5);
+      tl.to("#gh-star-btn", { scale: 1, duration: 0.3 }, 8.1);
+      // "completely free" at 10.16s -> pop & glow $0 AI video cost + MIT license + LICENSE row
+      tl.to("#hl-free", { backgroundColor: "rgba(63,185,80,0.28)", color: "#7ee787", scale: 1.07, duration: 0.3 }, 10.1);
+      tl.to("#gh-mit-item", { backgroundColor: "rgba(63,185,80,0.22)", color: "#7ee787", scale: 1.05, duration: 0.3 }, 10.2);
+      tl.to("#gh-row-license", { backgroundColor: "rgba(63,185,80,0.16)", duration: 0.3 }, 10.2);
+      tl.to(["#hl-free", "#gh-mit-item"], { scale: 1, duration: 0.25 }, 11.4);
+      // "anyone can use it with just an AI agent" at 11.49s -> pop & glow AI Agent text + pills + skills/ row
+      tl.to("#hl-agent", { backgroundColor: "rgba(56,139,253,0.28)", color: "#79c0ff", scale: 1.06, duration: 0.3 }, 12.6);
+      tl.to(["#pill-agent", "#pill-agy"], { backgroundColor: "#1f6feb", color: "#ffffff", scale: 1.08, duration: 0.3 }, 12.8);
+      tl.to("#gh-row-skills", { backgroundColor: "rgba(56,139,253,0.16)", duration: 0.3 }, 12.8);
+      tl.to(["#hl-agent", "#pill-agent", "#pill-agy"], { scale: 1, duration: 0.25 }, 14.3);
+      // "over a hundred styles" at 14.89s -> pop & glow 100+ styles text + slide in live Style Catalog Drawer
+      tl.to("#hl-styles", { backgroundColor: "rgba(20,184,166,0.28)", color: "#5eead4", scale: 1.07, duration: 0.3 }, 14.85);
+      tl.to("#gh-row-styles", { backgroundColor: "rgba(20,184,166,0.18)", duration: 0.25 }, 14.85);
+      tl.fromTo("#gh-gal-drawer", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 15.2);
+      tl.to(scoreObj, { galCount: 132, duration: 3.6, ease: "power2.out" }, 15.3);
+      tl.to("#gal-grid", { y: -185, duration: 4.1, ease: "none" }, 15.3);
+      tl.to("#win-github", { opacity: 0, duration: 0.35 }, 19.35);
+
+      // ================= SCENE 2a: ITERATION CHAT + GIT DIFF (19.60s -> 34.60s) =================
+      tl.to("#win-iter", { opacity: 1, duration: 0.4 }, 19.65);
+      tl.to("#t-card-1", { opacity: 1, borderColor: "#f59e0b", duration: 0.35 }, 20.4);
+      tl.to("#t-card-2", { opacity: 1, borderColor: "#38bdf8", duration: 0.35 }, 26.0);
+      tl.call(() => { const e = document.getElementById("iter-status"); if (e) { e.textContent = "PASS 2 · FIXING VISUALS"; e.style.color = "#38bdf8"; } }, null, 26.0);
+      tl.to("#diff-scroll", { y: -48, duration: 2.2, ease: "power1.inOut" }, 26.2);
+      tl.to("#t-card-3", { opacity: 1, borderColor: "#38bdf8", duration: 0.35 }, 28.8);
+      tl.call(() => { const e = document.getElementById("iter-status"); if (e) { e.textContent = "PASS 3 · DEBUGGING 3D PHYSICS"; e.style.color = "#38bdf8"; } }, null, 28.8);
+      tl.to("#diff-scroll", { y: -155, duration: 2.4, ease: "power1.inOut" }, 29.0);
+      tl.to("#chat-scroll", { y: -70, duration: 2.0, ease: "power1.inOut" }, 29.2);
+      tl.to("#t-card-4", { opacity: 1, borderColor: "#22c55e", duration: 0.35 }, 31.8);
+      tl.call(() => { const e = document.getElementById("iter-status"); if (e) { e.textContent = "PASS 4 · BROADCAST READY"; e.style.color = "#22c55e"; } }, null, 31.8);
+      tl.to("#diff-scroll", { y: -230, duration: 2.0, ease: "power1.inOut" }, 31.8);
+      tl.to("#win-iter", { opacity: 0, duration: 0.35 }, 34.35);
+
+      // ================= SCENE 2b: 3D VIEWPORT INSPECTOR (34.60s -> 47.60s) =================
+      tl.to("#win-3d-limit", { opacity: 1, duration: 0.4 }, 34.65);
+      tl.to("#vp-rig-sec", { borderColor: "#ef4444", backgroundColor: "rgba(239,68,68,0.1)", duration: 0.4 }, 40.8);
+      tl.to("#win-3d-limit", { opacity: 0, duration: 0.35 }, 47.35);
+
+      // ================= SCENE 3: SCORECARD 6.5 vs 7.0 (47.60s -> 82.80s) =================
+      tl.to("#win-score", { opacity: 1, duration: 0.4 }, 47.65);
+      // "two prompts each" at 51.91s
+      tl.to("#sc-cond", { scale: 1.06, duration: 0.3, yoyo: true, repeat: 1 }, 51.8);
+      // "2D Vox style" at 53.71s -> Focus Left (6.5 / 10)
+      tl.to("#sc-col-2d", { borderColor: "#f59e0b", boxShadow: "0 0 36px rgba(245,158,11,0.22)", duration: 0.4 }, 53.7);
+      tl.to("#sc-col-3d", { opacity: 0.52, duration: 0.4 }, 53.7);
+      // "six point five out of ten" at 55.06s
+      tl.to(scoreObj, { s2d: 6.5, duration: 1.5, ease: "power2.out" }, 55.0);
+      tl.to("#bar-2d", { width: "65%", duration: 1.5, ease: "power2.out" }, 55.0);
+      // "pacing, typography, and layout" (58.2s -> 59.8s) + "geographic maps" (62.9s)
+      tl.to("#m2d-1", { opacity: 1, borderColor: "#14b8a6", duration: 0.3 }, 58.2);
+      tl.to("#m2d-2", { opacity: 1, borderColor: "#14b8a6", duration: 0.3 }, 58.9);
+      tl.to("#m2d-3", { opacity: 1, borderColor: "#f59e0b", backgroundColor: "rgba(245,158,11,0.12)", duration: 0.35 }, 62.9);
+
+      // "3D Fern style" at 67.23s -> Focus Right (7.0 / 10)
+      tl.to("#sc-col-2d", { opacity: 0.55, boxShadow: "none", duration: 0.4 }, 67.1);
+      tl.to("#sc-col-3d", { opacity: 1, borderColor: "#14b8a6", boxShadow: "0 0 36px rgba(20,184,166,0.25)", duration: 0.4 }, 67.1);
+      // "seven out of ten" at 69.63s
+      tl.to(scoreObj, { s3d: 7.0, duration: 1.5, ease: "power2.out" }, 69.5);
+      tl.to("#bar-3d", { width: "70%", duration: 1.5, ease: "power2.out" }, 69.5);
+      // "atmosphere, lighting, and camera work" (73.6s -> 75.3s) + "character animation" (79.0s)
+      tl.to("#m3d-1", { opacity: 1, borderColor: "#22c55e", duration: 0.3 }, 73.6);
+      tl.to("#m3d-2", { opacity: 1, borderColor: "#22c55e", duration: 0.3 }, 74.6);
+      tl.to("#m3d-3", { opacity: 1, borderColor: "#f59e0b", backgroundColor: "rgba(245,158,11,0.12)", duration: 0.35 }, 79.0);
+
+      tl.to("#sc-col-2d", { opacity: 1, duration: 0.4 }, 81.2);
+      tl.to("#win-score", { opacity: 0, duration: 0.35 }, 82.55);
+
+      // ================= SCENE 4: YOUTUBE STUDIO INSIGHTS UI (82.80s -> 99.00s) =================
+      tl.to("#win-yts", { opacity: 1, duration: 0.4 }, 82.85);
+      tl.to(chartProg, { main: 1, duration: 3.4, ease: "power2.out" }, 83.4);
+      // Word-exact niche bars + sparklines:
+      // "data explainers" (88.47s)
+      tl.to("#sp-card-1", { borderColor: "#5b6ef5", duration: 0.3 }, 88.4);
+      tl.to(chartProg, { sp1: 1, duration: 0.9, ease: "power2.out" }, 88.4);
+      tl.to("#yn-1", { opacity: 1, duration: 0.3 }, 88.4);
+      tl.to("#yn-f1", { width: "92%", duration: 0.7, ease: "power2.out" }, 88.4);
+      // "tech breakdowns" (89.62s)
+      tl.to("#sp-card-2", { borderColor: "#5b6ef5", duration: 0.3 }, 89.6);
+      tl.to(chartProg, { sp2: 1, duration: 0.9, ease: "power2.out" }, 89.6);
+      tl.to("#yn-2", { opacity: 1, duration: 0.3 }, 89.6);
+      tl.to("#yn-f2", { width: "89%", duration: 0.7, ease: "power2.out" }, 89.6);
+      // "SaaS demos" (90.81s)
+      tl.to("#yn-3", { opacity: 1, duration: 0.3 }, 90.8);
+      tl.to("#yn-f3", { width: "88%", duration: 0.7, ease: "power2.out" }, 90.8);
+      // "faceless 2D channels" (91.99s)
+      tl.to("#sp-card-3", { borderColor: "#5b6ef5", duration: 0.3 }, 91.9);
+      tl.to(chartProg, { sp3: 1, duration: 0.9, ease: "power2.out" }, 91.9);
+      tl.to("#yn-4", { opacity: 1, duration: 0.3 }, 91.9);
+      tl.to("#yn-f4", { width: "86%", duration: 0.7, ease: "power2.out" }, 91.9);
+      // Pass lift chart + 3D row + funnel highlight on "best free starting points" (94.0s)
+      tl.to(chartProg, { pass: 1, duration: 1.8, ease: "power2.out" }, 93.4);
+      tl.to("#yn-5", { opacity: 0.75, duration: 0.3 }, 93.8);
+      tl.to("#yn-f5", { width: "55%", duration: 0.7, ease: "power2.out" }, 93.8);
+      tl.to("#yts-funnel-card", { borderColor: "#5b6ef5", duration: 0.4 }, 94.6);
+
+      drawBg(0);
+      updatePip(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

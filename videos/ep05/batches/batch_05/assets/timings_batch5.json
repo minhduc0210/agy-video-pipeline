@@ -1,0 +1,113 @@
+{
+  "s1_good_news.wav": {
+    "total": 19.065,
+    "lines": [
+      {
+        "line": 1,
+        "start": 0.0,
+        "end": 5.3,
+        "dur": 5.3,
+        "text": "So, after putting both 2D and 3D to the test, what's the honest verdict?"
+      },
+      {
+        "line": 2,
+        "start": 5.72,
+        "end": 8.47,
+        "dur": 2.75,
+        "text": "First, the hype gets a few things right."
+      },
+      {
+        "line": 3,
+        "start": 8.89,
+        "end": 19.065,
+        "dur": 10.175,
+        "text": "This repo is completely free, anyone can use it with just an AI agent, and having over a hundred styles ready to pick from is genuinely impressive."
+      }
+    ]
+  },
+  "s2_reality_check.wav": {
+    "total": 27.335,
+    "lines": [
+      {
+        "line": 1,
+        "start": 0.0,
+        "end": 5.5,
+        "dur": 5.5,
+        "text": "But here's the reality check: do not expect a publish-ready video from a single prompt."
+      },
+      {
+        "line": 2,
+        "start": 5.92,
+        "end": 14.445,
+        "dur": 8.525,
+        "text": "You have to treat it like a real edit \u2014 chatting back and forth, catching mistakes, and iterating over and over until it actually looks right."
+      },
+      {
+        "line": 3,
+        "start": 14.865,
+        "end": 20.29,
+        "dur": 5.425,
+        "text": "And if you're aiming for heavy 3D storytelling, pure code hits a ceiling fast."
+      },
+      {
+        "line": 4,
+        "start": 20.71,
+        "end": 27.335,
+        "dur": 6.625,
+        "text": "Without real character rigs or custom models, you'll always be fighting boxy shapes and stiff motion."
+      }
+    ]
+  },
+  "s3_scorecard.wav": {
+    "total": 28.985,
+    "lines": [
+      {
+        "line": 1,
+        "start": 0.0,
+        "end": 10.1,
+        "dur": 10.1,
+        "text": "If I had to score both tests \u2014 keeping in mind this was after just two prompts each \u2014 I'd give the 2D Vox style a solid seven point five out of ten."
+      },
+      {
+        "line": 2,
+        "start": 10.52,
+        "end": 16.195,
+        "dur": 5.675,
+        "text": "The pacing, typography, and layout already feel close to a real YouTube explainer."
+      },
+      {
+        "line": 3,
+        "start": 16.615,
+        "end": 19.94,
+        "dur": 3.325,
+        "text": "The 3D Fern style gets a six out of ten."
+      },
+      {
+        "line": 4,
+        "start": 20.36,
+        "end": 28.985,
+        "dur": 8.625,
+        "text": "The atmosphere and camera work are cool, especially for free code, but the character animation still needs a lot of manual polish."
+      }
+    ]
+  },
+  "s4_takeaway.wav": {
+    "total": 15.07,
+    "lines": [
+      {
+        "line": 1,
+        "start": 0.0,
+        "end": 4.425,
+        "dur": 4.425,
+        "text": "Bottom line: it won't replace a full-time motion designer overnight."
+      },
+      {
+        "line": 2,
+        "start": 4.845,
+        "end": 15.07,
+        "dur": 10.225,
+        "text": "But for data explainers, tech breakdowns, SaaS demos, or faceless 2D channels, it's easily one of the best free starting points you can grab right now."
+      }
+    ]
+  }
+}

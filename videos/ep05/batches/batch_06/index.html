@@ -1,1 +1,626 @@
-﻿<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" /></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="10.0" data-width="1920" data-height="1080"></div></body></html>
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>EP05 Batch 6 — Outro &amp; CTA</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/antigravity_bg.js"></script>
+    <script src="assets/pip_float.js"></script>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --ink: #0f172a;
+        --font-display: "Roboto", "Inter", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        position: relative; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--bg);
+        font-family: var(--font-display); color: #f1f1f1;
+      }
+      #agy-ripple { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 0; }
+      .hud-corner { position: absolute; width: 34px; height: 34px; border-color: rgba(15, 23, 42, 0.72); border-style: solid; z-index: 40; pointer-events: none; }
+      .hud-tl { top: 36px; left: 36px; border-width: 3px 0 0 3px; }
+      .hud-tr { top: 36px; right: 36px; border-width: 3px 3px 0 0; }
+      .hud-bl { bottom: 36px; left: 36px; border-width: 0 0 3px 3px; }
+      .hud-br { bottom: 36px; right: 36px; border-width: 0 3px 3px 0; }
+      .hud-label {
+        position: absolute; top: 52px; left: 96px; display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: 0.14em; color: #0d9488; z-index: 40;
+      }
+      .hud-dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 10px rgba(20, 184, 166, 0.65); }
+      #pip-mascot { position: absolute; width: 108px; height: 108px; z-index: 45; pointer-events: none; filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.25)); }
+      #pip-mascot img { width: 100%; height: 100%; object-fit: contain; }
+
+      /* ============ PIXEL-FAITHFUL YOUTUBE WATCH PAGE ============ */
+      #yt-win {
+        position: absolute; top: 92px; left: 106px; width: 1708px; height: 896px;
+        border-radius: 16px; overflow: hidden; background: #0f0f0f;
+        border: 1.5px solid #272727; box-shadow: 0 32px 84px rgba(15, 23, 42, 0.38);
+        display: flex; flex-direction: column; z-index: 10; opacity: 0;
+      }
+      .yt-header {
+        height: 56px; background: #0f0f0f; padding: 0 22px;
+        display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+      }
+      .yt-logo-group { display: flex; align-items: center; gap: 18px; }
+      .yt-search-wrap { display: flex; align-items: center; gap: 12px; }
+      .yt-search-box {
+        width: 520px; height: 38px; border-radius: 999px; border: 1px solid #303030;
+        background: #121212; display: flex; align-items: center; overflow: hidden;
+      }
+      .yt-search-input { flex: 1; padding: 0 18px; font-size: 15px; color: #f1f1f1; }
+      .yt-search-btn {
+        width: 60px; height: 100%; background: #222222; border-left: 1px solid #303030;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .yt-mic-btn {
+        width: 38px; height: 38px; border-radius: 50%; background: #222222;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .yt-right-hdr { display: flex; align-items: center; gap: 14px; }
+      .yt-create-pill {
+        height: 36px; padding: 0 16px; border-radius: 999px; background: #222222;
+        display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600;
+      }
+
+      /* Main 3-Column Body matching Screenshot: Left Watch + Right Up Next + Far-Right Rail */
+      .yt-body {
+        flex: 1; display: grid; grid-template-columns: 1fr 418px 66px; gap: 18px;
+        padding: 8px 0 16px 24px; overflow: hidden; position: relative;
+      }
+      .yt-left-viewport { position: relative; overflow: hidden; height: 100%; }
+      .yt-left-scroll { display: flex; flex-direction: column; gap: 14px; -webkit-font-smoothing: antialiased; }
+
+      /* Video Player */
+      .yt-player-box {
+        position: relative; width: 100%; height: 672px; border-radius: 12px;
+        overflow: hidden; background: #000; flex-shrink: 0;
+      }
+      .yt-player-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .yt-prog-wrap { position: absolute; left: 14px; right: 14px; bottom: 44px; height: 4px; background: rgba(255,255,255,0.28); border-radius: 2px; }
+      .yt-prog-fill { height: 100%; width: 78%; background: #ff0000; border-radius: 2px; position: relative; }
+      .yt-prog-fill::after { content: ""; position: absolute; right: -5px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: #ff0000; }
+      .yt-ctrl-bar {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 42px;
+        background: linear-gradient(transparent, rgba(0,0,0,0.86));
+        padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+        font-size: 13px; color: #f1f1f1;
+      }
+
+      /* Title & Channel Action Row */
+      .yt-vid-title { font-size: 21px; font-weight: 700; color: #f1f1f1; line-height: 1.3; }
+      .yt-meta-row { display: flex; align-items: center; justify-content: space-between; }
+      .yt-ch-left { display: flex; align-items: center; gap: 12px; }
+      .yt-ch-ava {
+        width: 42px; height: 42px; border-radius: 50%; background: #1c1f26; border: 1px solid #30363d;
+        display: flex; align-items: center; justify-content: center; overflow: hidden;
+      }
+      .yt-sub-btn {
+        margin-left: 14px; height: 38px; padding: 0 18px; border-radius: 999px;
+        background: #f1f1f1; color: #0f0f0f; font-size: 14.5px; font-weight: 700;
+        display: flex; align-items: center; gap: 7px; transform-origin: center;
+      }
+      .yt-action-pills { display: flex; align-items: center; gap: 8px; }
+      .yt-pill {
+        height: 36px; padding: 0 14px; border-radius: 999px; background: #272727;
+        font-size: 13.5px; font-weight: 600; color: #f1f1f1; display: flex; align-items: center; gap: 7px;
+      }
+
+      /* Description Box */
+      .yt-desc {
+        background: #272727; border-radius: 12px; padding: 14px 18px;
+        display: flex; flex-direction: column; gap: 8px; font-size: 14.5px; line-height: 1.45;
+      }
+      .yt-desc-link {
+        display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+        padding: 4px 10px; margin-left: -10px; border-radius: 8px; border: 1.5px solid transparent;
+      }
+
+      /* Comments Section */
+      .yt-comments { display: flex; flex-direction: column; gap: 16px; padding-top: 6px; padding-bottom: 40px; }
+      .yt-cmt-input-row { display: flex; align-items: flex-start; gap: 14px; }
+      .yt-cmt-box { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+      .yt-cmt-line {
+        border-bottom: 1.5px solid #3f3f3f; padding-bottom: 8px; min-height: 32px;
+        font-size: 15px; color: #aaaaaa; display: flex; align-items: center;
+      }
+      .yt-cmt-actions { display: flex; justify-content: flex-end; gap: 10px; }
+      .yt-cmt-submit {
+        height: 34px; padding: 0 16px; border-radius: 999px; background: #272727; color: #717171;
+        font-size: 13.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+        transform-origin: center;
+      }
+      .yt-posted-cmt {
+        display: flex; gap: 14px; padding: 12px 14px; border-radius: 10px;
+        background: rgba(62, 166, 255, 0.08); border: 1px solid rgba(62, 166, 255, 0.35);
+        opacity: 0;
+      }
+
+      /* Right Sidebar: Up Next (EP01-EP04) */
+      .yt-upnext { display: flex; flex-direction: column; gap: 12px; padding-right: 4px; overflow: hidden; }
+      .yt-rec-card { display: grid; grid-template-columns: 168px 1fr; gap: 10px; }
+      .yt-rec-thumb {
+        position: relative; width: 168px; height: 95px; border-radius: 8px;
+        overflow: hidden; background: #18181b; border: 1px solid #272727;
+      }
+      .yt-rec-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .yt-rec-dur {
+        position: absolute; right: 5px; bottom: 5px; background: rgba(0,0,0,0.85);
+        color: #fff; font-size: 11px; font-weight: 700; padding: 2px 5px; border-radius: 4px;
+      }
+      .yt-rec-new {
+        position: absolute; left: 5px; top: 5px; background: rgba(255,255,255,0.92);
+        color: #0f0f0f; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 3px;
+      }
+      .yt-rec-title { font-size: 13.5px; font-weight: 600; color: #f1f1f1; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .yt-rec-meta { font-size: 12px; color: #aaaaaa; margin-top: 4px; line-height: 1.35; }
+
+      /* Far-Right Narrow Action Rail (from Screenshot) */
+      .yt-rail {
+        border-left: 1px solid #222222; display: flex; flex-direction: column;
+        align-items: center; padding-top: 8px; gap: 22px; color: #aaaaaa; font-size: 10.5px; text-align: center;
+      }
+      .yt-rail-item { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+
+      /* Interactive Pointer Cursor + Fireworks Overlay Canvas */
+      #yt-cursor {
+        position: absolute; top: 0; left: 0; width: 32px; height: 32px; z-index: 35;
+        pointer-events: none; opacity: 0; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.65));
+      }
+      #fx-canvas {
+        position: absolute; inset: 0; width: 1708px; height: 896px;
+        z-index: 30; pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-start="0" data-duration="28.0">
+      <canvas id="agy-ripple" width="1920" height="1080"></canvas>
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-label"><span class="hud-dot"></span>AGY // 06_OUTRO_AND_CTA</div>
+      <div id="pip-mascot"><img src="assets/pip_transparent.svg" alt="Antigravity" /></div>
+
+      <!-- Batch 6 Voiceover Audio -->
+      <audio id="aud-b6" src="assets/audio_batch6.wav" data-start="0.2" data-duration="26.85"></audio>
+
+      <!-- ============ PIXEL-FAITHFUL YOUTUBE WATCH PAGE ============ -->
+      <div id="yt-win">
+        <!-- Top Header Bar -->
+        <div class="yt-header">
+          <div class="yt-logo-group">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#f1f1f1"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+            <div style="display:flex; align-items:center; gap:6px; font-size:20px; font-weight:700; letter-spacing:-0.03em;">
+              <svg width="30" height="21" viewBox="0 0 30 21"><rect width="30" height="21" rx="5" fill="#ff0000"/><polygon points="12,5.5 12,15.5 20.5,10.5" fill="#ffffff"/></svg>
+              <span>YouTube</span>
+            </div>
+          </div>
+
+          <div class="yt-search-wrap">
+            <div class="yt-search-box">
+              <div class="yt-search-input">pip ai tips</div>
+              <div class="yt-search-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#f1f1f1"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z"/></svg>
+              </div>
+            </div>
+            <div class="yt-mic-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#f1f1f1"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15a.998.998 0 0 0-.98-.85c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+            </div>
+          </div>
+
+          <div class="yt-right-hdr">
+            <div class="yt-create-pill">+ Create</div>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#f1f1f1"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+            <div style="width:32px; height:32px; border-radius:50%; background:#1c1f26; border:1px solid #3f3f46; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+              <img src="assets/pip_transparent.svg" style="width:24px; height:24px; object-fit:contain;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Main 3-Column Body -->
+        <div class="yt-body">
+          <!-- Left Scrollable Column: Live EP05 Video + Title + Subscribe + Description + Comments -->
+          <div class="yt-left-viewport">
+            <div class="yt-left-scroll" id="yt-scroll">
+              <!-- Live Video Player playing real EP05 Batch 3 clip -->
+              <div class="yt-player-box">
+                <video id="vid-ep05-live" src="assets/ep05_b3_clip.mp4" muted loop playsinline data-start="0" data-duration="28.0"></video>
+                <div class="yt-prog-wrap"><div class="yt-prog-fill" id="yt-live-prog"></div></div>
+                <div class="yt-ctrl-bar">
+                  <div style="display:flex; align-items:center; gap:16px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+                    <span style="font-family:var(--font-mono); font-size:12.5px;">9:18 / 9:46</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:16px; color:#cccccc;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h3M7 14h3M14 10h3M14 14h3"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Title + Channel & Subscribe Bar (Monochrome SVG Icons Only) -->
+              <div class="yt-vid-title">I Tested the Viral 132-Style FREE AI Video Repo (2D &amp; 3D Real Test)</div>
+              <div class="yt-meta-row">
+                <div class="yt-ch-left">
+                  <div class="yt-ch-ava"><img src="assets/pip_transparent.svg" style="width:30px; height:30px; object-fit:contain;" /></div>
+                  <div style="font-size:16px; font-weight:700; color:#f1f1f1;">Pip's AI Tips</div>
+                  <div class="yt-sub-btn" id="btn-subscribe">
+                    <svg id="sub-bell-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span id="sub-label">Subscribe</span>
+                    <svg id="sub-chev-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:none;"><path d="m6 9 6 6 6-6"/></svg>
+                  </div>
+                </div>
+                <div class="yt-action-pills">
+                  <div class="yt-pill">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+                    <span>89</span>
+                    <span style="width:1px; height:18px; background:#3f3f3f; margin:0 4px;"></span>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+                  </div>
+                  <div class="yt-pill">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                    <span>Share</span>
+                  </div>
+                  <div class="yt-pill">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Download</span>
+                  </div>
+                  <div class="yt-pill" style="padding:0 11px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Description Box (GitHub + ElevenLabs Links) -->
+              <div class="yt-desc">
+                <div style="font-weight:700; color:#f1f1f1;">1,069 views &nbsp; 2 days ago &nbsp; <span style="color:#aaaaaa; font-weight:400;">#AI #YouTubeAutomation #Antigravity</span></div>
+                <div class="yt-desc-link" id="link-github">
+                  <span>GitHub Repo (132 Free Styles):</span>
+                  <span style="color:#3ea6ff; font-weight:600;">https://github.com/doorlessai/explainer-video</span>
+                </div>
+                <div class="yt-desc-link" id="link-eleven">
+                  <span>Upgrade Free TTS Voiceover (ElevenLabs):</span>
+                  <span style="color:#3ea6ff; font-weight:600;">https://elevenlabs.io/?from=pipsaitips</span>
+                </div>
+              </div>
+
+              <!-- Comments Section (3 Pre-existing User Comments -> 4 on Submit) -->
+              <div class="yt-comments">
+                <div style="display:flex; align-items:center; gap:24px;">
+                  <span style="font-size:18px; font-weight:700;" id="cmt-count">3 Comments</span>
+                  <span style="font-size:14px; color:#aaaaaa; display:flex; align-items:center; gap:6px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></svg>
+                    Sort by
+                  </span>
+                </div>
+                <div class="yt-cmt-input-row">
+                  <div class="yt-ch-ava" style="width:38px; height:38px; background:#2563eb; border:none; font-weight:700; font-size:15px;">Y</div>
+                  <div class="yt-cmt-box">
+                    <div class="yt-cmt-line" id="cmt-input-line">
+                      <span id="cmt-typed">Add a comment...</span><span id="cmt-caret" style="opacity:0; color:#3ea6ff; font-weight:700;">|</span>
+                    </div>
+                    <div class="yt-cmt-actions">
+                      <div style="height:34px; padding:0 14px; display:flex; align-items:center; font-size:13.5px; color:#aaaaaa;">Cancel</div>
+                      <div class="yt-cmt-submit" id="btn-cmt-submit">Comment</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Newly Posted Comment (slides in after clicking Comment) -->
+                <div class="yt-posted-cmt" id="posted-cmt">
+                  <div class="yt-ch-ava" style="width:38px; height:38px; background:#2563eb; border:none; font-weight:700; font-size:15px; flex-shrink:0;">Y</div>
+                  <div style="display:flex; flex-direction:column; gap:4px;">
+                    <div style="font-size:13px;"><strong style="color:#f1f1f1;">@you</strong> <span style="color:#aaaaaa;">Just now</span></div>
+                    <div style="font-size:14.5px; color:#f1f1f1;">Test Kurzgesagt or 3Blue1Brown style next!</div>
+                    <div style="display:flex; align-items:center; gap:14px; font-size:12px; color:#aaaaaa; margin-top:2px;">
+                      <span style="display:inline-flex; align-items:center; gap:4px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>1</span>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+                      <span>Reply</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Existing User Comments (Default Google Letter Avatars) -->
+                <div style="display:flex; gap:14px; padding:4px 0;">
+                  <div class="yt-ch-ava" style="width:38px; height:38px; background:#0d9488; border:none; font-weight:700; font-size:15px; flex-shrink:0;">M</div>
+                  <div style="display:flex; flex-direction:column; gap:4px;">
+                    <div style="font-size:13px;"><strong style="color:#f1f1f1;">@marcus_builds</strong> <span style="color:#aaaaaa;">1 day ago</span></div>
+                    <div style="font-size:14.5px; color:#e5e5e5;">Finally someone actually ran Pass 1 vs Pass 2 instead of faking a 1-click result. Please test the 3Blue1Brown math style!</div>
+                    <div style="display:flex; align-items:center; gap:14px; font-size:12px; color:#aaaaaa; margin-top:2px;">
+                      <span style="display:inline-flex; align-items:center; gap:4px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>14</span>
+                      <span>Reply</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:14px; padding:4px 0;">
+                  <div class="yt-ch-ava" style="width:38px; height:38px; background:#7c3aed; border:none; font-weight:700; font-size:15px; flex-shrink:0;">D</div>
+                  <div style="display:flex; flex-direction:column; gap:4px;">
+                    <div style="font-size:13px;"><strong style="color:#f1f1f1;">@dev_danielle</strong> <span style="color:#aaaaaa;">19 hours ago</span></div>
+                    <div style="font-size:14.5px; color:#e5e5e5;">The Fern 3D lighting in pure Three.js actually surprised me. Subscribed!</div>
+                    <div style="display:flex; align-items:center; gap:14px; font-size:12px; color:#aaaaaa; margin-top:2px;">
+                      <span style="display:inline-flex; align-items:center; gap:4px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>9</span>
+                      <span>Reply</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:14px; padding:4px 0;">
+                  <div class="yt-ch-ava" style="width:38px; height:38px; background:#d97706; border:none; font-weight:700; font-size:15px; flex-shrink:0;">K</div>
+                  <div style="display:flex; flex-direction:column; gap:4px;">
+                    <div style="font-size:13px;"><strong style="color:#f1f1f1;">@kevin_edits</strong> <span style="color:#aaaaaa;">8 hours ago</span></div>
+                    <div style="font-size:14.5px; color:#e5e5e5;">Can you test the SaaS MacBook 3D showcase template next?</div>
+                    <div style="display:flex; align-items:center; gap:14px; font-size:12px; color:#aaaaaa; margin-top:2px;">
+                      <span style="display:inline-flex; align-items:center; gap:4px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>5</span>
+                      <span>Reply</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Real EP01 - EP04 Videos of Pip's AI Tips -->
+          <div class="yt-upnext">
+            <div class="yt-rec-card">
+              <div class="yt-rec-thumb">
+                <img src="assets/thumb_ep04.jpg" />
+                <span class="yt-rec-new">New</span>
+                <span class="yt-rec-dur">9:42</span>
+              </div>
+              <div>
+                <div class="yt-rec-title">I Tested FREE vs PAID Gemini on Shorts... The Result Was Shocking</div>
+                <div class="yt-rec-meta">Pip's AI Tips<br/>412 views · 6 days ago</div>
+              </div>
+            </div>
+
+            <div class="yt-rec-card">
+              <div class="yt-rec-thumb">
+                <img src="assets/thumb_ep03.jpg" />
+                <span class="yt-rec-dur">8:15</span>
+              </div>
+              <div>
+                <div class="yt-rec-title">Can AI Code a Full Viral YouTube Video From Scratch? (Real Test)</div>
+                <div class="yt-rec-meta">Pip's AI Tips<br/>685 views · 2 weeks ago</div>
+              </div>
+            </div>
+
+            <div class="yt-rec-card">
+              <div class="yt-rec-thumb">
+                <img src="assets/thumb_ep02.png" />
+                <span class="yt-rec-dur">7:28</span>
+              </div>
+              <div>
+                <div class="yt-rec-title">How to Automate Viral Map Shorts in Pure Code (Full Tutorial)</div>
+                <div class="yt-rec-meta">Pip's AI Tips<br/>940 views · 3 weeks ago</div>
+              </div>
+            </div>
+
+            <div class="yt-rec-card">
+              <div class="yt-rec-thumb">
+                <img src="assets/thumb_ep01.png" />
+                <span class="yt-rec-dur">6:54</span>
+              </div>
+              <div>
+                <div class="yt-rec-title">The 50 AI Videos Trap: Why Most Faceless Channels Fail</div>
+                <div class="yt-rec-meta">Pip's AI Tips<br/>1.1K views · 1 month ago</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Far-Right Narrow Action Rail -->
+          <div class="yt-rail">
+            <div class="yt-rail-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/></svg>
+              <span>More<br/>videos</span>
+            </div>
+            <div class="yt-rail-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+              <span>Description</span>
+            </div>
+            <div class="yt-rail-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+              <span>Comments</span>
+            </div>
+            <div class="yt-rail-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5z"/></svg>
+              <span>Ask</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deterministic Fireworks & Click-Burst Overlay Canvas -->
+        <canvas id="fx-canvas" width="1708" height="896"></canvas>
+
+        <!-- Realistic Pointer Cursor -->
+        <svg id="yt-cursor" viewBox="0 0 32 32">
+          <path d="M6 3 L6 25 L12 19.5 L16.2 28 L19.8 26.2 L15.6 17.8 L24 17.8 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <script>
+      const drawBg = window.initAntigravityBg("agy-ripple");
+      const updatePip = window.createPipFloater("#pip-mascot", {
+        pipSize: 108, orbitSpeed: 0.011, startOffset: 0.25,
+      });
+
+      // Deterministic Fireworks + Shockwave Burst Engine (Subscribe @ 17.15s, Comment Submit @ 25.65s)
+      const fxCanvas = document.getElementById("fx-canvas");
+      const fxCtx = fxCanvas.getContext("2d");
+
+      // Pre-seeded deterministic particle table (no Math.random at render time!)
+      const COLORS = ["#ff0000", "#f59e0b", "#14b8a6", "#38bdf8", "#a855f7", "#22c55e", "#facc15"];
+      const SUB_PARTS = Array.from({ length: 56 }, (_, i) => {
+        const angle = (i / 56) * Math.PI * 2 + Math.sin(i * 7.3) * 0.14;
+        const speed = 130 + ((i * 53) % 210);
+        const size = 5 + ((i * 19) % 6);
+        const rot = (i * 1.7) % 6.28;
+        return { angle, speed, size, rot, color: COLORS[i % COLORS.length], shape: i % 3 };
+      });
+      const CMT_PARTS = Array.from({ length: 34 }, (_, i) => {
+        const angle = (i / 34) * Math.PI * 2 + Math.cos(i * 5.1) * 0.15;
+        const speed = 90 + ((i * 37) % 140);
+        const size = 4 + ((i * 13) % 5);
+        return { angle, speed, size, color: i % 2 === 0 ? "#3ea6ff" : "#5eead4" };
+      });
+
+      function drawBurst(t, triggerT, ox, oy, parts, ringColor, dur = 2.0) {
+        const dt = t - triggerT;
+        if (dt < 0 || dt > dur) return;
+        const p = dt / dur;
+
+        // Expanding shockwave rings
+        if (dt < 0.7) {
+          const rp = dt / 0.7;
+          fxCtx.save();
+          fxCtx.strokeStyle = ringColor;
+          fxCtx.globalAlpha = Math.max(0, 1 - rp);
+          fxCtx.lineWidth = Math.max(1, 6 * (1 - rp));
+          fxCtx.beginPath();
+          fxCtx.arc(ox, oy, 18 + rp * 125, 0, Math.PI * 2);
+          fxCtx.stroke();
+          fxCtx.restore();
+        }
+
+        // Fireworks / confetti particles with gravity & fade
+        for (const pt of parts) {
+          const drag = 1 - Math.exp(-dt * 2.4);
+          const x = ox + Math.cos(pt.angle) * pt.speed * drag * 1.15;
+          const y = oy + Math.sin(pt.angle) * pt.speed * drag * 1.15 + 190 * dt * dt;
+          const alpha = Math.max(0, 1 - Math.pow(p, 1.5));
+          fxCtx.save();
+          fxCtx.globalAlpha = alpha;
+          fxCtx.translate(x, y);
+          fxCtx.rotate((pt.rot || 0) + dt * 5.5);
+          fxCtx.fillStyle = pt.color;
+          if (pt.shape === 1) {
+            fxCtx.fillRect(-pt.size, -pt.size * 0.45, pt.size * 2, pt.size * 0.9);
+          } else {
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, pt.size * 0.65, 0, Math.PI * 2);
+            fxCtx.fill();
+          }
+          fxCtx.restore();
+        }
+      }
+
+      // Deterministic live comment typing (20.8s -> 24.4s)
+      const FULL_CMT = "Test Kurzgesagt or 3Blue1Brown style next!";
+      const cmtTypedEl = document.getElementById("cmt-typed");
+      const cmtCaretEl = document.getElementById("cmt-caret");
+
+      function updateCommentTyping(t) {
+        if (!cmtTypedEl || !cmtCaretEl) return;
+        if (t < 20.75) {
+          cmtTypedEl.textContent = "Add a comment...";
+          cmtTypedEl.style.color = "#aaaaaa";
+          cmtCaretEl.style.opacity = "0";
+        } else if (t < 25.65) {
+          const prog = Math.max(0, Math.min(1, (t - 20.85) / 3.4));
+          const count = Math.floor(prog * FULL_CMT.length);
+          cmtTypedEl.textContent = count > 0 ? FULL_CMT.slice(0, count) : "";
+          cmtTypedEl.style.color = "#f1f1f1";
+          cmtCaretEl.style.opacity = Math.floor(t * 2.5) % 2 === 0 ? "1" : "0.15";
+        } else {
+          cmtTypedEl.textContent = "Add a comment...";
+          cmtTypedEl.style.color = "#aaaaaa";
+          cmtCaretEl.style.opacity = "0";
+        }
+      }
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const t = tl.time();
+          drawBg(t);
+          updatePip(t);
+          updateCommentTyping(t);
+          fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+          // Subscribe fireworks at (240, 810) right on "hit subscribe" (17.15s)
+          drawBurst(t, 17.15, 240, 810, SUB_PARTS, "#ff3b30", 2.1);
+          // Comment submit burst at (1152, 580) right on clicking Comment (25.65s)
+          drawBurst(t, 25.65, 1152, 580, CMT_PARTS, "#3ea6ff", 1.5);
+
+          // Deterministic UI state for scrubbing/render
+          const subbed = t >= 17.15;
+          const lbl = document.getElementById("sub-label");
+          const bell = document.getElementById("sub-bell-svg");
+          const chev = document.getElementById("sub-chev-svg");
+          if (lbl) lbl.textContent = subbed ? "Subscribed" : "Subscribe";
+          if (bell) bell.style.display = subbed ? "inline-block" : "none";
+          if (chev) chev.style.display = subbed ? "inline-block" : "none";
+          const cc = document.getElementById("cmt-count");
+          if (cc) cc.textContent = t >= 25.65 ? "4 Comments" : "3 Comments";
+        },
+      });
+
+      // Fade in YouTube Watch Page + subtle live progress bar crawl
+      tl.to("#yt-win", { opacity: 1, duration: 0.45 }, 0.1);
+      tl.to("#yt-live-prog", { width: "96%", duration: 27.5, ease: "none" }, 0.1);
+
+      // ===== L1 (0.20s -> 10.40s): Scroll slightly down to show Description Box & highlight links =====
+      tl.to("#yt-scroll", { y: -150, duration: 0.9, ease: "power2.inOut", force3D: false }, 1.6);
+      // "GitHub link" at 3.11s
+      tl.to("#link-github", { backgroundColor: "rgba(62,166,255,0.16)", borderColor: "#3ea6ff", duration: 0.35 }, 3.05);
+      tl.to("#link-github", { backgroundColor: "transparent", borderColor: "transparent", duration: 0.35 }, 5.5);
+      // "ElevenLabs" at 6.00s
+      tl.to("#link-eleven", { backgroundColor: "rgba(20,184,166,0.18)", borderColor: "#2dd4bf", duration: 0.35 }, 5.95);
+      tl.to("#link-eleven", { backgroundColor: "transparent", borderColor: "transparent", duration: 0.35 }, 9.8);
+
+      // ===== L2 (10.85s -> 19.32s): Scroll back to exact Screenshot framing + Cursor glides to Subscribe =====
+      tl.to("#yt-scroll", { y: 0, duration: 0.85, ease: "power2.inOut", force3D: false }, 10.8);
+      // Cursor enters and glides smoothly onto Subscribe button (240, 810)
+      tl.set("#yt-cursor", { x: 860, y: 520 }, 13.0);
+      tl.to("#yt-cursor", { opacity: 1, duration: 0.3 }, 13.1);
+      tl.to("#yt-cursor", { x: 242, y: 810, duration: 3.1, ease: "power2.inOut" }, 13.3);
+      tl.to("#btn-subscribe", { scale: 1.07, duration: 0.25 }, 16.45);
+      // CLICK right on "hit subscribe" (17.15s) -> Fireworks + Subscribed state!
+      tl.to("#yt-cursor", { scale: 0.82, duration: 0.1 }, 17.12);
+      tl.to("#yt-cursor", { scale: 1, duration: 0.12 }, 17.22);
+      tl.to("#btn-subscribe", { scale: 0.94, duration: 0.1 }, 17.12);
+      tl.to("#btn-subscribe", { backgroundColor: "#272727", color: "#f1f1f1", scale: 1.04, duration: 0.22 }, 17.22);
+      tl.to("#btn-subscribe", { scale: 1, duration: 0.2 }, 17.5);
+      tl.call(() => {
+        const lbl = document.getElementById("sub-label");
+        const bell = document.getElementById("sub-bell-svg");
+        const chev = document.getElementById("sub-chev-svg");
+        if (lbl) lbl.textContent = "Subscribed";
+        if (bell) bell.style.display = "inline-block";
+        if (chev) chev.style.display = "inline-block";
+      }, null, 17.15);
+
+      // ===== L3 (19.77s -> 27.05s): Scroll down to Comments + Live Typing + Click Submit Burst =====
+      tl.to("#yt-scroll", { y: -490, duration: 0.85, ease: "power2.inOut", force3D: false }, 19.65);
+      tl.to("#yt-cursor", { x: 320, y: 520, duration: 0.7, ease: "power2.inOut" }, 20.0);
+      tl.to("#cmt-input-line", { borderBottomColor: "#f1f1f1", duration: 0.25 }, 20.75);
+      tl.to("#btn-cmt-submit", { backgroundColor: "#3ea6ff", color: "#0f0f0f", duration: 0.3 }, 21.4);
+      // Cursor glides to blue Comment submit button (1152, 580)
+      tl.to("#yt-cursor", { x: 1152, y: 580, duration: 1.0, ease: "power2.inOut" }, 24.45);
+      // Click Comment right at 25.65s -> Burst + Posted Comment slides in!
+      tl.to("#yt-cursor", { scale: 0.82, duration: 0.1 }, 25.62);
+      tl.to("#yt-cursor", { scale: 1, duration: 0.12 }, 25.72);
+      tl.to("#btn-cmt-submit", { scale: 0.9, duration: 0.1 }, 25.62);
+      tl.to("#btn-cmt-submit", { scale: 1, backgroundColor: "#272727", color: "#717171", duration: 0.2 }, 25.72);
+      tl.fromTo("#posted-cmt", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 25.72);
+      tl.call(() => {
+        const cc = document.getElementById("cmt-count");
+        if (cc) cc.textContent = "4 Comments";
+      }, null, 25.65);
+
+      drawBg(0);
+      updatePip(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
